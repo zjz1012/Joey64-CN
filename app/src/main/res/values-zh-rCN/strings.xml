@@ -91,4 +91,27 @@
     <plurals name="search_results">
         <item quantity="other">%1$d 款游戏</item>
     </plurals>
+    <string name="audio_volume">音量</string>
+    <string name="audio_mute">静音</string>
+    <string name="audio_mono">单声道</string>
+    <string name="audio_apps">与其他应用同时播放</string>
+    <string name="audio_ff_sound">快进声音</string>
+    <string name="audio_latency">延迟</string>
+    <string name="audio_sound">声音</string>
+    <string name="audio_fast_forward">快进</string>
+    <string name="audio_advanced">高级</string>
+    <string name="audio_reset">恢复默认</string>
+    <string name="audio_global">使用全局设置</string>
+    <string name="audio_back">返回</string>
+    <string name="audio_change">更改</string>
+    <string name="audio_select">选择</string>
+    <string name="audio_close">关闭</string>
+    <string name="audio_fixed">所有游戏共用此设置，请在全局设置中更改。</string>
+    <string name="audio_volume_help">在设备音量基础上调整游戏声音的大小。</string>
+    <string name="audio_mute_help">关闭声音，游戏仍以原速度运行。</string>
+    <string name="audio_mono_help">左右声道播放相同的声音，适用于只戴一只耳机或使用单声道扬声器。</string>
+    <string name="audio_apps_help">游戏运行时允许其他应用继续播放声音。下次启动游戏时生效。</string>
+    <string name="audio_ff_help">选择游戏快进时播放的声音。</string>
+    <string name="audio_latency_help">设置声音相对于画面的延迟。低延迟为实验选项，下次启动游戏时生效。</string>
+    <string name="audio_override_help">已为此游戏单独更改。全局设置为 %1$s。</string>
 </resources>

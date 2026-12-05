@@ -92,4 +92,27 @@
         <item quantity="one">%1$d game</item>
         <item quantity="other">%1$d games</item>
     </plurals>
+    <string name="audio_volume">Volume</string>
+    <string name="audio_mute">Mute</string>
+    <string name="audio_mono">Mono</string>
+    <string name="audio_apps">Play alongside other apps</string>
+    <string name="audio_ff_sound">Fast-forward sound</string>
+    <string name="audio_latency">Latency</string>
+    <string name="audio_sound">Sound</string>
+    <string name="audio_fast_forward">Fast-forward</string>
+    <string name="audio_advanced">Advanced</string>
+    <string name="audio_reset">Reset to default</string>
+    <string name="audio_global">Use global</string>
+    <string name="audio_back">Back</string>
+    <string name="audio_change">Change</string>
+    <string name="audio_select">Select</string>
+    <string name="audio_close">Close</string>
+    <string name="audio_fixed">The same for every game. Change it in global.</string>
+    <string name="audio_volume_help">How loud the game is, on top of the device\'s own volume.</string>
+    <string name="audio_mute_help">No sound. The game still runs at its own speed.</string>
+    <string name="audio_mono_help">The same sound from both sides, for one earbud or a mono speaker.</string>
+    <string name="audio_apps_help">Keep music from other apps playing during a game. Applies when the game next starts.</string>
+    <string name="audio_ff_help">What you hear while the game runs faster.</string>
+    <string name="audio_latency_help">How far the sound runs behind the picture. Low is experimental. Applies when the game next starts.</string>
+    <string name="audio_override_help">Changed for this game. Global is %1$s.</string>
 </resources>
