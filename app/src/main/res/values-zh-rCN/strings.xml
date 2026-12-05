@@ -86,4 +86,9 @@
     <string name="collection_add">添加到合集</string>
     <string name="collection_type">输入</string>
     <string name="collection_name">名称</string>
+    <string name="search_prompt">搜索游戏</string>
+    <string name="search_empty">没有匹配的游戏</string>
+    <plurals name="search_results">
+        <item quantity="other">%1$d 款游戏</item>
+    </plurals>
 </resources>

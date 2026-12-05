@@ -86,4 +86,10 @@
     <string name="collection_add">Add to collection</string>
     <string name="collection_type">Type</string>
     <string name="collection_name">Name</string>
+    <string name="search_prompt">Search your games</string>
+    <string name="search_empty">No games match</string>
+    <plurals name="search_results">
+        <item quantity="one">%1$d game</item>
+        <item quantity="other">%1$d games</item>
+    </plurals>
 </resources>

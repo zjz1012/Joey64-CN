@@ -1,5 +1,8 @@
 package com.joeysretro.joey64.launcher.screens
 
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.pluralStringResource
+import com.joeysretro.joey64.R
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -76,7 +79,7 @@ fun SearchScreen(model: LibraryModel, onHints: (List<Hint>) -> Unit, onClose: ()
     }
     Column(Modifier.fillMaxSize()) {
         key(edit) {
-            ControllerTextField(query, { query = it }, "Search your games",
+            ControllerTextField(query, { query = it }, stringResource(R.string.search_prompt),
                 Modifier.initialFocus(backTo == null)
                     // Down goes to the first result, as Enter does (JoeyOS's rule for a full-width box over a grid):
                     // left to Android it took the tile nearest the box's middle, the second one (Joey 2026-11-11).
@@ -86,12 +89,12 @@ fun SearchScreen(model: LibraryModel, onHints: (List<Hint>) -> Unit, onClose: ()
                 // Enter goes to the first result (moving focus down landed on the tile under the box).
                 onDone = { found.isNotEmpty() && firstResult.requestFocus() },
                 trailing = {
-                    if (query.isNotBlank()) Text(if (found.size == 1) "1 game" else "${found.size} games",
+                    if (query.isNotBlank()) Text(pluralStringResource(R.plurals.search_results, found.size, found.size),
                         style = JoeyTheme.type.note, color = c.textDim)
                 })
         }
         if (query.isNotBlank() && found.isEmpty()) {
-            Text("No games match", style = JoeyTheme.type.note, color = c.textDim,
+            Text(stringResource(R.string.search_empty), style = JoeyTheme.type.note, color = c.textDim,
                 modifier = Modifier.padding(start = JoeyTheme.spacing.margin, top = 20.dp))
         } else if (found.isNotEmpty()) {
             GamesGrid(found, model, onSearch = { back = null; edit++; landing?.arm() }, firstFocus = false, onFocusGame = { onGame = it }, firstTile = firstResult,
