@@ -7,6 +7,7 @@ from pathlib import Path
 import re
 import subprocess
 import xml.etree.ElementTree as ET
+from xml.parsers import expat
 
 ROOT = Path(__file__).resolve().parents[1]
 MAIN = "app/src/main/"
@@ -20,6 +21,12 @@ startsWith endsWith getSharedPreferences getStringExtra putExtra getBooleanExtra
 getIntExtra optString optInt optBoolean getProperty getIdentifier setClassName
 addCategory setAction setType loadLibrary Suppress Regex""".split())
 UI_FIELDS = {"contentDescription", "stateDescription", "paneTitle", "hintEnd"}
+XML_FIELDS = {
+    "text", "label", "title", "hint", "summary", "summaryOn", "summaryOff",
+    "contentDescription", "description", "tooltipText", "dialogTitle", "dialogMessage",
+    "positiveButtonText", "negativeButtonText", "textOn", "textOff",
+}
+ANDROID_NS = "http://schemas.android.com/apk/res/android}"
 
 TOKEN = re.compile(
     r'(?P<line>//[^\n]*)|(?P<block>/\*)|(?P<triple>""")|(?P<quote>")|'
@@ -109,11 +116,51 @@ def literals(source):
         position = end
 
 
-def sources(ref):
+def android_xml(path):
+    return path == MAIN + "AndroidManifest.xml" or (
+        path.startswith(MAIN + "res/") and path.endswith(".xml")
+    )
+
+
+def xml_text(source):
+    parser = expat.ParserCreate(namespace_separator="}")
+    result = []
+
+    def read_attributes(_element, attributes):
+        for name, value in attributes.items():
+            if name.startswith(ANDROID_NS) and name.removeprefix(ANDROID_NS) in XML_FIELDS:
+                field = name.removeprefix(ANDROID_NS)
+                result.append((parser.CurrentLineNumber, f"android:{field}", value))
+
+    parser.StartElementHandler = read_attributes
+    parser.Parse(source, True)
+    return result
+
+
+def asset_scope(path):
+    relative = path.removeprefix(MAIN + "assets/")
+    if relative.startswith("licenses/"):
+        return "license_text"
+    if relative.startswith("previews/"):
+        return "preview_image"
+    if relative.startswith("boxart/") or relative.endswith(".tsv"):
+        return "game_metadata_or_lookup_table"
+    if relative.startswith(("blocklists/", "drivers/")):
+        return "runtime_data"
+    return "review_asset"
+
+
+def tracked_paths(ref):
     args = ["git", "ls-tree", "-r", "--name-only", ref, "--"] if ref else ["git", "ls-files", "--"]
+    return subprocess.check_output(args + [MAIN], cwd=ROOT, encoding="utf8").splitlines()
+
+
+def sources(ref):
     names = [
-        name for name in subprocess.check_output(args + [MAIN], cwd=ROOT, encoding="utf8").splitlines()
-        if "/third_party/" not in name and name.endswith((".kt", ".cpp", ".c", ".h", ".hpp"))
+        name for name in tracked_paths(ref)
+        if "/third_party/" not in name and (
+            name.endswith((".kt", ".cpp", ".c", ".h", ".hpp")) or android_xml(name)
+        )
     ]
     if not ref:
         for name in names:
@@ -144,8 +191,17 @@ def scan(ref):
     rules = json.loads(rules_bytes)
     excluded = {(row["file"], row["english"]) for row in rules.get("ignore", [])}
     found = defaultdict(list)
+    xml_references = []
     for path, source in sources(ref):
         group = Path(path).stem
+        if android_xml(path):
+            for line, field, value in xml_text(source):
+                origin = {"file": path, "line": line, "sink": field}
+                if value.startswith(("@", "?")):
+                    xml_references.append({**origin, "reference": value})
+                elif value and (path, value) not in excluded:
+                    found[("direct", group, value)].append(origin)
+            continue
         for line, sink, value in literals(source):
             if (path, value) in excluded:
                 continue
@@ -154,7 +210,7 @@ def scan(ref):
     for row in rules.get("include", []):
         key = ("review", row["module"], row["english"])
         found[key].append({"file": row["file"], "line": row["line"], "sink": "manual"})
-    return found
+    return found, xml_references
 
 
 def resource_catalog(ref):
@@ -173,14 +229,15 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path)
     parser.add_argument("--against", help="Flag newly introduced direct UI literals compared with a Git ref.")
+    parser.add_argument("--module", action="append", help="Restrict the output to one or more source file stems.")
     parser.add_argument("--ref", help="Scan a Git revision instead of the working tree.")
     args = parser.parse_args()
-    found = scan(args.ref)
-    before = scan(args.against) if args.against else {}
+    found, xml_references = scan(args.ref)
+    before = scan(args.against)[0] if args.against else {}
     resources = dict(resource_catalog(args.ref))
     entries = [
         {"status": status, "module": group, "english": text, "sources": found[status, group, text]}
-        for status, group, text in sorted(found)
+        for status, group, text in sorted(found) if not args.module or group in args.module
     ]
     counts = Counter(item["status"] for item in entries)
     regression = [
@@ -192,6 +249,11 @@ def main():
         "revision": args.ref or "working tree",
         "counts": dict(counts),
         "android_resources": resources,
+        "android_xml_references": xml_references,
+        "assets": [
+            {"file": path, "category": asset_scope(path)}
+            for path in tracked_paths(args.ref) if path.startswith(MAIN + "assets/")
+        ],
         "entries": entries,
         "new_direct_literals": regression,
     }
