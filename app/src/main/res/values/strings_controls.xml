@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pause_controller_gone">Controller disconnected</string>
+    <string name="pause_controller_absent">%1$s isn\'t connected</string>
+    <string name="pause_controller_absent_help">Player %1$d\'s controller. Connect it and the game starts, or:</string>
+    <string name="pause_controller_disconnected_help">\u0020(Player %1$d) disconnected, so the game is paused. It carries on by itself when the controller comes back.</string>
+    <string name="pause_controller_builtin_detail">Player %1$d plays on them for this play · nothing saved</string>
+    <string name="pause_controller_touch_detail">Player 1 plays on them for this play · nothing saved</string>
+    <string name="pause_controller_skip_detail">Player %1$d sits out for this play · nothing saved</string>
+    <string name="pad_player">Player %1$d</string>
+    <string name="pad_hotkeys">Hotkeys</string>
+    <string name="pad_connecting">Connecting</string>
+    <string name="pad_auto_map">Auto map</string>
+    <string name="pad_view_pad">View controller</string>
+    <string name="pad_profiles">Profiles</string>
+    <string name="pad_touch">Touch controls</string>
+    <string name="pad_controller">Controller</string>
+    <string name="pad_pad_help">Which controller this player uses: the built-in controls, a pad, or None.</string>
+    <string name="pad_buttons">Buttons</string>
+    <string name="pad_player_pak">Player %1$d pak</string>
+    <string name="pad_pak_help">What\'s in the back of the controller.</string>
+    <string name="pad_paks_help">This game\'s paks. A dot is this game\'s own; the rest follow Global. Rumble and strength stay in Controls.</string>
+    <string name="pad_no_pad">No controller</string>
+    <string name="pad_builtin">Built-in controls</string>
+    <string name="pad_auto">Auto</string>
+    <string name="pad_controller_pak">Controller Pak</string>
+    <string name="pad_rumble_pak">Rumble Pak</string>
+    <string name="pad_transfer_pak">Transfer Pak</string>
+    <string name="pad_none">None</string>
+    <string name="pad_no_game">No game</string>
+    <string name="pad_auto_detail">The Rumble Pak for games that use one, the Transfer Pak for Pokémon Stadium, else the Controller Pak</string>
+    <string name="pad_controller_detail">For games that save to the pak</string>
+    <string name="pad_rumble_detail">Vibrates the controller, or this device.</string>
+    <string name="pad_transfer_detail">Reads a Game Boy game, for the Pokémon Stadium games.</string>
+    <string name="pad_none_detail">Nothing in the back of the controller</string>
+</resources>

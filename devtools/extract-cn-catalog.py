@@ -227,15 +227,25 @@ def scan(ref):
 
 
 def resource_catalog(ref):
+    paths = tracked_paths(ref) if ref else None
     for locale in ("values", "values-zh-rCN"):
-        path = f"{MAIN}res/{locale}/strings.xml"
-        raw = subprocess.check_output(["git", "show", f"{ref}:{path}"], cwd=ROOT) if ref else (ROOT / path).read_bytes()
-        yield locale, {
-            f"{node.tag}/{node.attrib['name']}":
-                ("".join(node.itertext()) if node.tag == "string" else
-                 {item.attrib["quantity"]: "".join(item.itertext()) for item in node.findall("item")})
-            for node in ET.fromstring(raw) if node.tag in {"string", "plurals"}
-        }
+        directory = f"{MAIN}res/{locale}/"
+        selection = (sorted(name for name in paths if name.startswith(directory + "strings") and name.endswith(".xml"))
+                     if paths is not None else sorted(
+                         path.relative_to(ROOT).as_posix() for path in (ROOT / directory).glob("strings*.xml")
+                     ))
+        entries = {}
+        for path in selection:
+            raw = subprocess.check_output(["git", "show", f"{ref}:{path}"], cwd=ROOT) if ref else (ROOT / path).read_bytes()
+            for node in ET.fromstring(raw):
+                if node.tag not in {"string", "plurals"}:
+                    continue
+                key = f"{node.tag}/{node.attrib['name']}"
+                if key in entries:
+                    raise ValueError(f"{locale}: duplicate resource {key}")
+                entries[key] = ("".join(node.itertext()) if node.tag == "string" else
+                                {item.attrib["quantity"]: "".join(item.itertext()) for item in node.findall("item")})
+        yield locale, entries
 
 
 def main():

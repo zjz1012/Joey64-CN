@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="audit_display_overlay">性能信息</string>
+    <string name="audit_display_stats">性能统计</string>
+    <string name="audit_display_layout">布局</string>
+    <string name="audit_display_graph">图表</string>
+    <string name="audit_display_position">位置</string>
+    <string name="audit_display_size">大小</string>
+    <string name="audit_display_what">显示内容</string>
+    <string name="audit_display_popups">弹窗</string>
+    <string name="detail_stats_size">设置性能信息的文字大小。</string>
+    <string name="detail_stats_custom">仅自定义模式</string>
+    <string name="later_stats_mode_help">可选择关闭、简洁（单行）、完整（全部信息）或自定义（指定项目）。游戏内可用性能信息快捷键切换。</string>
+    <string name="later_stats_layout_help">将性能信息排列在画面一侧或角落。</string>
+    <string name="later_stats_graph_help">选择用折线图或柱状图显示帧耗时。</string>
+    <string name="later_stats_pos_help">选择性能信息所在的角落。同一角落的弹窗会移到另一侧。</string>
+    <string name="later_stats_lines_help">选择自定义模式显示的项目。</string>
+</resources>

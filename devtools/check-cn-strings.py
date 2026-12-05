@@ -6,13 +6,14 @@ res = Path(__file__).resolve().parents[1] / "app/src/main/res"
 
 def read(locale):
     strings = {}
-    resources = ET.parse(res / locale / "strings.xml").getroot()
-    for node in resources.findall("string"):
+    resources = [node for path in sorted((res / locale).glob("strings*.xml"))
+                 for node in ET.parse(path).getroot()]
+    for node in (node for node in resources if node.tag == "string"):
         key = node.attrib["name"]
         if key in strings:
             raise SystemExit(f"{locale}: duplicate {key}")
         strings[key] = sorted(re.findall(r"%\d+\$[a-zA-Z]", "".join(node.itertext())))
-    for node in resources.findall("plurals"):
+    for node in (node for node in resources if node.tag == "plurals"):
         key = "plurals/" + node.attrib["name"]
         variants = {item.attrib["quantity"]: sorted(re.findall(r"%\d+\$[a-zA-Z]", "".join(item.itertext())))
                     for item in node.findall("item")}
