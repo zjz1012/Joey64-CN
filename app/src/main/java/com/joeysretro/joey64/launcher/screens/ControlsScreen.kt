@@ -764,39 +764,40 @@ private val EXTRA_ROWS = setOf("Tap", "Turbo", "Macros")
 private fun macrosValue(n: Int) = when (n) { 0 -> "None"; 1 -> "1 macro"; else -> "$n macros" }
 
 /** The player page's panel title and help for the focused row (approved list + panel, 2026-11-11). */
+@Composable
 private fun controlsRowHelp(row: String, setup: PlayerSetup, face: AutoMap.FaceCodes?, cn: Map<PadInput, N64Button>?, off: Boolean, stickless: Boolean = false,
                             wide: Boolean = true): Pair<String, String> {
-    if (off) return "No controller" to "This player has no controller. Pick one in Controller to set their buttons."
+    if (off) return stringResource(R.string.pad_no_pad) to stringResource(R.string.ctl_no_device)
     N64Button.entries.firstOrNull { it.name == row }?.let { b ->
         // Titled as the popups are, "C up" / "D-pad up", not the row's bare "Up" (5g, Joey 2026-11-28).
-        return buttonName(b) to "What presses the N64's ${buttonName(b)}: ${InputNames.list(setup.inputs(b), face, cn)}. " +
-            if (wide) "A changes it to one button, ▶ adds more, X clears it." else "A opens the list, X clears it."
+        return buttonName(b) to stringResource(R.string.ctl_controls_button, buttonName(b), InputNames.list(setup.inputs(b), face, cn)) + " " +
+            if (wide) stringResource(R.string.ctl_button_wide) else stringResource(R.string.ctl_button_small)
     }
     val hold = setup.cHold?.let { InputNames.key(it.code, null) }
     return when (row) {
-        "Controller" -> "Controller" to (if (stickless && setup.device == DeviceChoice.BuiltIn)
-            "Built in. This device has no sticks, so the D-pad moves the N64 stick" + (hold?.let { " and $it held gives the C buttons." } ?: ".")
-            else "Which controller this player uses: the built-in controls, a pad, or None.")
-        DPAD -> "D-pad" to (if (setup.stick.usesDPad) "The D-pad moves the N64 stick (Stick), so it doesn't press the N64 D-pad."
-            else "The N64 D-pad's four directions. A shows them one by one.")
-        CGROUP -> "C buttons" to (if (hold != null) "Hold $hold, then the four face buttons are the C buttons, each in its own place. A opens them."
-            else "The N64's four C buttons. A shows them one by one.")
-        "CHold" -> "Hold for C buttons" to "While this button is held, the buttons below press the C buttons instead of their own; a button used only for C buttons presses them without it too. None: each C button has a button of its own."
-        "Stick" -> "Stick" to "What moves the N64 stick."
-        "DeadZone" -> "Dead zone" to (if (stickless) "This device has no stick." else "How far the stick moves before the game sees it. Raise it if the game moves on its own.")
-        "StickFeel" -> "Stick feel" to (if (stickless) "This device has no stick." else "Range, response curve, octagon gate, invert and more. A opens them, with a live preview.")
-        "Pak" -> "Pak" to "What's in the back of the controller: Auto picks the Rumble Pak for games that use it, the Transfer Pak for Pokémon Stadium, else the Controller Pak."
-        "RumbleOn" -> "Rumble on" to "Where the Rumble Pak's shaking goes."
-        "RumbleStrength" -> "Rumble strength" to "How hard it shakes. Some motors only have full strength."
-        "Tap" -> "Tap to hold" to "Ticked buttons stay held after a tap until the next tap."
-        "Turbo" -> "Turbo" to "Ticked buttons press again and again while held."
-        "Macros" -> "Macros" to "One button plays a list of presses. Up to 8 a player."
-        "tabs" -> "Players" to TABS_HELP
-        "chipGame" -> "Global or one game" to "Controls for every game, or for one game only."
-        "chipAuto" -> "Auto map" to "Sets this player's buttons from the controller's known layout."
-        "chipView" -> "View controller" to "A picture of the controller with what each button does."
-        "chipProfiles" -> "Profiles" to "Save this player's buttons under a name, or load a saved one."
-        "chipTouch" -> "Touch controls" to "Player 1's buttons on the screen."
+        "Controller" -> stringResource(R.string.pad_controller) to (if (stickless && setup.device == DeviceChoice.BuiltIn)
+            if (hold == null) stringResource(R.string.ctl_digital_stick) else stringResource(R.string.ctl_digital_stick_hold, hold)
+            else stringResource(R.string.pad_pad_help))
+        DPAD -> stringResource(R.string.ctl_dpad) to (if (setup.stick.usesDPad) stringResource(R.string.ctl_dpad_stick)
+            else stringResource(R.string.ctl_dpad_help))
+        CGROUP -> stringResource(R.string.ctl_c) to (if (hold != null) stringResource(R.string.ctl_c_hold, hold)
+            else stringResource(R.string.ctl_c_help))
+        "CHold" -> stringResource(R.string.ctl_hold) to stringResource(R.string.ctl_hold_help)
+        "Stick" -> stringResource(R.string.ctl_stick) to stringResource(R.string.ctl_stick_help)
+        "DeadZone" -> stringResource(R.string.ctl_dead) to (if (stickless) stringResource(R.string.ctl_no_stick) else stringResource(R.string.ctl_dead_help))
+        "StickFeel" -> stringResource(R.string.ctl_feel) to (if (stickless) stringResource(R.string.ctl_no_stick) else stringResource(R.string.ctl_feel_help))
+        "Pak" -> stringResource(R.string.ctl_pak) to stringResource(R.string.ctl_pak_auto)
+        "RumbleOn" -> stringResource(R.string.ctl_rumble) to stringResource(R.string.ctl_rumble_help)
+        "RumbleStrength" -> stringResource(R.string.ctl_strength) to stringResource(R.string.ctl_strength_help)
+        "Tap" -> stringResource(R.string.ctl_tap) to stringResource(R.string.ctl_tap_help)
+        "Turbo" -> stringResource(R.string.ctl_turbo) to stringResource(R.string.ctl_turbo_help)
+        "Macros" -> stringResource(R.string.ctl_macro) to stringResource(R.string.ctl_macro_help)
+        "tabs" -> stringResource(R.string.ctl_players) to stringResource(R.string.ctl_tabs_help)
+        "chipGame" -> stringResource(R.string.ctl_global_game) to stringResource(R.string.ctl_global_game_help)
+        "chipAuto" -> stringResource(R.string.pad_auto_map) to stringResource(R.string.ctl_auto_help)
+        "chipView" -> stringResource(R.string.pad_view_pad) to stringResource(R.string.ctl_view_help)
+        "chipProfiles" -> stringResource(R.string.pad_profiles) to stringResource(R.string.ctl_profiles_help)
+        "chipTouch" -> stringResource(R.string.pad_touch) to stringResource(R.string.ctl_touch_help)
         else -> "" to ""
     }
 }
