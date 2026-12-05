@@ -1,5 +1,7 @@
 package com.joeysretro.joey64.launcher.screens
 
+import com.joeysretro.joey64.R
+import androidx.compose.ui.res.stringResource
 import com.joeysretro.joey64.launcher.components.TwoColumns
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -156,13 +158,13 @@ fun SavesTab(onHints: (List<Hint>) -> Unit, onImport: () -> Unit, modifier: Modi
             JoeyRow(label, Modifier.initialFocus(key == focused), value = status?.takeIf { it.first == key }?.second ?: value,
                 sideways = true, onFocused = { if (it) focused = key }) { if (!busy) open() }
         run {
-            SectionLabel("When you quit and play")
+            SectionLabel(stringResource(R.string.audit_save_quit_section))
             row("quit", "Auto save state on quit", if (o.saveOnQuit) "On" else "Off") { set(o.copy(saveOnQuit = !o.saveOnQuit)) }
             row("cont", "Continue on Play", o.continueOnPlay.label + "  ›") { if (!panel.enter()) popup = "cont" }
             row("keep", "Auto save states to keep", "${o.quitSaves}  ›") { if (!panel.enter()) popup = "keep" }
-            SectionLabel("Save backups")
+            SectionLabel(stringResource(R.string.audit_save_backups))
             row("bk", "Back up saves", o.backups.label + "  ›") { popup = "bk" }
-            SectionLabel("Your data")
+            SectionLabel(stringResource(R.string.audit_save_data))
             row("backup", "Back up Joey64", "›") { popup = "backup" }
             row("restore", "Restore a backup", "›") { openZip.launch(arrayOf("application/zip", "application/octet-stream")) }
             row("import", "Import from RetroArch", "›") { onImport() }
@@ -175,9 +177,9 @@ fun SavesTab(onHints: (List<Hint>) -> Unit, onImport: () -> Unit, modifier: Modi
 
     val close = { popup = null }
     when (popup) {
-        "cont" -> ChoiceList("Continue on Play", ContinueOnPlay.entries.map { Triple(it.label, it.detail, it == o.continueOnPlay) }, close,
+        "cont" -> ChoiceList(stringResource(R.string.audit_save_continue), ContinueOnPlay.entries.map { Triple(it.label, it.detail, it == o.continueOnPlay) }, close,
             sub = "When a game has an auto save state, Play:") { set(o.copy(continueOnPlay = ContinueOnPlay.entries[it])); popup = null }
-        "keep" -> ChoiceList("Auto save states to keep", SavesOptions.QUIT_SAVES.map { Triple("$it", if (it == 1) "Each quit replaces the last." else null, it == o.quitSaves) }, close,
+        "keep" -> ChoiceList(stringResource(R.string.audit_save_keep), SavesOptions.QUIT_SAVES.map { Triple("$it", if (it == 1) "Each quit replaces the last." else null, it == o.quitSaves) }, close,
             sub = "Each quit keeps the ones before, newest first. Continue loads the newest.") { set(o.copy(quitSaves = SavesOptions.QUIT_SAVES[it])); popup = null }
         // Copies to keep's B or pick comes back to its row ("bkback", A8 2026-11-12; it landed on On start).
         "bk", "bkback" -> BackupsPopup(o, popup == "bkback", close, { set(o.copy(backups = it)); popup = null }) { popup = "bkkeep" }
@@ -185,7 +187,7 @@ fun SavesTab(onHints: (List<Hint>) -> Unit, onImport: () -> Unit, modifier: Modi
             sub = "Per game, oldest removed first.") { set(o.copy(backupsKeep = SavesOptions.BACKUPS_KEEP[it])); popup = "bkback" }
         "rec" -> ChoiceList("Recovery state", SavesOptions.RECOVERY_MINUTES.map { Triple(recoveryLabel(it), null, it == o.recoveryMinutes) }, close,
             sub = "Saved every few minutes while you play, and offered if Joey64 closes by itself.") { set(o.copy(recoveryMinutes = SavesOptions.RECOVERY_MINUTES[it])); popup = null }
-        "backup" -> ChoiceList("Back up Joey64", BackupChoice.entries.map { Triple(it.label, it.detail, false) }, close,
+        "backup" -> ChoiceList(stringResource(R.string.audit_save_backup_app), BackupChoice.entries.map { Triple(it.label, it.detail, false) }, close,
             sub = "Makes \"${AppBackup.fileName()}\" in a folder you pick.") {
             backupParts = BackupChoice.entries[it].parts; popup = null
             createZip.launch(AppBackup.fileName())
@@ -271,7 +273,7 @@ private fun fzLastImport(context: android.content.Context): List<Pair<String, St
 private fun BackupsPopup(o: SavesOptions, fromKeep: Boolean, onDismiss: () -> Unit, onPick: (BackupWhen) -> Unit, onKeep: () -> Unit) {
     JoeyDialog(onDismiss = onDismiss, hints = listOf(Hint("A", "Select"), Hint("B", "Close")), width = 470.dp) {
         Column {
-            PopupTitle("Back up saves", "Copies of each game's in-game save into backups/.")
+            PopupTitle(stringResource(R.string.audit_save_backup), "Copies of each game's in-game save into backups/.")
             for (w in BackupWhen.entries) JoeyRow(w.label, Modifier.initialFocus(!fromKeep && w == o.backups), detail = w.detail.ifEmpty { null },
                 trailing = if (w == o.backups) { _ -> PickerTick() } else null) { onPick(w) }
             PopupDivider()
@@ -292,7 +294,7 @@ private fun RestorePopup(info: BackupInfo, onDismiss: () -> Unit, onPick: (Set<B
     }.joinToString(", ")
     JoeyDialog(onDismiss = onDismiss, hints = listOf(Hint("A", "Select"), Hint("B", "Close")), width = 470.dp) {
         Column {
-            PopupTitle("Restore a backup", "Joey64 backup $made · $has")
+            PopupTitle(stringResource(R.string.audit_save_restore), "Joey64 backup $made · $has")
             JoeyRow("Everything in it", Modifier.initialFocus()) { onPick(info.parts) }
             // A backup of one part has only "Everything in it".
             val mixed = BackupPart.Settings in info.parts && BackupPart.Saves in info.parts
@@ -309,7 +311,7 @@ private fun RestorePopup(info: BackupInfo, onDismiss: () -> Unit, onPick: (Set<B
 private fun FolderPopup(own: Boolean, onDismiss: () -> Unit, onPick: (Boolean) -> Unit) {
     JoeyDialog(onDismiss = onDismiss, hints = listOf(Hint("A", "Select"), Hint("B", "Close")), width = 470.dp) {
         Column {
-            PopupTitle("Data folder", "Saves, save states, screenshots, cheats, save backups, BIOS files and a copy of your settings. Moving copies them all, then removes the old ones.")
+            PopupTitle(stringResource(R.string.audit_save_folder), "Saves, save states, screenshots, cheats, save backups, BIOS files and a copy of your settings. Moving copies them all, then removes the old ones.")
             JoeyRow("App storage", Modifier.initialFocus(own), detail = "Internal storage. Deleted if Joey64 is uninstalled",
                 trailing = if (own) { _ -> PickerTick() } else null) { onPick(false) }
             JoeyRow("Pick a folder", Modifier.initialFocus(!own), value = "›", detail = "For example on the SD card. Kept if Joey64 is uninstalled",

@@ -1,5 +1,6 @@
 package com.joeysretro.joey64.launcher.screens
 
+import androidx.compose.ui.res.stringResource
 import android.graphics.BitmapFactory
 import androidx.activity.compose.BackHandler
 import com.joeysretro.joey64.JLog
@@ -176,8 +177,8 @@ fun SavesScreen(g: SavesGame, onHints: (List<Hint>) -> Unit, onPlay: (load: Stri
         val besidePicture = if (rightH > 0) with(density) { (rightH - pictureH).toDp() } else 120.dp
         val pictureMaxW = ((maxHeight - besidePicture - 2.dp) * 4f / 3f).coerceAtLeast(80.dp)
         TwoColumns(Modifier.fillMaxSize(), left = {
-            SectionLabel("In-game save")
-            JoeyRow("Back up now", Modifier.initialFocus(at == "bu"), enabled = hasSave,
+            SectionLabel(stringResource(R.string.audit_save_ingame))
+            JoeyRow(stringResource(R.string.audit_save_backup_now), Modifier.initialFocus(at == "bu"), enabled = hasSave,
                 onFocused = { if (it) focused = "bu" }) {
                 if (hasSave && !working) {
                     working = true
@@ -193,9 +194,9 @@ fun SavesScreen(g: SavesGame, onHints: (List<Hint>) -> Unit, onPlay: (load: Stri
                     }
                 }
             }
-            JoeyRow("Restore a backup", Modifier.initialFocus(at == "rs"), value = if (hasBackups) "${d.backups.size}  ›" else null, enabled = hasBackups,
+            JoeyRow(stringResource(R.string.audit_save_restore), Modifier.initialFocus(at == "rs"), value = if (hasBackups) "${d.backups.size}  ›" else null, enabled = hasBackups,
                 onFocused = { if (it) focused = "rs" }) { if (hasBackups) popup = SvPopup.Restore }
-            JoeyRow("Delete save", Modifier.initialFocus(at == "del"), enabled = hasSave,
+            JoeyRow(stringResource(R.string.audit_save_delete), Modifier.initialFocus(at == "del"), enabled = hasSave,
                 onFocused = { if (it) focused = "del" }) { if (hasSave) popup = SvPopup.DeleteSave }
             SectionLabel("Save states")
             for (st in d.states) {
@@ -222,7 +223,7 @@ fun SavesScreen(g: SavesGame, onHints: (List<Hint>) -> Unit, onPlay: (load: Stri
                     Text("${SaveManager.sizeLabel(state.size)} · ${SlotDates.withTime(state.savedAt, now)}", style = JoeyTheme.type.note, color = c.textSecondary)
                 } else {
                     // The save the three rows act on (a 64DD disk game's disk save on a line of its own).
-                    Text("In-game save", style = JoeyTheme.type.rowBold, color = c.text)
+                    Text(stringResource(R.string.audit_save_ingame), style = JoeyTheme.type.rowBold, color = c.text)
                     if (!hasSave) Text("None yet: $name hasn't saved.", style = JoeyTheme.type.note, color = c.textSecondary)
                     for (sv in d.saves) {
                         Text((if (d.saves.size > 1) "${sv.label}: " else "") + "${SaveManager.sizeLabel(sv.size)} · ${SlotDates.withTime(sv.modified, now)}",
@@ -276,7 +277,7 @@ fun SavesScreen(g: SavesGame, onHints: (List<Hint>) -> Unit, onPlay: (load: Stri
             val both = list.map { it.of }.distinct().size > 1
             JoeyDialog(onDismiss = { popup = null }, hints = listOf(Hint("A", "Restore"), Hint("B", "Close")), width = 470.dp) {
                 Column {
-                    PopupTitle("Restore a backup", "Today's save is backed up first.")
+                    PopupTitle(stringResource(R.string.audit_save_restore), "Today's save is backed up first.")
                     list.forEachIndexed { i, b ->
                         JoeyRow(SlotDates.withTime(b.at, now), if (i == 0) Modifier.initialFocus() else Modifier, value = SaveManager.sizeLabel(b.size),
                             detail = if (both) SaveManager.GameSave(b.of, 0, 0).label else null) { work("Couldn't restore", "its save is as it was") { manager.restore(b) } }

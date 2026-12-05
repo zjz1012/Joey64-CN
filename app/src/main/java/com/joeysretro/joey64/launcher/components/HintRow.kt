@@ -1,5 +1,7 @@
 package com.joeysretro.joey64.launcher.components
 
+import com.joeysretro.joey64.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -61,7 +63,7 @@ fun HintRow(hints: List<Hint>, modifier: Modifier = Modifier, end: String? = nul
                 for (hint in hints) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         if (hint.key.isNotEmpty()) KeyBadge(hint.key) // a hint with no key is a line of text ("Any button you press is used")
-                        Text(hint.action, style = JoeyTheme.type.hint, color = c.textSecondary, maxLines = 1, softWrap = false)
+                        Text(localizedHint(hint.action), style = JoeyTheme.type.hint, color = c.textSecondary, maxLines = 1, softWrap = false)
                     }
                 }
                 // [end]: a line on the right of the bar (the screenshot viewer's "Mario Tennis · Today, 9:14 pm · 1 of 8").
@@ -89,4 +91,30 @@ fun HintRow(hints: List<Hint>, modifier: Modifier = Modifier, end: String? = nul
             }
         }
     }
+}
+
+@Composable
+private fun localizedHint(action: String): String = when (action) {
+    "Play" -> stringResource(R.string.ui_play)
+    "Options" -> stringResource(R.string.ui_options)
+    "Open" -> stringResource(R.string.ui_open)
+    "Choices" -> stringResource(R.string.ui_choices)
+    "Reset tab" -> stringResource(R.string.ui_reset_tab)
+    "Use global" -> stringResource(R.string.ui_use_global)
+    "Press" -> stringResource(R.string.ui_press)
+    "Add code" -> stringResource(R.string.ui_add_code)
+    "Check" -> stringResource(R.string.ui_check)
+    "Join by code" -> stringResource(R.string.ui_join)
+    "Add / Remove" -> stringResource(R.string.ui_add_remove)
+    "Change box art" -> stringResource(R.string.ui_art)
+    "Select" -> stringResource(R.string.collection_select)
+    "Close" -> stringResource(R.string.collection_close)
+    "Back" -> stringResource(R.string.audio_back)
+    "Change" -> stringResource(R.string.audio_change)
+    "Reset to default" -> stringResource(R.string.audio_reset)
+    "Search" -> stringResource(R.string.home_search)
+    "Type" -> stringResource(R.string.collection_type)
+    "Cancel" -> stringResource(R.string.pause_cancel)
+    "Save" -> stringResource(R.string.pause_save_hint)
+    else -> action
 }

@@ -1,5 +1,6 @@
 package com.joeysretro.joey64.launcher.screens
 
+import androidx.compose.ui.res.stringResource
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -263,7 +264,7 @@ private fun CheatsContent(game: CheatsGame, sink: CheatsSink, onHints: (List<Hin
         val gs = gameShark?.takeIf { path.isEmpty() && !hardcore }
         LazyColumn(Modifier.weight(1f).fillMaxWidth().padding(top = 6.dp), state = listState) {
             if (gs != null) item(key = "gs") {
-                JoeyRow("Press GameShark button", Modifier.initialFocus(focusKey == "gs" || focusKey == null), value = gs.keys,
+                JoeyRow(stringResource(R.string.audit_cheat_game_shark), Modifier.initialFocus(focusKey == "gs" || focusKey == null), value = gs.keys,
                     onFocused = { if (it) { focused = FocusedRow.GameShark; focusKey = "gs" } },
                     leading = { f -> Icon(painterResource(R.drawable.ic_hand_click), contentDescription = null, tint = c.gold,
                         modifier = Modifier.padding(end = 10.dp).size(18.dp)) }) { gs.press() }
@@ -307,7 +308,7 @@ private fun CheatsContent(game: CheatsGame, sink: CheatsSink, onHints: (List<Hin
         if (own.isEmpty() && path.isEmpty()) when (l) {
             Lists.Loading -> EmptyLine("Getting cheats…")
             is Lists.Empty -> EmptyLine(l.why)
-            is Lists.Ready -> if (l.nodes.isEmpty()) EmptyLine("No cheats for this game yet")
+            is Lists.Ready -> if (l.nodes.isEmpty()) EmptyLine(stringResource(R.string.audit_cheat_empty))
         } else if (path.isEmpty() && l is Lists.Empty) EmptyLine(l.why)
         if (gs != null) Text(
             "Resumes the game with the GameShark button held for a second, for codes that say to press it." +
@@ -403,7 +404,7 @@ private fun AddCodePopup(editing: OwnCode?, taken: Set<String>, onDismiss: () ->
             Text("Name", style = JoeyTheme.type.small, color = c.textDim, modifier = Modifier.padding(start = 4.dp, bottom = 3.dp))
             ControllerTextField(name, { name = it; error = null }, "Name", Modifier.initialFocus().padding(horizontal = 4.dp),
                 startTyping = editing == null)
-            Text("Code (GameShark)", style = JoeyTheme.type.small, color = c.textDim, modifier = Modifier.padding(start = 4.dp, top = 10.dp, bottom = 3.dp))
+            Text(stringResource(R.string.audit_cheat_code), style = JoeyTheme.type.small, color = c.textDim, modifier = Modifier.padding(start = 4.dp, top = 10.dp, bottom = 3.dp))
             ControllerTextField(code, { code = it; error = null }, "8018ED10 0001", Modifier.padding(horizontal = 4.dp), code = true)
             error?.let { Text(it, style = JoeyTheme.type.small, color = c.error, modifier = Modifier.padding(start = 4.dp, top = 6.dp)) }
             Row(Modifier.padding(start = 4.dp, top = 12.dp, bottom = 4.dp)) { JoeyButton("Save", primary = true, onClick = ::save) }

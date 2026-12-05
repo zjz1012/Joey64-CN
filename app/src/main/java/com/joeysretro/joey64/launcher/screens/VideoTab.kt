@@ -1,5 +1,7 @@
 package com.joeysretro.joey64.launcher.screens
 
+import com.joeysretro.joey64.R
+import androidx.compose.ui.res.stringResource
 import com.joeysretro.joey64.launcher.components.PopupRows
 import com.joeysretro.joey64.launcher.components.TwoColumns
 import android.content.Context
@@ -359,14 +361,14 @@ fun VideoTab(target: String?, onHints: (List<Hint>) -> Unit, onControl: (((Contr
 
     com.joeysretro.joey64.launcher.components.ListPanel(panel, info, hints, onHints, modifier) {
         run {
-            SectionLabel("Picture")
+            SectionLabel(stringResource(R.string.audit_video_picture))
             @Composable
             fun row(id: String, label: String, k: VideoKey) =
                 JoeyRow(label, Modifier.initialFocus(startRow == id), value = VideoChoices.label(k, v[k]), sideways = true,
                     dot = dot(k), onFocused = { if (it) focused = id }) { if (!panel.enter()) popup = VPopup.Choice(k, row = id) }
             row("res", "Resolution", VideoKey.Resolution)
             row("asp", "Aspect ratio", VideoKey.Aspect)
-            JoeyRow("Crop edges", Modifier.initialFocus(startRow == "crop"), value = com.joeysretro.joey64.video.GameCrop.label(gameCode, v), sideways = true,
+            JoeyRow(stringResource(R.string.audit_video_crop), Modifier.initialFocus(startRow == "crop"), value = com.joeysretro.joey64.video.GameCrop.label(gameCode, v), sideways = true,
                 dot = dot(VideoKey.Crop, VideoKey.Trim), onFocused = { if (it) focused = "crop" }) {
                 if (onPicturePanel != null) onPicturePanel("crop") else popup = VPopup.Crop
             }
@@ -382,7 +384,7 @@ fun VideoTab(target: String?, onHints: (List<Hint>) -> Unit, onControl: (((Contr
                 row("ori", "Screen orientation", VideoKey.Orientation)
                 row("cut", "Fill the camera cutout", VideoKey.Cutout)
             }
-            SectionLabel("Look")
+            SectionLabel(stringResource(R.string.audit_video_look))
             val colourDefault = COLOUR_ROW_KEYS.all { v[it] == it.default }
             JoeyRow("Colour", Modifier.initialFocus(startRow == "col"), value = (if (colourDefault) "Default" else "Changed") + "  ›", sideways = true, dot = dot(*COLOUR_ROW_KEYS.toTypedArray()),
                 onFocused = { if (it) focused = "col" }) { popup = VPopup.Colour }
@@ -875,7 +877,7 @@ private fun FiltersPopup(v: VideoSettings, startRow: String, own: (VideoKey) -> 
         Column {
             PopupTitle("N64 video filters")
             TwoColumns(Modifier.weight(1f, fill = false), gap = 18.dp, left = {
-                JoeyRow("Look", Modifier.initialFocus(startRow == "look"), value = look, sideways = true, dot = VideoKey.LOOK_KEYS.any(own), onFocused = { if (it) row = "look" }) { onLook() }
+                JoeyRow(stringResource(R.string.audit_video_look), Modifier.initialFocus(startRow == "look"), value = look, sideways = true, dot = VideoKey.LOOK_KEYS.any(own), onFocused = { if (it) row = "look" }) { onLook() }
                 toggle("aa", "Edge smoothing (VI AA)", VideoKey.ViAa)
                 toggle("bil", "Soft scaling (VI bilinear)", VideoKey.ViBilinear)
                 toggle("dith", "Dither smoothing", VideoKey.DitherFilter)
@@ -911,7 +913,7 @@ private fun FiltersPopup(v: VideoSettings, startRow: String, own: (VideoKey) -> 
 private fun LookPopup(current: String, onDismiss: () -> Unit, onPick: (String) -> Unit) {
     JoeyDialog(onDismiss = onDismiss, hints = listOf(Hint("A", "Select"), Hint("B", "Close")), width = 470.dp) {
         Column {
-            PopupTitle("Look", if (current == "custom") "Custom now: picking one sets the rows." else null)
+            PopupTitle(stringResource(R.string.audit_video_look), if (current == "custom") "Custom now: picking one sets the rows." else null)
             for (ch in VideoChoices.look) {
                 val on = ch.value == current
                 JoeyRow(ch.label, Modifier.initialFocus(on || (current == "custom" && ch == VideoChoices.look.first())), detail = ch.detail,

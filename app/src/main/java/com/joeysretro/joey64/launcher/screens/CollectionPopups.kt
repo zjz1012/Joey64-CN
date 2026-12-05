@@ -1,5 +1,6 @@
 package com.joeysretro.joey64.launcher.screens
 
+import com.joeysretro.joey64.launcher.library.displayLabel
 import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -102,7 +103,7 @@ fun ShowPopup(model: LibraryModel, onDismiss: () -> Unit) {
     ) {
         Column {
             PopupTitle(stringResource(R.string.collection_show))
-            JoeyRow(LibraryView.All.label, land(LibraryView.All, null),
+            JoeyRow(LibraryView.All.displayLabel(), land(LibraryView.All, null),
                 trailing = { f -> TickCount(view == LibraryView.All, counts[LibraryView.All], f) }) { pick(LibraryView.All) }
             // One list, Down through every row (approved as drawn 2026-11-12, showlist_mock.png; it was two columns).
             androidx.compose.foundation.layout.Column(Modifier.weight(1f, fill = false).fillMaxWidth()
@@ -111,7 +112,7 @@ fun ShowPopup(model: LibraryModel, onDismiss: () -> Unit) {
                 val list = listOf(LibraryView.Favourites) + collections.map { LibraryView.Collection(it.id, it.name) }
                 for (v in list) {
                     val own = (v as? LibraryView.Collection)?.let { GameCollection(it.id, it.name) }
-                    JoeyRow(v.label, land(v, own),
+                    JoeyRow(v.displayLabel(), land(v, own),
                         onFocused = { on -> if (on) focusedCollection = own else if (focusedCollection == own) focusedCollection = null },
                         onLongClick = own?.let { { options = it } },
                         trailing = { f -> TickCount(view == v, counts[v], f) }) { pick(v) }

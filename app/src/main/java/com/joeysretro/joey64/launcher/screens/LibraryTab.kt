@@ -1,5 +1,6 @@
 package com.joeysretro.joey64.launcher.screens
 
+import androidx.compose.ui.res.stringResource
 import com.joeysretro.joey64.launcher.settings.lastSettings
 import com.joeysretro.joey64.launcher.components.TwoColumns
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -89,11 +90,11 @@ fun LibrarySortPopup(onDismiss: () -> Unit) {
     fun set(block: suspend SettingsStore.() -> Unit) { scope.launch { store.block() } }
     JoeyDialog(onDismiss = onDismiss, hints = listOf(Hint("A", "Select"), Hint("B", "Close")), width = 470.dp) {
         Column {
-            PopupTitle("Sort by")
+            PopupTitle(stringResource(R.string.audit_lib_sort))
             for (by in SortBy.entries) JoeyRow(by.label, Modifier.initialFocus(by == s.sortBy), detail = by.detail,
                 trailing = if (by == s.sortBy) { _ -> PickerTick() } else null) { set { setSortBy(by) }; onDismiss() }
             PopupDivider()
-            JoeyRow("Favourites first", detail = "Favourites at the top, then the rest", value = if (s.favouritesFirst) "On" else "Off",
+            JoeyRow(stringResource(R.string.audit_lib_fav_first), detail = "Favourites at the top, then the rest", value = if (s.favouritesFirst) "On" else "Off",
                 sideways = true) { set { setFavouritesFirst(!s.favouritesFirst) } }
         }
     }
@@ -205,17 +206,17 @@ fun LibraryTab(library: LibraryModel, onHints: (List<Hint>) -> Unit, modifier: M
     }
     com.joeysretro.joey64.launcher.components.ListPanel(panel, info, listOf(Hint("A", "Change"), Hint("B", "Back")), onHints, modifier) {
         run {
-            SectionLabel("Show")
+            SectionLabel(stringResource(R.string.audit_lib_show))
             row("sort", "Sort by", s.sortBy.label + "  ›") { popup = LibPopup.Sort }
             row("regions", "Regions", LibraryArrange.regionsLabel(s.regions) + "  ›") { backFromBetas = false; popup = LibPopup.Regions }
             row("hidden", "Hidden games", (if (hidden.isEmpty()) "None" else gamesWord(hidden.size)) + "  ›") { popup = LibPopup.Hidden }
-            SectionLabel("Covers")
+            SectionLabel(stringResource(R.string.audit_lib_covers))
             row("size", "Cover size", s.coverSize.label + "  ›") { if (!panel.enter()) popup = LibPopup.Size }
             row("names", "Names", s.names.label + "  ›") { if (!panel.enter()) popup = LibPopup.Names }
             row("style", "Name style", s.nameStyle.label + "  ›", enabled = s.names != NamesMode.Off) { if (!panel.enter()) popup = LibPopup.Style }
             // Not greyed with Names Off (code audit 4, E1-M2): it also names games in popups, page headers and Search.
             row("tidy", "Tidy names", if (s.tidyNames) "On" else "Off") { set { setTidyNames(!s.tidyNames) } }
-            SectionLabel("Games")
+            SectionLabel(stringResource(R.string.audit_lib_games))
             row("folders", "ROM folders", (if (folders.size == 1) "1 folder" else "${folders.size} folders") + "  ›") { popup = LibPopup.Folders }
             row("look", "Look for new games", s.lookFor.label + "  ›") { if (!panel.enter()) popup = LibPopup.Look }
             val r = reading
@@ -239,7 +240,7 @@ fun LibraryTab(library: LibraryModel, onHints: (List<Hint>) -> Unit, modifier: M
         LibPopup.Sort -> LibrarySortPopup(close)
         LibPopup.Regions -> JoeyDialog(onDismiss = close, hints = listOf(Hint("A", if (onBetas) "Select" else "Tick"), Hint("B", "Close")), width = 470.dp) {
             Column {
-                PopupTitle("Regions", "Games from the ticked regions show in the library.")
+                PopupTitle(stringResource(R.string.audit_lib_regions), "Games from the ticked regions show in the library.")
                 RegionGroup.entries.forEachIndexed { i, r ->
                     val on = r in s.regions
                     JoeyRow(r.label, Modifier.initialFocus(i == 0 && !backFromBetas), detail = r.detail, leading = { _ -> TickBox(on) }) {
@@ -262,25 +263,25 @@ fun LibraryTab(library: LibraryModel, onHints: (List<Hint>) -> Unit, modifier: M
             { backFromBetas = true; popup = LibPopup.Regions }) { i ->
             set { setBetas(BetaMode.entries[i]) }; backFromBetas = true; popup = LibPopup.Regions
         }
-        LibPopup.Size -> ChoiceList("Cover size", CoverSize.entries.map { z ->
+        LibPopup.Size -> ChoiceList(stringResource(R.string.audit_lib_size), CoverSize.entries.map { z ->
             Triple(z.label, "${LibraryArrange.columns(base, z)} across on this screen", z == s.coverSize) }, close) { i ->
             set { setCoverSize(CoverSize.entries[i]) }; popup = null
         }
-        LibPopup.Names -> ChoiceList("Names", NamesMode.entries.map { n -> Triple(n.label, n.detail, n == s.names) }, close) { i ->
+        LibPopup.Names -> ChoiceList(stringResource(R.string.audit_lib_names), NamesMode.entries.map { n -> Triple(n.label, n.detail, n == s.names) }, close) { i ->
             set { setNames(NamesMode.entries[i]) }; popup = null
         }
-        LibPopup.Style -> ChoiceList("Name style", listOf(
+        LibPopup.Style -> ChoiceList(stringResource(R.string.audit_lib_style), listOf(
             Triple(NameStyle.Short.label, "Conker's Bad Fur Day", s.nameStyle == NameStyle.Short),
             Triple(NameStyle.Full.label, "Conker's Bad Fur Day (Europe)", s.nameStyle == NameStyle.Full)), close) { i ->
             set { setNameStyle(NameStyle.entries[i]) }; popup = null
         }
-        LibPopup.Look -> ChoiceList("Look for new games", LookFor.entries.map { l -> Triple(l.label, l.detail, l == s.lookFor) }, close) { i ->
+        LibPopup.Look -> ChoiceList(stringResource(R.string.audit_lib_new), LookFor.entries.map { l -> Triple(l.label, l.detail, l == s.lookFor) }, close) { i ->
             set { setLookFor(LookFor.entries[i]) }; popup = null
         }
         LibPopup.Hidden -> HiddenPopup(hidden, close) { library.setHidden(it, false) }
         LibPopup.Folders -> if (removing == null) JoeyDialog(onDismiss = close, hints = listOf(Hint("A", "Select"), Hint("B", "Close")), width = 520.dp) {
             Column {
-                PopupTitle("ROM folders", "Joey64 reads N64 games from these folders.")
+                PopupTitle(stringResource(R.string.audit_lib_rom), "Joey64 reads N64 games from these folders.")
                 folders.forEachIndexed { i, tree ->
                     val name = remember(tree) { folderName(context, tree) }
                     JoeyRow(name.first, Modifier.initialFocus(i == 0), value = counts[tree]?.let(gamesWord), detail = name.second,
@@ -351,10 +352,10 @@ private fun HiddenPopup(hidden: List<LibraryGame>, onDismiss: () -> Unit, onShow
     JoeyDialog(onDismiss = onDismiss, hints = listOf(Hint("A", if (hidden.isEmpty()) "OK" else "Show again"), Hint("B", "Close")), width = 520.dp) {
         Column {
             if (hidden.isEmpty()) {
-                PopupTitle("Hidden games", "None hidden. A game's options (Start in the library) have Hide game.")
+                PopupTitle(stringResource(R.string.audit_lib_hidden), "None hidden. A game's options (Start in the library) have Hide game.")
                 JoeyRow("OK", Modifier.initialFocus(true), onClick = onDismiss)
             } else {
-                PopupTitle("Hidden games", "Not in the library, Search or the filters. Their saves are kept.")
+                PopupTitle(stringResource(R.string.audit_lib_hidden), "Not in the library, Search or the filters. Their saves are kept.")
                 hidden.forEachIndexed { i, g ->
                     val at = g.hiddenAt?.let { java.time.Instant.ofEpochMilli(it).atZone(zone).format(day) }
                     JoeyRow(com.joeysretro.joey64.launcher.components.gameName(g.title), Modifier.initialFocus(i == 0), detail = at?.let { "Hidden $it" }, value = "Show again", sideways = true) { onShow(g) }

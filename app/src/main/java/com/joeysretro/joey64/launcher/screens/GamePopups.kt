@@ -1,5 +1,6 @@
 package com.joeysretro.joey64.launcher.screens
 
+import androidx.compose.ui.res.stringResource
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
@@ -162,7 +163,7 @@ fun GamePopups(game: LibraryGame, popup: GamePopup, model: LibraryModel, onPopup
             else PopupTitle(com.joeysretro.joey64.launcher.components.gameName(game.title))
             when (popup) {
                 GamePopup.Options -> {
-                    JoeyOption("Play", modifier = Modifier.initialFocus(from == null && back == null && !paksBack)) { onPopup(null); onPlay() }
+                    JoeyOption(stringResource(R.string.ui_play), modifier = Modifier.initialFocus(from == null && back == null && !paksBack)) { onPopup(null); onPlay() }
                     // Approved mockup 3: which copy this is, and the game's other copies.
                     versions?.let { v ->
                         val label = model.versionLabels(v).getOrNull(v.copies.indexOfFirst { it.id == game.id })?.ifEmpty { null }
@@ -172,28 +173,28 @@ fun GamePopups(game: LibraryGame, popup: GamePopup, model: LibraryModel, onPopup
                     }
                     // Approved netplay6 screen 8 (the v2 Play together, renamed Netplay).
                     // A 1-player game can't be hosted (Joey 2026-11-10): greyed "1 player only".
-                    if (model.onePlayerOnly(game)) JoeyOption("Netplay", value = "1 player only", enabled = false) {}
-                    else JoeyOption("Netplay", modifier = at("netplay"), value = "›") { onPopup(null); model.openNetplay(game, fromOptions = true) }
-                    JoeyOption("Details", modifier = Modifier.initialFocus(from == GamePopup.Details)) { from = GamePopup.Details; onPopup(GamePopup.Details) }
+                    if (model.onePlayerOnly(game)) JoeyOption(stringResource(R.string.home_netplay), value = stringResource(R.string.ui_one_player), enabled = false) {}
+                    else JoeyOption(stringResource(R.string.home_netplay), modifier = at("netplay"), value = "›") { onPopup(null); model.openNetplay(game, fromOptions = true) }
+                    JoeyOption(stringResource(R.string.ui_details), modifier = Modifier.initialFocus(from == GamePopup.Details)) { from = GamePopup.Details; onPopup(GamePopup.Details) }
                     // Left out only once read as having no readable file.
-                    if (gameSettings != null || !settingsRead) JoeyOption("Game settings", modifier = at("settings"),
+                    if (gameSettings != null || !settingsRead) JoeyOption(stringResource(R.string.pause_settings), modifier = at("settings"),
                         value = gameSettings?.let { "$it  ›" } ?: "›") {
                         model.openGameSettings(game) { onPopup(null) }; model.openedFromOptions(game.id, "settings") }
                     // Approved paksmenu mockup 2026-11-17, screen 1: under Game settings; only once the game's file is known.
-                    if (saveName != null) JoeyOption("Paks", modifier = Modifier.initialFocus(paksBack && from == null),
+                    if (saveName != null) JoeyOption(stringResource(R.string.pause_paks), modifier = Modifier.initialFocus(paksBack && from == null),
                         value = (paksValue ?: "") + "  ›") { paksOpen = true }
                     com.joeysretro.joey64.launcher.components.PopupDivider()
-                    JoeyOption("Cheats", modifier = at("cheats"), value = "›") { model.openCheats(game) { onPopup(null) }; model.openedFromOptions(game.id, "cheats") }
+                    JoeyOption(stringResource(R.string.pause_cheats), modifier = at("cheats"), value = "›") { model.openCheats(game) { onPopup(null) }; model.openedFromOptions(game.id, "cheats") }
                     // no onPopup(null): see openCheats
                     if (signedIn) JoeyOption("Achievements", modifier = at("achievements"), value = "›") {
                         model.openAchievements(game); model.openedFromOptions(game.id, "achievements") }
                     // Saves always opens (on the empty save when there's none). Screenshots is its second tab (approved
                     // paksmenu mockup 2026-11-17, screens 1-2): the row says both counts.
-                    if (counts != null || !countsRead) JoeyOption("Saves", modifier = at("saves").then(at("screenshots")),
+                    if (counts != null || !countsRead) JoeyOption(stringResource(R.string.settings_tab_saves), modifier = at("saves").then(at("screenshots")),
                         value = (counts?.optionsLabel?.let { "$it  ›" } ?: "›")) {
                         model.openSaves(game) { onPopup(null) }; model.openedFromOptions(game.id, "saves") }
                     com.joeysretro.joey64.launcher.components.PopupDivider()
-                    JoeyOption("Add to collection", modifier = Modifier.initialFocus(from == GamePopup.Collections), value = "›") {
+                    JoeyOption(stringResource(R.string.collection_add), modifier = Modifier.initialFocus(from == GamePopup.Collections), value = "›") {
                         from = GamePopup.Collections; onPopup(GamePopup.Collections)
                     }
                     // Settings › Library (approved mockup 2026-11-08, screen 8): the game leaves the library,
@@ -201,7 +202,7 @@ fun GamePopups(game: LibraryGame, popup: GamePopup, model: LibraryModel, onPopup
                     // so focus lands on the grid's first game rather than the rail.
                     // A hidden game (the Hidden view, approved D7 2026-11-11): Show again where Hide game is.
                     if (game.hiddenAt != null) JoeyOption("Show again") { onPopup(null); model.setHidden(game, false) { gridLanding?.arm() } }
-                    else JoeyOption("Hide game") { onPopup(null); model.setHidden(game, true) { gridLanding?.arm() } }
+                    else JoeyOption(stringResource(R.string.ui_hide)) { onPopup(null); model.setHidden(game, true) { gridLanding?.arm() } }
                 }
                 GamePopup.Details -> details?.let { d -> DetailsBody(game, d, model) { boxArt = true } }
                 GamePopup.Collections -> {}
@@ -259,15 +260,15 @@ private fun DetailsBody(game: LibraryGame, d: GameDetails, model: LibraryModel, 
         Column(Modifier.weight(1f)) {
             val now = System.currentTimeMillis()
             val rows = listOf(
-                "Last played" to DetailsText.lastPlayed(d.lastPlayedAt, now, java.time.ZoneId.systemDefault()),
-                "Play time" to DetailsText.playTime(d.playSeconds),
-                "File" to (d.file ?: ""),
-                "Revision" to DetailsText.revision(d.revision),
-                "Region" to DetailsText.region(d.regionCode),
-                "Size" to DetailsText.size(d.romSize),
+                stringResource(R.string.ui_last_played) to DetailsText.lastPlayed(d.lastPlayedAt, now, java.time.ZoneId.systemDefault()),
+                stringResource(R.string.ui_play_time) to DetailsText.playTime(d.playSeconds),
+                stringResource(R.string.ui_file) to (d.file ?: ""),
+                stringResource(R.string.ui_revision) to DetailsText.revision(d.revision),
+                stringResource(R.string.ui_region) to DetailsText.region(d.regionCode),
+                stringResource(R.string.ui_size) to DetailsText.size(d.romSize),
             )
             for ((label, value) in rows) DetailRow(label, value)
-            DetailRow("RA hash", d.md5, code = true)
+            DetailRow(stringResource(R.string.ui_ra_hash), d.md5, code = true)
         }
     }
 }

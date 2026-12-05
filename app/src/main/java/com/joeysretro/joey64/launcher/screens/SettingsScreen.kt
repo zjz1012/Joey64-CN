@@ -406,22 +406,22 @@ private fun AboutTab(updates: UpdateModel, onHints: (List<Hint>) -> Unit, modifi
             // A tap leaves nothing focused, and Compose won't focus a row in touch mode: back to
             // controller mode, then focus goes to Check for updates, as the mockup shows.
             VersionRow(updates, testing) { inputMode.requestInputMode(InputMode.Keyboard); landing?.arm() }
-            JoeyRow("Check for updates", modifier = Modifier.initialFocus(), sideways = true, onFocused = { if (it) focused = "chk" },
+            JoeyRow(stringResource(R.string.audit_about_update), modifier = Modifier.initialFocus(), sideways = true, onFocused = { if (it) focused = "chk" },
                 trailing = { f -> CheckValue(row, updates.lastCheck, now, f) }) { updates.checkNow() }
-            JoeyRow("Core", value = info.core, sideways = true, onFocused = { if (it) focused = "core" })
-            JoeyRow("Renderer", value = AboutInfo.renderer(context), sideways = true, onFocused = { if (it) focused = "rdr" })
-            JoeyRow("Device", value = info.device, sideways = true, onFocused = { if (it) focused = "dev" })
-            JoeyRow("Copy device info", value = if (copied) "Copied" else null, sideways = true, onFocused = { if (it) focused = "copy" }) {
+            JoeyRow(stringResource(R.string.audit_about_core), value = info.core, sideways = true, onFocused = { if (it) focused = "core" })
+            JoeyRow(stringResource(R.string.audit_about_renderer), value = AboutInfo.renderer(context), sideways = true, onFocused = { if (it) focused = "rdr" })
+            JoeyRow(stringResource(R.string.audit_about_device), value = info.device, sideways = true, onFocused = { if (it) focused = "dev" })
+            JoeyRow(stringResource(R.string.audit_about_copy), value = if (copied) "Copied" else null, sideways = true, onFocused = { if (it) focused = "copy" }) {
                 val clip = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
                 clip.setPrimaryClip(ClipData.newPlainText("Joey64 device info", AboutInfo.report(context, info)))
                 copied = true
             }
             // Share logs (Joey 2026-11-10: in Settings › About): the kept sessions' logs in one zip, through Android's share sheet.
-            JoeyRow("Share logs", value = "$logSessions ${if (logSessions == 1) "session" else "sessions"} ›", sideways = true,
+            JoeyRow(stringResource(R.string.audit_about_logs), value = "$logSessions ${if (logSessions == 1) "session" else "sessions"} ›", sideways = true,
                 onFocused = { if (it) focused = "logs" }) { shareLogs(context, scope) }
             // Reports (approved reports mockup 2026-11-08, screen 1): at the top of the right column.
-            SectionLabel("Reports")
-            JoeyRow("Send reports", value = if (reportsOn) "On ›" else "Off ›", sideways = true, onFocused = { if (it) focused = "rep" }) { open = "reports" }
+            SectionLabel(stringResource(R.string.audit_about_reports))
+            JoeyRow(stringResource(R.string.audit_about_send), value = if (reportsOn) "On ›" else "Off ›", sideways = true, onFocused = { if (it) focused = "rep" }) { open = "reports" }
             // State requests' way back from Don't ask again (approved mockup 2026-11-12, screen 4): A switches it.
             JoeyRow("Ask for save states", value = if (askStates) "On" else "Off", sideways = true, onFocused = { if (it) focused = "ask" }) {
                 askStates = !askStates
@@ -498,7 +498,7 @@ private fun VersionRow(updates: UpdateModel, testing: Boolean, onTap: () -> Unit
         testing -> "$base · Testing builds on"
         else -> base
     }
-    InfoRow("Version", value, valueColor = if (taps >= 3 || testing) c.gold else null) {
+    InfoRow(stringResource(R.string.audit_about_version), value, valueColor = if (taps >= 3 || testing) c.gold else null) {
         val t = SystemClock.elapsedRealtime()
         if (t - lastTap > 3000) taps = 0
         lastTap = t

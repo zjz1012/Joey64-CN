@@ -1,5 +1,6 @@
 package com.joeysretro.joey64.launcher.screens
 
+import androidx.compose.ui.res.stringResource
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Arrangement
@@ -273,17 +274,17 @@ private fun GamePage(game: GameRef, summary: GameSummary, inGame: Boolean, focus
         Spacer(Modifier.height(12.dp))
         com.joeysretro.joey64.launcher.components.ListPanel(panel, info, listOf(Hint("A", "Open"), Hint("B", "Back")), onHints, Modifier.weight(1f)) {
         run {
-            SectionLabel("This game")
+            SectionLabel(stringResource(R.string.audit_game_this))
             for (p in GamePart.entries) {
                 JoeyRow(p.label, Modifier.initialFocus(focused == p.name), value = summary.partLabel(p) + "  ›", sideways = true,
                     onFocused = { if (it) onFocused(p.name) }) { onOpen(p, null) }
             }
-            SectionLabel("All of it")
-            JoeyRow("Reset to global", Modifier.initialFocus(focused == "reset"), enabled = !none, sideways = true,
+            SectionLabel(stringResource(R.string.audit_game_all))
+            JoeyRow(stringResource(R.string.audit_game_reset), Modifier.initialFocus(focused == "reset"), enabled = !none, sideways = true,
                 onFocused = { if (it) onFocused("reset") }) { if (!none) onReset() }
-            JoeyRow("Copy to another game", Modifier.initialFocus(focused == "copy"), value = "›", enabled = !none, sideways = true,
+            JoeyRow(stringResource(R.string.audit_game_copy), Modifier.initialFocus(focused == "copy"), value = "›", enabled = !none, sideways = true,
                 onFocused = { if (it) onFocused("copy") }) { if (!none) onCopy() }
-            SectionLabel("Changed for this game")
+            SectionLabel(stringResource(R.string.audit_game_override))
             if (none) Text("Nothing yet: $name uses global Video, Emulation, Audio and Controls.", style = JoeyTheme.type.note, color = c.textDim,
                 modifier = Modifier.padding(horizontal = s.rowPadH, vertical = 6.dp))
             summary.changes.forEachIndexed { i, ch ->
@@ -316,7 +317,7 @@ private fun GamePopupsFor(game: GameRef, summary: GameSummary, model: GameSettin
         GsPopup.Copy -> JoeyDialog(onDismiss = { onPopup(null) }, hints = listOf(Hint("A", "Select"), Hint("B", "Close")), width = 470.dp) {
             val fromPick = remember { PickReturn.take() }
             Column {
-                PopupTitle("Copy to another game", "What to copy from ${com.joeysretro.joey64.launcher.components.gameName(game.title)}.")
+                PopupTitle(stringResource(R.string.audit_game_copy), "What to copy from ${com.joeysretro.joey64.launcher.components.gameName(game.title)}.")
                 GamePart.entries.forEachIndexed { i, p ->
                     val has = p in own
                     JoeyRow(p.label, if (i == 0 && !fromPick) Modifier.initialFocus() else Modifier,

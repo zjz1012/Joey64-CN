@@ -1,5 +1,7 @@
 package com.joeysretro.joey64.launcher.library
 
+import androidx.annotation.StringRes
+import com.joeysretro.joey64.R
 import com.joeysretro.joey64.launcher.data.LibraryGame
 
 /*
@@ -9,11 +11,11 @@ import com.joeysretro.joey64.launcher.data.LibraryGame
  */
 
 /** Sort by: Name (A to Z), Recently played (the default, Joey 2026-11-11; never-played games after, A to Z), Most played (play time), Recently added. */
-enum class SortBy(val label: String, val detail: String) {
-    Name("Name", "A to Z"),
-    RecentlyPlayed("Recently played", "The last game played first"),
-    MostPlayed("Most played", "The most play time first"),
-    RecentlyAdded("Recently added", "New in the ROM folders first"),
+enum class SortBy(val label: String, val detail: String, @StringRes val labelRes: Int) {
+    Name("Name", "A to Z", R.string.ui_sort_name),
+    RecentlyPlayed("Recently played", "The last game played first", R.string.ui_sort_recent),
+    MostPlayed("Most played", "The most play time first", R.string.ui_sort_most),
+    RecentlyAdded("Recently added", "New in the ROM folders first", R.string.ui_sort_added),
 }
 
 /** The Regions popup's ticks, from the ROM header's destination code (no file names needed). */
