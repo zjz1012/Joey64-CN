@@ -498,4 +498,16 @@
     <string name="render_gpu8_heavy">在此设备上，较吃性能的游戏采用 8 倍分辨率时可能无法全速运行。</string>
     <string name="render_sharp_link">使用 2 倍分辨率和清晰画面预设</string>
     <string name="render_runahead">此设备开启预运行后，游戏可能无法全速运行。</string>
+    <string name="picture_state_default">默认</string>
+    <string name="picture_state_changed">已更改</string>
+    <string name="picture_state_preset_off">使用 RetroArch 预设时关闭</string>
+    <string name="picture_state_texture">材质包</string>
+    <string name="picture_state_textures">材质包管理</string>
+    <string name="picture_state_bfi_needs">需要 120 Hz 屏幕</string>
+    <string name="picture_state_system">系统驱动</string>
+    <string name="picture_state_custom">自定义驱动</string>
+    <string name="picture_state_global_value">全局设置为「%1$s」。</string>
+    <string name="picture_state_global_crop">全局设置为「%1$s」，边缘修剪为「%2$s」。</string>
+    <string name="picture_state_global_reset">按 Y 恢复全局设置。</string>
+    <string name="picture_state_override">此游戏使用单独设置。%1$s</string>
 </resources>

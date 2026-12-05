@@ -500,4 +500,16 @@
     <string name="render_gpu8_heavy">On this device 8x can run below full speed in heavier games.</string>
     <string name="render_sharp_link">Use 2x and the Sharp look</string>
     <string name="render_runahead">On this device run-ahead can run below full speed.</string>
+    <string name="picture_state_default">Default</string>
+    <string name="picture_state_changed">Changed</string>
+    <string name="picture_state_preset_off">Off with a RetroArch preset</string>
+    <string name="picture_state_texture">Texture pack</string>
+    <string name="picture_state_textures">Texture packs</string>
+    <string name="picture_state_bfi_needs">Needs a 120 Hz screen</string>
+    <string name="picture_state_system">System</string>
+    <string name="picture_state_custom">Your own</string>
+    <string name="picture_state_global_value">Global is %1$s.</string>
+    <string name="picture_state_global_crop">Global is %1$s, trim %2$s.</string>
+    <string name="picture_state_global_reset">Y puts it back to global.</string>
+    <string name="picture_state_override">Changed for this game. %1$s</string>
 </resources>
