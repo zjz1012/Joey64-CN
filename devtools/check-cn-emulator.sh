@@ -10,6 +10,7 @@ adb shell getprop ro.product.cpu.abilist | grep -qw arm64-v8a || {
 adb install "$apk"
 adb shell input keyevent KEYCODE_WAKEUP
 adb shell wm dismiss-keyguard
+adb shell settings put secure immersive_mode_confirmations confirmed
 mkdir -p emulator-diagnostics
 check_locale() {
     local locale=$1 expected=$2
@@ -18,9 +19,31 @@ check_locale() {
     adb shell cmd locale get-app-locales "$package_name" | grep -F "$locale"
     adb shell am start -W -n "$package_name/com.joeysretro.joey64.launcher.LauncherActivity"
     for attempt in {1..8}; do
-        if adb shell uiautomator dump /data/local/tmp/joey64-layout.xml &&
-           adb shell cat /data/local/tmp/joey64-layout.xml | grep -F "$expected" >/dev/null; then
-            return
+        if adb shell uiautomator dump /data/local/tmp/joey64-layout.xml; then
+            adb shell cat /data/local/tmp/joey64-layout.xml > "emulator-diagnostics/$locale.xml"
+            if grep -F "$expected" "emulator-diagnostics/$locale.xml" >/dev/null; then
+                return
+            fi
+            # Some system images show the immersive-mode confirmation despite the stored preference.
+            local tap
+            tap=$(python3 - "emulator-diagnostics/$locale.xml" <<'PY'
+import re
+import sys
+import xml.etree.ElementTree as ET
+
+for node in ET.parse(sys.argv[1]).iter("node"):
+    if node.get("package") == "com.android.systemui" and node.get("text") == "Got it":
+        coords = [int(n) for n in re.findall(r"\d+", node.get("bounds", ""))]
+        if len(coords) == 4:
+            x1, y1, x2, y2 = coords
+            print((x1 + x2) // 2, (y1 + y2) // 2)
+        break
+PY
+)
+            if [[ -n $tap ]]; then
+                read -r x y <<< "$tap"
+                adb shell input tap "$x" "$y"
+            fi
         fi
         sleep 2
     done
