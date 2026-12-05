@@ -111,12 +111,27 @@ def literals(source):
 
 def sources(ref):
     args = ["git", "ls-tree", "-r", "--name-only", ref, "--"] if ref else ["git", "ls-files", "--"]
-    for name in subprocess.check_output(args + [MAIN], cwd=ROOT, encoding="utf8").splitlines():
-        if "/third_party/" in name or not name.endswith((".kt", ".cpp", ".c", ".h", ".hpp")):
-            continue
-        raw = (subprocess.check_output(["git", "show", f"{ref}:{name}"], cwd=ROOT)
-               if ref else (ROOT / name).read_bytes())
-        yield name, raw.decode("utf8", errors="replace")
+    names = [
+        name for name in subprocess.check_output(args + [MAIN], cwd=ROOT, encoding="utf8").splitlines()
+        if "/third_party/" not in name and name.endswith((".kt", ".cpp", ".c", ".h", ".hpp"))
+    ]
+    if not ref:
+        for name in names:
+            yield name, (ROOT / name).read_text(encoding="utf8", errors="replace")
+        return
+    with subprocess.Popen(["git", "cat-file", "--batch"], cwd=ROOT, stdin=subprocess.PIPE, stdout=subprocess.PIPE) as git:
+        for name in names:
+            git.stdin.write(f"{ref}:{name}\n".encode())
+            git.stdin.flush()
+            header = git.stdout.readline().split()
+            if len(header) != 3 or header[1] != b"blob":
+                raise ValueError(f"Cannot read {ref}:{name}")
+            count = int(header[2])
+            raw = git.stdout.read(count)
+            if len(raw) != count or git.stdout.read(1) != b"\n":
+                raise ValueError(f"Incomplete Git object {ref}:{name}")
+            yield name, raw.decode("utf8", errors="replace")
+        git.stdin.close()
 
 
 def scan(ref):

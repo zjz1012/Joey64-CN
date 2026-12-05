@@ -23,6 +23,16 @@ jobs:
           cache-read-only: false
       - name: Check English and Simplified Chinese resources
         run: python3 devtools/check-cn-strings.py
+      - name: Reject new hard-coded UI text
+        env:
+          BASE_SHA: ${{ github.event.before }}
+        run: |
+          if [[ "$BASE_SHA" =~ ^[0-9a-f]{40}$ && ! "$BASE_SHA" =~ ^0+$ ]]; then
+            git cat-file -e "$BASE_SHA^{commit}" 2>/dev/null || git fetch --depth=1 origin "$BASE_SHA"
+            python3 devtools/extract-cn-catalog.py --against "$BASE_SHA"
+          else
+            python3 devtools/extract-cn-catalog.py
+          fi
       - uses: android-actions/setup-android@v3
         with:
           packages: platform-tools
