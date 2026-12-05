@@ -114,4 +114,23 @@
     <string name="audio_ff_help">选择游戏快进时播放的声音。</string>
     <string name="audio_latency_help">设置声音相对于画面的延迟。低延迟为实验选项，下次启动游戏时生效。</string>
     <string name="audio_override_help">已为此游戏单独更改。全局设置为 %1$s。</string>
+    <string name="audio_choice_off">关闭</string>
+    <string name="audio_choice_on">开启</string>
+    <string name="audio_choice_mute">静音</string>
+    <string name="audio_choice_quieter">降低音量</string>
+    <string name="audio_choice_full">原音量</string>
+    <string name="audio_choice_auto">自动</string>
+    <string name="audio_choice_low">低</string>
+    <string name="audio_choice_safe">稳定</string>
+    <string name="audio_choice_detail_silent">关闭声音，游戏仍以原速度运行。</string>
+    <string name="audio_choice_detail_stereo">立体声</string>
+    <string name="audio_choice_detail_same">左右声道播放相同的声音。</string>
+    <string name="audio_choice_detail_apps_pause">游戏运行时暂停其他应用的声音。</string>
+    <string name="audio_choice_detail_apps_mix">其他应用会继续播放声音，并与游戏声音混合。</string>
+    <string name="audio_choice_detail_ff_silent">快进时静音</string>
+    <string name="audio_choice_detail_ff_half">快进时以一半音量播放</string>
+    <string name="audio_choice_detail_ff_full">快进时按原音量播放</string>
+    <string name="audio_choice_detail_latency_auto">使用较小的缓冲，仅在声音断续时增大。</string>
+    <string name="audio_choice_detail_latency_low">使用最小缓冲，负载较高的游戏可能出现杂音。</string>
+    <string name="audio_choice_detail_latency_safe">使用较大缓冲，声音更稳定，但会略有延迟。</string>
 </resources>

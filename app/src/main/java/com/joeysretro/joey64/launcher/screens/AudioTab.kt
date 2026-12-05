@@ -24,6 +24,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import com.joeysretro.joey64.audio.AudioChoice
 import com.joeysretro.joey64.audio.AudioChoices
 import com.joeysretro.joey64.audio.AudioKey
 import com.joeysretro.joey64.audio.AudioSettings
@@ -88,7 +89,7 @@ fun AudioTab(target: String?, onHints: (List<Hint>) -> Unit, onControl: (((Contr
     val panel = com.joeysretro.joey64.launcher.components.rememberListPanel()
     val (title, text) = describe(focused)
     val help = when {
-        dot(focused) -> stringResource(R.string.audio_override_help, AudioChoices.label(focused, AudioSettings.resolve(all, null)[focused]))
+        dot(focused) -> stringResource(R.string.audio_override_help, localizedValue(focused, AudioSettings.resolve(all, null)[focused]))
         fixed(focused) -> stringResource(R.string.audio_fixed)
         else -> text
     }
@@ -96,13 +97,13 @@ fun AudioTab(target: String?, onHints: (List<Hint>) -> Unit, onControl: (((Contr
     val info = if (fk == AudioKey.Volume || fixed(fk)) com.joeysretro.joey64.launcher.components.PanelInfo(title, help)
         else AudioChoices.of(fk).let { chs ->
             com.joeysretro.joey64.launcher.components.PanelInfo(title, help,
-                chs.map { com.joeysretro.joey64.launcher.components.PanelChoice(it.label, it.detail, it.value == a[fk], it.experimental) }) { i -> set(fk, chs[i].value) }
+                chs.map { com.joeysretro.joey64.launcher.components.PanelChoice(stringResource(it.labelRes), choiceDetail(it), it.value == a[fk], it.experimental) }) { i -> set(fk, chs[i].value) }
         }
 
     com.joeysretro.joey64.launcher.components.ListPanel(panel, info, hints, onHints, modifier) {
         @Composable
         fun row(k: AudioKey, label: String) =
-            JoeyRow(label, Modifier.initialFocus(start == k), value = AudioChoices.label(k, a[k]), sideways = true, enabled = !fixed(k),
+            JoeyRow(label, Modifier.initialFocus(start == k), value = localizedValue(k, a[k]), sideways = true, enabled = !fixed(k),
                 dot = dot(k), experimental = AudioChoices.of(k).any { it.value == a[k] && it.experimental },
                 onFocused = { if (it) focused = k }) { if (!panel.enter()) popup = k }
         run {
@@ -143,9 +144,21 @@ private fun AudioChoicePopup(k: AudioKey, current: String, onDismiss: () -> Unit
             PopupTitle(title, help) // the row's description (review sheet L9)
             PopupRows { for (ch in AudioChoices.of(k)) {
                 val on = ch.value == current
-                JoeyRow(ch.label, Modifier.initialFocus(on), detail = ch.detail, experimental = ch.experimental,
+                JoeyRow(stringResource(ch.labelRes), Modifier.initialFocus(on), detail = choiceDetail(ch), experimental = ch.experimental,
                     trailing = if (on) { _ -> PickerTick() } else null) { onPick(ch.value) }
             } }
         }
     }
+}
+
+@Composable
+private fun localizedValue(key: AudioKey, value: String): String {
+    val choice = AudioChoices.of(key).firstOrNull { it.value == value }
+    return if (choice == null) AudioChoices.label(key, value) else stringResource(choice.labelRes)
+}
+
+@Composable
+private fun choiceDetail(choice: AudioChoice): String? {
+    val detail = choice.detailRes ?: return null
+    return stringResource(detail)
 }
