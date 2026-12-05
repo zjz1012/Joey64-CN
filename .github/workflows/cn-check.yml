@@ -18,6 +18,9 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: false
       - name: Check English and Simplified Chinese resources
         run: python3 devtools/check-cn-strings.py
       - uses: android-actions/setup-android@v3
@@ -32,7 +35,17 @@ jobs:
           gh release download v0.2.12 -R JoeysRetroHandhelds/Joey64 -p Joey64-0.2.12.apk -D "$RUNNER_TEMP"
           python3 devtools/restore-upstream-native.py "$RUNNER_TEMP/Joey64-0.2.12.apk"
       - name: Build ARM64 APK and run JVM tests
-        run: bash gradlew :app:checkBundledFiles :app:assembleDebug :app:testDebugUnitTest --max-workers=2 '-Dorg.gradle.jvmargs=-Xmx5g -Dfile.encoding=UTF-8'
+        run: |
+          set -o pipefail
+          for delay in 30 60 0; do
+            if bash gradlew :app:checkBundledFiles :app:assembleDebug :app:testDebugUnitTest --max-workers=2 '-Dorg.gradle.jvmargs=-Xmx5g -Dfile.encoding=UTF-8' 2>&1 | tee "$RUNNER_TEMP/gradle-build.log"; then
+              exit 0
+            fi
+            if [ "$delay" -eq 0 ] || ! grep -F 'Received status code 429' "$RUNNER_TEMP/gradle-build.log"; then
+              exit 1
+            fi
+            sleep "$delay"
+          done
       - name: Inspect packaged resources
         run: |
           sdk_tools="$ANDROID_HOME/build-tools/35.0.0"
