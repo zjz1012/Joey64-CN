@@ -35,4 +35,14 @@
     <string name="library_empty">No games here yet</string>
     <string name="library_continue">Continue</string>
     <string name="library_delete">Delete it</string>
+    <string name="first_run_looking">Looking for N64 games</string>
+    <string name="first_run_choose_title">Choose your ROMs folder</string>
+    <string name="first_run_choose_help">Android\'s folder picker opens at your N64 games folder when it finds one, else at your ROMs folder. Pick the folder with your N64 games, or the ROMs folder that holds an n64 folder.</string>
+    <string name="first_run_choose">Choose ROMs folder</string>
+    <string name="first_run_empty">No N64 games found</string>
+    <string name="first_run_choose_another">Choose another folder</string>
+    <string name="first_run_remove">Remove</string>
+    <string name="first_run_add">Add another folder</string>
+    <string name="first_run_use_one">Use this folder</string>
+    <string name="first_run_use_many">Use these folders</string>
 </resources>

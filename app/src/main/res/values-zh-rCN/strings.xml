@@ -35,4 +35,14 @@
     <string name="library_empty">这里还没有游戏</string>
     <string name="library_continue">继续</string>
     <string name="library_delete">删除</string>
+    <string name="first_run_looking">正在查找 N64 游戏</string>
+    <string name="first_run_choose_title">选择 ROM 文件夹</string>
+    <string name="first_run_choose_help">如果能找到 N64 游戏文件夹，Android 会打开该文件夹，否则会打开 ROM 文件夹。请选择存放 N64 游戏的文件夹，或包含 n64 子文件夹的 ROM 文件夹。</string>
+    <string name="first_run_choose">选择 ROM 文件夹</string>
+    <string name="first_run_empty">未找到 N64 游戏</string>
+    <string name="first_run_choose_another">选择其他文件夹</string>
+    <string name="first_run_remove">移除</string>
+    <string name="first_run_add">添加另一个文件夹</string>
+    <string name="first_run_use_one">使用这个文件夹</string>
+    <string name="first_run_use_many">使用这些文件夹</string>
 </resources>

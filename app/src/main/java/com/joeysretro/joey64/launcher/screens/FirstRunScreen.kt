@@ -1,5 +1,7 @@
 package com.joeysretro.joey64.launcher.screens
 
+import androidx.compose.ui.res.stringResource
+import com.joeysretro.joey64.R
 import android.net.Uri
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -92,20 +94,20 @@ fun FirstRunScreen(model: LibraryModel, initial: List<Uri> = emptyList(), onUse:
 
     SetupPage {
         when {
-            looking -> SetupHeading("Looking for N64 games")
+            looking -> SetupHeading(stringResource(R.string.first_run_looking))
             picked.isEmpty() && empty == null -> {
-                SetupHeading("Choose your ROMs folder")
-                SetupBody("Android's folder picker opens at your N64 games folder when it finds one, else at your ROMs folder. Pick the folder with your N64 games, or the ROMs folder that holds an n64 folder.")
+                SetupHeading(stringResource(R.string.first_run_choose_title))
+                SetupBody(stringResource(R.string.first_run_choose_help))
                 ButtonRow(Modifier.padding(top = SetupButtonsTop)) {
-                    JoeyButton("Choose ROMs folder", primary = true, modifier = Modifier.initialFocus(), onClick = choose)
+                    JoeyButton(stringResource(R.string.first_run_choose), primary = true, modifier = Modifier.initialFocus(), onClick = choose)
                 }
             }
             picked.isEmpty() -> {
                 val e = empty!!
-                SetupHeading("No N64 games found")
+                SetupHeading(stringResource(R.string.first_run_empty))
                 if (e.place.isNotEmpty()) FolderBox(e.place, e.folders, Modifier.padding(top = 16.dp))
                 ButtonRow(Modifier.padding(top = SetupButtonsTop)) {
-                    JoeyButton("Choose another folder", primary = true, modifier = Modifier.initialFocus(), onClick = choose)
+                    JoeyButton(stringResource(R.string.first_run_choose_another), primary = true, modifier = Modifier.initialFocus(), onClick = choose)
                 }
             }
             else -> {
@@ -118,17 +120,17 @@ fun FirstRunScreen(model: LibraryModel, initial: List<Uri> = emptyList(), onUse:
                     for (look in picked) {
                         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                             FolderBox(look.place, look.folders, Modifier.weight(1f), subs = games(look.roms, n64 = false))
-                            JoeyButton("Remove", primary = false) {
+                            JoeyButton(stringResource(R.string.first_run_remove), primary = false) {
                                 picked.remove(look)
                                 landing?.arm()
                             }
                         }
                     }
-                    AddLine("Add another folder", Modifier.fillMaxWidth(), onClick = choose)
+                    AddLine(stringResource(R.string.first_run_add), Modifier.fillMaxWidth(), onClick = choose)
                 }
                 empty?.let { SetupSmall("No N64 games in " + (it.folders.lastOrNull() ?: it.place) + ", so it wasn't added.") }
                 ButtonRow(Modifier.padding(top = SetupButtonsTop)) {
-                    JoeyButton(if (picked.size == 1) "Use this folder" else "Use these folders", primary = true, modifier = Modifier.initialFocus()) {
+                    JoeyButton(if (picked.size == 1) stringResource(R.string.first_run_use_one) else stringResource(R.string.first_run_use_many), primary = true, modifier = Modifier.initialFocus()) {
                         onUse(picked.map { it.tree })
                     }
                 }
