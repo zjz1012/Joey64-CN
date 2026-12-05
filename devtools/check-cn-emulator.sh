@@ -12,47 +12,89 @@ adb shell input keyevent KEYCODE_WAKEUP
 adb shell wm dismiss-keyguard
 adb shell settings put secure immersive_mode_confirmations confirmed
 mkdir -p emulator-diagnostics
-check_locale() {
-    local locale=$1 expected=$2
-    adb shell am force-stop "$package_name"
-    adb shell cmd locale set-app-locales "$package_name" --locales "$locale"
-    adb shell cmd locale get-app-locales "$package_name" | grep -F "$locale"
-    adb shell am start -W -n "$package_name/com.joeysretro.joey64.launcher.LauncherActivity"
-    for attempt in {1..8}; do
-        if adb shell uiautomator dump /data/local/tmp/joey64-layout.xml; then
-            adb shell cat /data/local/tmp/joey64-layout.xml > "emulator-diagnostics/$locale.xml"
-            if grep -F "$expected" "emulator-diagnostics/$locale.xml" >/dev/null; then
-                return
-            fi
-            # Some system images show the immersive-mode confirmation despite the stored preference.
-            local tap
-            tap=$(python3 - "emulator-diagnostics/$locale.xml" <<'PY'
+adb shell wm size 1280x720
+adb shell wm density 160
+adb shell settings put system accelerometer_rotation 0
+
+dump_ui() {
+    adb shell uiautomator dump /data/local/tmp/joey64-layout.xml >/dev/null &&
+        adb shell cat /data/local/tmp/joey64-layout.xml > "$1"
+}
+
+tap_text() {
+    local xml=$1 expected=$2 point x y
+    point=$(python3 - "$xml" "$expected" <<'PY'
 import re
 import sys
 import xml.etree.ElementTree as ET
 
 for node in ET.parse(sys.argv[1]).iter("node"):
-    if node.get("package") == "com.android.systemui" and node.get("text") == "Got it":
-        coords = [int(n) for n in re.findall(r"\d+", node.get("bounds", ""))]
-        if len(coords) == 4:
-            x1, y1, x2, y2 = coords
+    if sys.argv[2] not in (node.get("text"), node.get("content-desc")):
+        continue
+    coords = [int(n) for n in re.findall(r"\d+", node.get("bounds", ""))]
+    if len(coords) == 4:
+        x1, y1, x2, y2 = coords
+        if x2 > x1 and y2 > y1:
             print((x1 + x2) // 2, (y1 + y2) // 2)
-        break
+            break
 PY
 )
-            if [[ -n $tap ]]; then
-                read -r x y <<< "$tap"
-                adb shell input tap "$x" "$y"
+    [[ -n $point ]] || return 1
+    read -r x y <<< "$point"
+    adb shell input tap "$x" "$y"
+}
+
+capture_page() {
+    local page=$1
+    shift
+    local prefix="emulator-diagnostics/$page" attempt expected matched
+    for attempt in {1..8}; do
+        if dump_ui "$prefix.xml"; then
+            matched=true
+            for expected in "$@"; do
+                if ! grep -Fq -- "$expected" "$prefix.xml"; then
+                    matched=false
+                    break
+                fi
+            done
+            if "$matched"; then
+                adb exec-out screencap -p > "$prefix.png"
+                echo "Verified $page"
+                return
+            fi
+            if grep -Fq 'package="com.android.systemui"' "$prefix.xml"; then
+                tap_text "$prefix.xml" 'Got it' || true
             fi
         fi
         sleep 2
     done
-    adb pull /data/local/tmp/joey64-layout.xml "emulator-diagnostics/$locale.xml" || true
-    adb exec-out screencap -p > "emulator-diagnostics/$locale.png" || true
+    adb exec-out screencap -p > "$prefix.png" || true
     adb shell dumpsys activity activities | grep -F topResumedActivity || true
-    adb logcat -b crash -d > "emulator-diagnostics/$locale-crashes.txt" || true
-    echo "Missing expected first-run title for $locale: $expected" >&2
-    exit 1
+    adb logcat -b crash -d > "$prefix-crashes.txt" || true
+    echo "Missing expected text on $page: $*" >&2
+    return 1
 }
-check_locale zh-CN '选择 ROM 文件夹'
-check_locale en 'Choose your ROMs folder'
+
+show_page() {
+    adb shell am broadcast -a com.joeysretro.joey64.SHOW -p "$package_name" --es what "$1"
+}
+
+check_locale() {
+    local locale=$1 welcome=$2 data=$3 video=$4 host=$5 join=$6 prompt=$7 delete=$8
+    adb shell am force-stop "$package_name"
+    adb shell cmd locale set-app-locales "$package_name" --locales "$locale"
+    adb shell cmd locale get-app-locales "$package_name" | grep -F "$locale"
+    adb shell am start -W -n "$package_name/com.joeysretro.joey64.launcher.LauncherActivity"
+    capture_page "$locale-first-run" "$welcome"
+    show_page data
+    capture_page "$locale-data" "$data"
+    show_page ui-settings
+    capture_page "$locale-settings" "$video"
+    show_page ui-netplay
+    capture_page "$locale-netplay" "$host" "$join"
+    tap_text "emulator-diagnostics/$locale-netplay.xml" "$join"
+    capture_page "$locale-room-code" "$prompt" "$delete"
+}
+
+check_locale zh-CN '选择 ROM 文件夹' '要将 Joey64 的数据存放在哪里？' '画面' '创建房间' '输入房间码加入' '向房主索取房间码。' '删除'
+check_locale en 'Choose your ROMs folder' 'Where should Joey64 keep your data?' 'Video' 'Host a room' 'Join by code' 'Ask the host for their room code.' 'Delete'

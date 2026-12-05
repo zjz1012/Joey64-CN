@@ -66,7 +66,7 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-joey64-kvm.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
-      - name: Check first-run language switching on Android
+      - name: Verify localized pages on Android
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 35
@@ -82,10 +82,10 @@ jobs:
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 3
-      - name: Attach emulator diagnostics on failure
-        if: failure()
+      - name: Save emulator screenshots and UI text
+        if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: emulator-diagnostics
+          name: Joey64-CN-ui-evidence
           path: emulator-diagnostics/
           if-no-files-found: ignore
