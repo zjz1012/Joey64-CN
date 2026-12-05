@@ -542,4 +542,18 @@
     <string name="emu_detail_alternate">始终只绘制一半的画面，适用于性能很低的设备。</string>
     <string name="emu_auto_result">自动选择「%1$s」</string>
     <string name="emu_auto_device">在此设备上自动选择「%1$s」</string>
+    <string name="slot_copy_today">今天 %1$s</string>
+    <string name="slot_copy_today_time">今天 %1$s</string>
+    <string name="slot_copy_yesterday">昨天</string>
+    <string name="slot_copy_yesterday_time">昨天 %1$s</string>
+    <string name="slot_copy_date_time">%1$s %2$s</string>
+    <string name="slot_copy_saved">已保存%1$s</string>
+    <string name="slot_copy_save_failed">无法保存%1$s</string>
+    <string name="slot_copy_loaded">已读取%1$s</string>
+    <string name="slot_copy_load_failed">无法读取%1$s</string>
+    <string name="slot_copy_empty">%1$s为空</string>
+    <string name="slot_copy_nothing_loaded">未读取任何即时存档。</string>
+    <string name="slot_copy_log_details">详细信息见日志。</string>
+    <string name="slot_copy_saved_at">保存于%1$s</string>
+    <string name="slot_copy_size_date">%1$s · %2$s</string>
 </resources>

@@ -3406,7 +3406,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback2 {
         return ok
     }
 
-    private fun slotDate(at: Long) = com.joeysretro.joey64.launcher.ingame.SlotDates.label(at, System.currentTimeMillis())
+    private fun slotDate(at: Long) = com.joeysretro.joey64.launcher.ingame.SlotDates.localized(this, at, System.currentTimeMillis())
 
     // Every state pop-up (slot, saved, loaded, empty) has the key "state": the newest takes the place
     // of the one showing, so "Slot 3 saved" doesn't wait behind "Slot 3, Empty".
@@ -3443,21 +3443,21 @@ class MainActivity : Activity(), SurfaceHolder.Callback2 {
 
     private fun popSaved(slot: Int, ok: Boolean) {
         if (!ok && noSpace(com.joeysretro.joey64.saves.NoSpace.What.State, states?.failedNeed ?: 0, slotName(slot))) return
-        if (ok) pop("state", InGamePopup.Kind.Saved, "Save state", "${slotName(slot)} saved", overlay?.title ?: "")
-        else pop("state", InGamePopup.Kind.Problem, "Save state", "${slotName(slot)} wasn't saved", "The log has the details.")
+        if (ok) pop("state", InGamePopup.Kind.Saved, getString(R.string.pause_save), getString(R.string.slot_copy_saved, slotName(slot)), overlay?.title ?: "")
+        else pop("state", InGamePopup.Kind.Problem, getString(R.string.pause_save), getString(R.string.slot_copy_save_failed, slotName(slot)), getString(R.string.slot_copy_log_details))
     }
 
     private fun popLoaded(slot: Int, ok: Boolean, savedAt: Long?) {
-        if (ok) pop("state", InGamePopup.Kind.Loaded, "Load state", "${slotName(slot)} loaded", savedAt?.let { "Saved " + slotDate(it) } ?: "")
-        else pop("state", InGamePopup.Kind.Problem, "Load state", "${slotName(slot)} didn't load", "The log has the details.")
+        if (ok) pop("state", InGamePopup.Kind.Loaded, getString(R.string.pause_load), getString(R.string.slot_copy_loaded, slotName(slot)), savedAt?.let { getString(R.string.slot_copy_saved_at, slotDate(it)) } ?: "")
+        else pop("state", InGamePopup.Kind.Problem, getString(R.string.pause_load), getString(R.string.slot_copy_load_failed, slotName(slot)), getString(R.string.slot_copy_log_details))
     }
 
     private fun popEmpty(slot: Int) =
-        pop("state", InGamePopup.Kind.Problem, "Load state", "${slotName(slot)} is empty", "Nothing was loaded.")
+        pop("state", InGamePopup.Kind.Problem, getString(R.string.pause_load), getString(R.string.slot_copy_empty, slotName(slot)), getString(R.string.slot_copy_nothing_loaded))
 
     private fun popReset(ok: Boolean) {
         if (ok) pop("reset", InGamePopup.Kind.Reset, "Reset", "Game reset", overlay?.title ?: "")
-        else pop("reset", InGamePopup.Kind.Problem, "Reset", "The game wasn't reset", "The log has the details.")
+        else pop("reset", InGamePopup.Kind.Problem, "Reset", "The game wasn't reset", getString(R.string.slot_copy_log_details))
     }
 
     /** Back opens the pause menu over the paused game (Back again, or B, resumes). */

@@ -1,5 +1,6 @@
 package com.joeysretro.joey64.launcher.screens
 
+import com.joeysretro.joey64.launcher.ingame.displaySlotDate
 import com.joeysretro.joey64.launcher.ingame.displayStateSlot
 import com.joeysretro.joey64.launcher.library.displayLabel
 import androidx.compose.ui.res.stringResource
@@ -144,7 +145,7 @@ fun LibraryScreen(model: LibraryModel, updateAsking: Boolean = false, onFzAgain:
     model.askHardcoreState.collectAsStateWithLifecycle().value?.let { a ->
         val at = a.ask.states.firstOrNull { it.slot == a.slot }?.savedAt
         PlayFromStateCard(displayStateSlot(a.slot) +
-            (at?.let { " · " + com.joeysretro.joey64.launcher.ingame.SlotDates.withTime(it, System.currentTimeMillis()) } ?: "")) { how ->
+            (at?.let { " · " + displaySlotDate(it, System.currentTimeMillis(), withTime = true) } ?: "")) { how ->
             model.hardcoreStateAnswered(how) { context.startActivity(it) }
         }
     }

@@ -1,5 +1,6 @@
 package com.joeysretro.joey64.launcher.screens
 
+import com.joeysretro.joey64.launcher.ingame.displaySlotDate
 import com.joeysretro.joey64.launcher.ingame.displayStateSlot
 import androidx.compose.ui.res.stringResource
 import android.graphics.BitmapFactory
@@ -201,7 +202,7 @@ fun SavesScreen(g: SavesGame, onHints: (List<Hint>) -> Unit, onPlay: (load: Stri
                 onFocused = { if (it) focused = "del" }) { if (hasSave) popup = SvPopup.DeleteSave }
             SectionLabel("Save states")
             for (st in d.states) {
-                JoeyRow(displayStateSlot(st.slot), Modifier.initialFocus(at == "s:${st.slot}"), value = SlotDates.withTime(st.savedAt, now),
+                JoeyRow(displayStateSlot(st.slot), Modifier.initialFocus(at == "s:${st.slot}"), value = displaySlotDate(st.savedAt, now, withTime = true),
                     onFocused = { if (it) focused = "s:${st.slot}" }) { popup = SvPopup.StateOptions(st) }
             }
             SaveManager.emptySlots(d.states.map { it.slot }.toSet())?.let {
@@ -221,7 +222,7 @@ fun SavesScreen(g: SavesGame, onHints: (List<Hint>) -> Unit, onPlay: (load: Stri
                 Spacer(Modifier.height(8.dp))
                 if (state != null) {
                     Text(displayStateSlot(state.slot), style = JoeyTheme.type.rowBold, color = c.text)
-                    Text("${SaveManager.sizeLabel(state.size)} · ${SlotDates.withTime(state.savedAt, now)}", style = JoeyTheme.type.note, color = c.textSecondary)
+                    Text(stringResource(R.string.slot_copy_size_date, SaveManager.sizeLabel(state.size), displaySlotDate(state.savedAt, now, withTime = true)), style = JoeyTheme.type.note, color = c.textSecondary)
                 } else {
                     // The save the three rows act on (a 64DD disk game's disk save on a line of its own).
                     Text(stringResource(R.string.audit_save_ingame), style = JoeyTheme.type.rowBold, color = c.text)
@@ -306,7 +307,7 @@ fun SavesScreen(g: SavesGame, onHints: (List<Hint>) -> Unit, onPlay: (load: Stri
                 JoeyOption("Delete", Modifier.initialFocus(p.fromDelete)) { popup = SvPopup.DeleteState(p.state) }
             }
         }
-        is SvPopup.HardcoreState -> PlayFromStateCard("${displayStateSlot(p.state.slot)} · ${SlotDates.withTime(p.state.savedAt, System.currentTimeMillis())}") { how ->
+        is SvPopup.HardcoreState -> PlayFromStateCard("${displayStateSlot(p.state.slot)} · ${displaySlotDate(p.state.savedAt, System.currentTimeMillis(), withTime = true)}") { how ->
             popup = if (how == null) SvPopup.StateOptions(p.state) else null
             when (how) {
                 HardcoreStart.Casual -> onPlay(stateLoad(p.state.slot), true)

@@ -436,7 +436,7 @@ private fun SlotGrid(picker: PauseScreen.Picker, now: Long, onFocus: (Int) -> Un
                 val slotName = displayStateSlot(sel.slot)
                 val slotInfo = if (picker.save && com.joeysretro.joey64.states.StateSlots.isAuto(sel.slot)) {
                     stringResource(R.string.pause_slot_on_quit)
-                } else sel.savedAt?.let { SlotDates.label(it, now) } ?: stringResource(R.string.pause_slot_empty)
+                } else sel.savedAt?.let { displaySlotDate(it, now) } ?: stringResource(R.string.pause_slot_empty)
                 Text(
                     buildAnnotatedString {
                         withStyle(SpanStyle(color = c.text, fontWeight = FontWeight.Bold)) { append(slotName) }
@@ -518,7 +518,7 @@ private fun SlotCell(s: SlotView, off: Boolean, now: Long, initial: Boolean, onF
                     modifier = Modifier.padding(horizontal = 4.dp))
                 Spacer(Modifier.size(2.dp))
                 // A state with no picture beside it (one RetroArch saved without): its date in place of stringResource(R.string.pause_slot_empty).
-                Text(s.savedAt?.let { SlotDates.label(it, now) } ?: stringResource(R.string.pause_slot_empty), style = JoeyTheme.type.label, color = c.textDim,
+                Text(s.savedAt?.let { displaySlotDate(it, now) } ?: stringResource(R.string.pause_slot_empty), style = JoeyTheme.type.label, color = c.textDim,
                     textAlign = androidx.compose.ui.text.style.TextAlign.Center, maxLines = 1,
                     overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.padding(horizontal = 4.dp))
             }
