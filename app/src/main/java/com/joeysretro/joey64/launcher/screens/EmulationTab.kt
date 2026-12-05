@@ -178,12 +178,16 @@ fun EmulationTab(target: String?, onHints: (List<Hint>) -> Unit, onControl: (((C
         val h = hk
         StepRow(stringResource(R.string.emulation_ff_speed), if (game) stringResource(R.string.emulation_same) else "${h.ffSpeed}%", com.joeysretro.joey64.controls.Hotkeys.FF_SPEEDS, h.ffSpeed, focused == SPEED_FF,
             first = focused == SPEED_FF, enabled = !game, onFocused = { if (it) focused = SPEED_FF }) { v -> setHk { it.copy(ffSpeed = v) } }
-        speedRow(SPEED_FF_MODE, stringResource(R.string.emulation_ff_mode), if (game) stringResource(R.string.emulation_same) else h.ffMode.label + "  ›")
+        speedRow(SPEED_FF_MODE, stringResource(R.string.emulation_ff_mode), if (game) stringResource(R.string.emulation_same) else stringResource(when (h.ffMode) {
+            com.joeysretro.joey64.controls.FastForwardMode.Toggle -> R.string.emu_speed_toggle
+            com.joeysretro.joey64.controls.FastForwardMode.Hold -> R.string.emu_speed_hold
+            com.joeysretro.joey64.controls.FastForwardMode.Adaptive -> R.string.emu_speed_adaptive
+        }) + "  ›")
         StepRow(stringResource(R.string.emulation_slow_speed), if (game) stringResource(R.string.emulation_same) else "${h.slowSpeed}%", com.joeysretro.joey64.controls.Hotkeys.SLOW_SPEEDS, h.slowSpeed, focused == SPEED_SLOW,
             first = focused == SPEED_SLOW, enabled = !game, onFocused = { if (it) focused = SPEED_SLOW }) { v -> setHk { it.copy(slowSpeed = v) } }
-        speedRow(SPEED_SLOW_MODE, stringResource(R.string.emulation_slow_mode), if (game) stringResource(R.string.emulation_same) else h.slowMode.label + "  ›")
+        speedRow(SPEED_SLOW_MODE, stringResource(R.string.emulation_slow_mode), if (game) stringResource(R.string.emulation_same) else stringResource(if (h.slowMode == com.joeysretro.joey64.controls.SlowMode.Toggle) R.string.emu_speed_toggle else R.string.emu_speed_hold) + "  ›")
         speedRow(SPEED_RW, stringResource(R.string.emulation_rewind), if (game) stringResource(R.string.emulation_same) else if (h.rewindOn) stringResource(R.string.audio_choice_on) else stringResource(R.string.audio_choice_off))
-        speedRow(SPEED_RW_BACK, stringResource(R.string.emulation_rewind_depth), com.joeysretro.joey64.controls.Hotkeys.rewindSecondsLabel(h.rewindSeconds).let { if (game) stringResource(R.string.emulation_same) else "$it  ›" })
+        speedRow(SPEED_RW_BACK, stringResource(R.string.emulation_rewind_depth), if (game) stringResource(R.string.emulation_same) else rewindDuration(h.rewindSeconds) + "  ›")
         // Thermal fallback moved here from Advanced: it only changes the fast-forward speed (emuspeed_mock screen 4).
         row(EmuKey.Thermal, stringResource(R.string.emulation_thermal), if (game) stringResource(R.string.emulation_same) else emuValue(EmuKey.Thermal, e[EmuKey.Thermal]))
         SectionLabel(stringResource(R.string.audio_advanced))
@@ -314,4 +318,11 @@ private fun EmuChoicePopup(k: EmuKey, current: String, autoGives: String?, note:
 private fun emuValue(key: EmuKey, value: String): String {
     val choice = EmuChoices.of(key).firstOrNull { it.value == value } ?: return value
     return choice.labelRes?.let { stringResource(it) } ?: choice.label
+}
+
+@Composable
+private fun rewindDuration(seconds: Int): String = if (seconds < 60) {
+    stringResource(R.string.emu_rewind_seconds, seconds)
+} else {
+    stringResource(R.string.emu_rewind_minutes, seconds / 60)
 }

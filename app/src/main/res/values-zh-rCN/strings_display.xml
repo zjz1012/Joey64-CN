@@ -27,4 +27,5 @@
     <string name="display_progress">成就进度</string>
     <string name="display_game_banner">游戏启动横幅</string>
     <string name="display_always">始终显示</string>
+    <string name="display_always_count">%1$d 类提示</string>
 </resources>

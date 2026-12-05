@@ -69,4 +69,9 @@
     <string name="emu_detail_alternate">Always half the pictures; for very slow devices</string>
     <string name="emu_auto_result">Auto gives %1$s</string>
     <string name="emu_auto_device">Auto gives %1$s on this device</string>
+    <string name="emu_speed_toggle">Toggle</string>
+    <string name="emu_speed_hold">Hold</string>
+    <string name="emu_speed_adaptive">Adaptive</string>
+    <string name="emu_rewind_seconds">%1$d s</string>
+    <string name="emu_rewind_minutes">%1$d min</string>
 </resources>

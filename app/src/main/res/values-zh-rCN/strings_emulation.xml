@@ -69,4 +69,9 @@
     <string name="emu_detail_alternate">始终只绘制一半的画面，适用于性能很低的设备。</string>
     <string name="emu_auto_result">自动选择「%1$s」</string>
     <string name="emu_auto_device">在此设备上自动选择「%1$s」</string>
+    <string name="emu_speed_toggle">按键切换</string>
+    <string name="emu_speed_hold">按住生效</string>
+    <string name="emu_speed_adaptive">自适应</string>
+    <string name="emu_rewind_seconds">%1$d 秒</string>
+    <string name="emu_rewind_minutes">%1$d 分钟</string>
 </resources>

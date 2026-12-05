@@ -154,7 +154,7 @@ fun OnScreenTab(onHints: (List<Hint>) -> Unit, onControl: (((Control) -> Boolean
             toggle("ach", stringResource(R.string.display_unlocks), r.popUnlocks) { setRa { it.copy(popUnlocks = !it.popUnlocks) } }
             toggle("pr", stringResource(R.string.display_progress), r.popProgress) { setRa { it.copy(popProgress = !it.popProgress) } }
             toggle("gm", stringResource(R.string.display_game_banner), r.popSummary) { setRa { it.copy(popSummary = !it.popSummary) } }
-            JoeyRow(stringResource(R.string.display_always), value = "${com.joeysretro.joey64.onscreen.PopSwitch.always.size} kinds", sideways = true,
+            JoeyRow(stringResource(R.string.display_always), value = stringResource(R.string.display_always_count, com.joeysretro.joey64.onscreen.PopSwitch.always.size), sideways = true,
                 onFocused = { if (it) focused = "always" }) { }
         }
     }

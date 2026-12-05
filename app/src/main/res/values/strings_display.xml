@@ -27,4 +27,5 @@
     <string name="display_progress">Achievement progress</string>
     <string name="display_game_banner">Game start banner</string>
     <string name="display_always">Always shown</string>
+    <string name="display_always_count">%1$d kinds</string>
 </resources>

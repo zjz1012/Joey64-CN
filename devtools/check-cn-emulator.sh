@@ -120,7 +120,14 @@ check_locale() {
     while IFS='|' read -r page tab marker <&3; do
         tap_text "emulator-diagnostics/$previous.xml" "$tab"
         previous="$locale-settings-$page"
-        capture_page "$previous" "$marker"
+        case "$locale/$page" in
+            zh-CN/video) capture_page "$previous" "$marker" '实验性功能' '0 个材质包' ;;
+            zh-CN/emulation) capture_page "$previous" "$marker" '按键切换' '1 分钟' ;;
+            zh-CN/display) capture_page "$previous" "$marker" '类提示' ;;
+            zh-CN/saves) capture_page "$previous" "$marker" '应用存储' '每 2 分钟' ;;
+            zh-CN/library) capture_page "$previous" "$marker" '所有地区' '0 个文件夹' ;;
+            *) capture_page "$previous" "$marker" ;;
+        esac
     done 3< <(settings_pages "$locale")
 
     show_page ra-setup

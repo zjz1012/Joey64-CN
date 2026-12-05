@@ -54,4 +54,6 @@
     <string name="save_flow_backup_same">与 %1$s 创建的备份相同。</string>
     <string name="save_flow_restore_note">恢复前会先备份当前存档。</string>
     <string name="saves_recovery">恢复用即时存档</string>
+    <string name="saves_recovery_interval">每 %1$d 分钟</string>
+    <string name="saves_app_storage">应用存储</string>
 </resources>

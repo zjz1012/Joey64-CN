@@ -84,4 +84,21 @@
     <string name="lib_cheat_download">下载金手指</string>
     <string name="lib_look_now">立即扫描</string>
     <string name="lib_not_set">尚未设置 ›</string>
+    <string name="lib_quality_low">低</string>
+    <string name="lib_quality_high">高</string>
+    <string name="lib_names_under">显示在封面下方</string>
+    <string name="lib_names_no_art">仅在缺少封面时显示</string>
+    <string name="lib_names_short">简短</string>
+    <string name="lib_names_full">完整</string>
+    <string name="lib_look_start">启动 Joey64 时</string>
+    <string name="lib_look_daily">每天一次</string>
+    <string name="lib_look_asked">仅手动扫描</string>
+    <string name="lib_all_regions">所有地区</string>
+    <string name="lib_region_usa">美国</string>
+    <string name="lib_region_europe">欧洲</string>
+    <string name="lib_region_japan">日本</string>
+    <string name="lib_region_other">其他</string>
+    <plurals name="lib_folder_count">
+        <item quantity="other">%1$d 个文件夹</item>
+    </plurals>
 </resources>

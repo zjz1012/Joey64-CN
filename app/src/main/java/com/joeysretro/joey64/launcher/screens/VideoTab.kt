@@ -369,7 +369,7 @@ fun VideoTab(target: String?, onHints: (List<Hint>) -> Unit, onControl: (((Contr
                     dot = dot(k), onFocused = { if (it) focused = id }) { if (!panel.enter()) popup = VPopup.Choice(k, row = id) }
             row("res", stringResource(R.string.audit_video_resolution), VideoKey.Resolution)
             row("asp", stringResource(R.string.audit_video_aspect), VideoKey.Aspect)
-            JoeyRow(stringResource(R.string.audit_video_crop), Modifier.initialFocus(startRow == "crop"), value = if (gameCode == null) videoChoiceLabel(VideoKey.Crop, v[VideoKey.Crop]) else com.joeysretro.joey64.video.GameCrop.label(gameCode, v), sideways = true,
+            JoeyRow(stringResource(R.string.audit_video_crop), Modifier.initialFocus(startRow == "crop"), value = if (gameCode == null && v[VideoKey.Crop] == "0") stringResource(R.string.value_off) else if (gameCode == null) videoChoiceLabel(VideoKey.Crop, v[VideoKey.Crop]) else com.joeysretro.joey64.video.GameCrop.label(gameCode, v), sideways = true,
                 dot = dot(VideoKey.Crop, VideoKey.Trim), onFocused = { if (it) focused = "crop" }) {
                 if (onPicturePanel != null) onPicturePanel("crop") else popup = VPopup.Crop
             }

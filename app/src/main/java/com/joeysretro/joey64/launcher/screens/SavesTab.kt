@@ -144,7 +144,7 @@ fun SavesTab(onHints: (List<Hint>) -> Unit, onImport: () -> Unit, modifier: Modi
     val info = when (focused) {
         "cont" -> pick(ContinueOnPlay.entries, o.continueOnPlay, { it.label }, { it.detail }) { set(o.copy(continueOnPlay = it)) }
         "keep" -> pick(SavesOptions.QUIT_SAVES, o.quitSaves, { "$it" }, { if (it == 1) "Each quit replaces the last." else null }) { set(o.copy(quitSaves = it)) }
-        "rec" -> pick(SavesOptions.RECOVERY_MINUTES, o.recoveryMinutes, { recoveryLabel(it) }, { null }) { set(o.copy(recoveryMinutes = it)) }
+        "rec" -> pick(SavesOptions.RECOVERY_MINUTES, o.recoveryMinutes, { recoveryLabel(context, it) }, { null }) { set(o.copy(recoveryMinutes = it)) }
         "bk" -> com.joeysretro.joey64.launcher.components.PanelInfo(title, text,
             lines = listOf("When" to o.backups.label, "Copies to keep" to "${o.backupsKeep}"))
         "fzimport" -> com.joeysretro.joey64.launcher.components.PanelInfo(title, text, lines = fzLastImport(context))
@@ -171,7 +171,7 @@ fun SavesTab(onHints: (List<Hint>) -> Unit, onImport: () -> Unit, modifier: Modi
             row("fzimport", stringResource(R.string.audit_save_fz), "›") { onFzImport() }
             row("folder", stringResource(R.string.audit_save_folder), folderLabel(context, folderTree) + "  ›") { popup = "folder" }
             SectionLabel(stringResource(R.string.audio_advanced))
-            row("rec", stringResource(R.string.saves_recovery), recoveryLabel(o.recoveryMinutes) + "  ›") { if (!panel.enter()) popup = "rec" }
+            row("rec", stringResource(R.string.saves_recovery), recoveryLabel(context, o.recoveryMinutes) + "  ›") { if (!panel.enter()) popup = "rec" }
         }
     }
 
@@ -185,7 +185,7 @@ fun SavesTab(onHints: (List<Hint>) -> Unit, onImport: () -> Unit, modifier: Modi
         "bk", "bkback" -> BackupsPopup(o, popup == "bkback", close, { set(o.copy(backups = it)); popup = null }) { popup = "bkkeep" }
         "bkkeep" -> ChoiceList("Copies to keep", SavesOptions.BACKUPS_KEEP.map { Triple("$it", null, it == o.backupsKeep) }, { popup = "bkback" },
             sub = "Per game, oldest removed first.") { set(o.copy(backupsKeep = SavesOptions.BACKUPS_KEEP[it])); popup = "bkback" }
-        "rec" -> ChoiceList("Recovery state", SavesOptions.RECOVERY_MINUTES.map { Triple(recoveryLabel(it), null, it == o.recoveryMinutes) }, close,
+        "rec" -> ChoiceList(stringResource(R.string.saves_recovery), SavesOptions.RECOVERY_MINUTES.map { Triple(recoveryLabel(context, it), null, it == o.recoveryMinutes) }, close,
             sub = "Saved every few minutes while you play, and offered if Joey64 closes by itself.") { set(o.copy(recoveryMinutes = SavesOptions.RECOVERY_MINUTES[it])); popup = null }
         "backup" -> ChoiceList(stringResource(R.string.audit_save_backup_app), BackupChoice.entries.map { Triple(it.label, it.detail, false) }, close,
             sub = "Makes \"${AppBackup.fileName()}\" in a folder you pick.") {
@@ -216,10 +216,11 @@ fun SavesTab(onHints: (List<Hint>) -> Unit, onImport: () -> Unit, modifier: Modi
 
 private const val TAG = "Joey64SavesTab"
 
-private fun recoveryLabel(min: Int) = if (min == 0) "Off" else "Every $min min"
+private fun recoveryLabel(context: android.content.Context, min: Int) =
+    if (min == 0) context.getString(R.string.value_off) else context.getString(R.string.saves_recovery_interval, min)
 
 private fun folderLabel(context: android.content.Context, tree: String?): String =
-    if (tree == null) "App storage" else try { FolderNames.of(context, tree.toUri()).folders.lastOrNull() ?: FolderNames.of(context, tree.toUri()).place } catch (e: Exception) { "Picked folder" }
+    if (tree == null) context.getString(R.string.saves_app_storage) else try { FolderNames.of(context, tree.toUri()).folders.lastOrNull() ?: FolderNames.of(context, tree.toUri()).place } catch (e: Exception) { "Picked folder" }
 
 /** The Data folder row's value after a move. A file that couldn't be moved stays where it was, and the row says how many. */
 private fun moveText(o: DataFolderMove.Outcome): String = when (o) {

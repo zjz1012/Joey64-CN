@@ -86,4 +86,22 @@
     <string name="lib_cheat_download">Download cheats</string>
     <string name="lib_look_now">Look now</string>
     <string name="lib_not_set">Not set ›</string>
+    <string name="lib_quality_low">Low</string>
+    <string name="lib_quality_high">High</string>
+    <string name="lib_names_under">Under the cover</string>
+    <string name="lib_names_no_art">Only without box art</string>
+    <string name="lib_names_short">Short</string>
+    <string name="lib_names_full">Full</string>
+    <string name="lib_look_start">When Joey64 starts</string>
+    <string name="lib_look_daily">Once a day</string>
+    <string name="lib_look_asked">Only when I ask</string>
+    <string name="lib_all_regions">All regions</string>
+    <string name="lib_region_usa">USA</string>
+    <string name="lib_region_europe">Europe</string>
+    <string name="lib_region_japan">Japan</string>
+    <string name="lib_region_other">Other</string>
+    <plurals name="lib_folder_count">
+        <item quantity="one">%1$d folder</item>
+        <item quantity="other">%1$d folders</item>
+    </plurals>
 </resources>
