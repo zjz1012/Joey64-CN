@@ -139,7 +139,7 @@ fun OnScreenTab(onHints: (List<Hint>) -> Unit, onControl: (((Control) -> Boolean
             val sizes = StatsSize.entries
             StepRow(stringResource(R.string.audit_display_size), o.size.label, sizes.indices.toList(), o.size.ordinal, focused == "size", first = false,
                 onFocused = { if (it) focused = "size" }) { set(o.copy(size = sizes[it])) }
-            JoeyRow(stringResource(R.string.audit_display_what), value = if (custom) "${o.custom.size} of ${StatsLine.entries.size}  ›" else "Custom only",
+            JoeyRow(stringResource(R.string.audit_display_what), value = if (custom) "${o.custom.size} of ${StatsLine.entries.size}  ›" else stringResource(R.string.detail_stats_custom),
                 enabled = custom, sideways = true, onFocused = { if (it) focused = "what" }) { popup = "what" }
             SectionLabel(stringResource(R.string.audit_display_popups))
             toggle("st", "Save states", o.popStates) { set(o.copy(popStates = !o.popStates)) }
@@ -174,12 +174,13 @@ fun OnScreenTab(onHints: (List<Hint>) -> Unit, onControl: (((Control) -> Boolean
     }
 }
 
+@Composable
 private fun describe(row: String): Pair<String, String> = when (row) {
     "stats" -> "Stats" to "Off, Simple (one line), Full (everything) or Custom (the lines you pick). The Stats overlay hotkey steps through them in game."
     "layout" -> "Layout" to "How the stats are laid out: down the side of the picture, or in the corner."
     "graph" -> "Graph" to "The frame times graph: a line, or bars."
     "pos" -> "Position" to "The corner the stats sit in. Pop-ups in the same corner move to the other side."
-    "size" -> "Size" to "How big the stats' text is."
+    "size" -> stringResource(R.string.audit_display_size) to stringResource(R.string.detail_stats_size)
     "what" -> "What it shows" to "The lines Custom shows."
     "st" -> "Save states" to "Saved, loaded and the slot when you change it. A state that didn't save or load always shows."
     "sh" -> "Screenshots" to "Screenshot saved. One that wasn't saved always shows."

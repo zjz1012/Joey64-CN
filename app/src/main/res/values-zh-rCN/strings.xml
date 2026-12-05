@@ -350,4 +350,13 @@
     <string name="more_ra_signin_button">登录</string>
     <string name="more_slot_auto">自动即时存档</string>
     <string name="more_slot_number">槽位 %1$d</string>
+    <string name="detail_game_none">暂无单独设置：%1$s 使用全局画面、模拟、声音和控制设置。</string>
+    <string name="detail_game_global_video">%1$s 使用全局画面设置。进入该页更改任一选项，即可为此游戏单独设置。</string>
+    <string name="detail_game_global_emulation">%1$s 使用全局模拟设置。进入该页更改任一选项，即可为此游戏单独设置。</string>
+    <string name="detail_game_global_audio">%1$s 使用全局声音设置。你可以为此游戏单独设置音量和延迟。</string>
+    <string name="detail_game_global_controls">%1$s 使用全局控制设置。进入该页更改任一选项，即可为此游戏单独设置。</string>
+    <string name="detail_cheat_edit">编辑代码</string>
+    <string name="detail_cheat_explain">恢复游戏并按住 GameShark 按钮一秒，用于需要按此按钮的代码。</string>
+    <string name="detail_stats_size">设置性能信息的文字大小。</string>
+    <string name="detail_stats_custom">仅自定义模式</string>
 </resources>

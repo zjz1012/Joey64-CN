@@ -352,4 +352,13 @@
     <string name="more_ra_signin_button">Sign in</string>
     <string name="more_slot_auto">Auto save state</string>
     <string name="more_slot_number">Slot %1$d</string>
+    <string name="detail_game_none">Nothing yet: %1$s uses global Video, Emulation, Audio and Controls.</string>
+    <string name="detail_game_global_video">%1$s follows global Video. Change a row there to give it its own.</string>
+    <string name="detail_game_global_emulation">%1$s follows global Emulation. Change a row there to give it its own.</string>
+    <string name="detail_game_global_audio">%1$s follows global Audio. A game can have its own Volume and Latency.</string>
+    <string name="detail_game_global_controls">%1$s follows global Controls. Change a row there to give it its own.</string>
+    <string name="detail_cheat_edit">Edit code</string>
+    <string name="detail_cheat_explain">Resumes the game with the GameShark button held for a second, for codes that say to press it.</string>
+    <string name="detail_stats_size">How big the stats\' text is.</string>
+    <string name="detail_stats_custom">Custom only</string>
 </resources>
