@@ -1,5 +1,6 @@
 package com.joeysretro.joey64.launcher
 
+import androidx.compose.ui.res.stringResource
 import com.joeysretro.joey64.launcher.settings.lastSettings
 import com.joeysretro.joey64.LogFiles
 import android.annotation.SuppressLint
@@ -449,7 +450,7 @@ private fun LauncherApp(model: LibraryModel, importModel: ImportModel, fzModel: 
                         // The focused place's help in the page's panel while the bar has focus (F5).
                         CompositionLocalProvider(LocalFocusLanding provides landing,
                             com.joeysretro.joey64.launcher.components.LocalPanelHelp provides
-                                barPlace?.let { com.joeysretro.joey64.launcher.components.PanelInfo(it.label, it.help) }) {
+                                barPlace?.let { com.joeysretro.joey64.launcher.components.PanelInfo(stringResource(it.labelRes), stringResource(it.helpRes)) }) {
                             val debugPage by model.debugSetup.collectAsStateWithLifecycle()
                             when {
                                 debugPage == "first-run" -> FirstRunScreen(model) { model.debugSetupPage(null) }

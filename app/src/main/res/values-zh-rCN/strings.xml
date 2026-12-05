@@ -45,4 +45,16 @@
     <string name="first_run_add">添加另一个文件夹</string>
     <string name="first_run_use_one">使用这个文件夹</string>
     <string name="first_run_use_many">使用这些文件夹</string>
+    <string name="home_library">游戏库</string>
+    <string name="home_library_help">浏览所有游戏、收藏和合集，也可以按条件筛选。</string>
+    <string name="home_search">搜索</string>
+    <string name="home_search_help">按名称查找游戏。</string>
+    <string name="home_netplay">联机</string>
+    <string name="home_netplay_help">创建房间、输入房间码加入，或选择公开房间。</string>
+    <string name="home_achievements">成就</string>
+    <string name="home_achievements_help">查看每款游戏的 RetroAchievements 成就和解锁进度。</string>
+    <string name="home_controls">控制</string>
+    <string name="home_controls_help">设置各玩家的手柄、按键和快捷键。</string>
+    <string name="home_settings">设置</string>
+    <string name="home_settings_help">调整画面、声音、存档和游戏库，也可单独设置游戏。</string>
 </resources>
