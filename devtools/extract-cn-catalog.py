@@ -79,12 +79,17 @@ def end_template(text, pos):
     return pos
 
 
+# The first argument of these models is the persisted option value, not display copy.
+MODEL_ARGUMENTS = {"VideoChoice": {1, 2}, "AudioChoice": {1, 3}, "EmuChoice": {1, 2}}
+
+
 def literals(source):
     calls = []
     previous = ""
     field = ""
     position = 0
     line = 1
+    pairs = {")": "(", "]": "[", "}": "{"}
     while (token := TOKEN.search(source, position)):
         start, end = token.span()
         line += source.count("\n", position, start)
@@ -95,18 +100,26 @@ def literals(source):
             end = end_string(source, start, raw)
             marker = 3 if raw else 1
             value = source[start + marker:end - marker]
-            known = [call for call in calls if call in UI or call in INTERNAL]
-            callee = known[-1] if known else ""
+            known = next((frame for frame in reversed(calls)
+                          if frame[1] in UI or frame[1] in INTERNAL or frame[1] in MODEL_ARGUMENTS), None)
+            callee, index = known[1:] if known else ("", -1)
             scope = field if field in UI_FIELDS else callee
-            if callee not in INTERNAL and re.search(r"[A-Za-z]{2}", value):
+            if callee in MODEL_ARGUMENTS:
+                scope = "model:" + callee if index in MODEL_ARGUMENTS[callee] or field in {"label", "detail"} else ""
+            # The first Hint argument is the controller key, even when it is "Start" or "Select".
+            is_button = callee == "Hint" and (field == "key" or (index == 0 and field != "action"))
+            if callee not in INTERNAL and not is_button and re.search(r"[A-Za-z]{2}", value):
                 yield line, scope, value
             previous = ""
         elif token.lastgroup not in {"line", "char"}:
             word = token[0]
-            if word == "(":
-                calls.append(previous if previous.isidentifier() else "")
-            elif word == ")" and calls:
+            if word in {"(", "[", "{"}:
+                name = previous if word == "(" and previous.isidentifier() else ""
+                calls.append([word, name, 0])
+            elif word in pairs and calls and calls[-1][0] == pairs[word]:
                 calls.pop()
+            elif word == "," and calls and calls[-1][0] == "(":
+                calls[-1][2] += 1
             if word == "=" and source[end:end + 1] != "=":
                 field = previous
             elif word in {",", ")", ";", "}"}:
@@ -205,7 +218,7 @@ def scan(ref):
         for line, sink, value in literals(source):
             if (path, value) in excluded:
                 continue
-            status = "direct" if sink in UI or sink in UI_FIELDS else "review"
+            status = "direct" if sink in UI or sink in UI_FIELDS else "model" if sink.startswith("model:") else "review"
             found[(status, group, value)].append({"file": path, "line": line, "sink": sink})
     for row in rules.get("include", []):
         key = ("review", row["module"], row["english"])
@@ -260,7 +273,7 @@ def main():
     if args.out:
         args.out.parent.mkdir(parents=True, exist_ok=True)
         args.out.write_text(json.dumps(catalog, ensure_ascii=False, indent=2) + "\n", encoding="utf8")
-    print(f"{len(resources['values'])} default resources; {counts['direct']} direct groups; {counts['review']} review groups.")
+    print(f"{len(resources['values'])} default resources; {counts['direct']} direct groups; {counts['model']} model groups; {counts['review']} review groups.")
     for item in regression[:20]:
         print(f"{item['module']}: {item['english']!r}")
     if regression:
