@@ -558,4 +558,20 @@
     <string name="slot_copy_log_details">The log has the details.</string>
     <string name="slot_copy_saved_at">Saved %1$s</string>
     <string name="slot_copy_size_date">%1$s · %2$s</string>
+    <string name="save_flow_no_save">None yet: %1$s hasn\'t saved.</string>
+    <string name="save_flow_last_backup">Last backup: %1$s</string>
+    <string name="save_flow_backup_copy">A copy of %1$s\'s save in the backups folder.</string>
+    <string name="save_flow_backup_no_save">%1$s has no save to back up yet.</string>
+    <string name="save_flow_no_backups">%1$s has no backups yet.</string>
+    <string name="save_flow_restore_no_save">%1$s has no save now. A puts one of its %2$d backups back.</string>
+    <string name="save_flow_restore_existing">Puts one of its %1$d backups back. Today\'s save is backed up first.</string>
+    <string name="save_flow_delete_existing">Deletes %1$s\'s save. A backup is kept first. Save states aren\'t touched.</string>
+    <string name="save_flow_delete_no_save">%1$s has no save to delete.</string>
+    <string name="save_flow_recovery_help">Saved while playing, in case Joey64 closed. A plays from here or deletes it.</string>
+    <string name="save_flow_auto_help">Saved when the game was quit. A plays from here or deletes it.</string>
+    <string name="save_flow_manual_help">A save state: the game exactly as it was. A plays from here or deletes it.</string>
+    <string name="save_flow_backup_done">Backed up</string>
+    <string name="save_flow_backup_unchanged">Already backed up</string>
+    <string name="save_flow_backup_same">Same as the backup from %1$s</string>
+    <string name="save_flow_restore_note">Today\'s save is backed up first.</string>
 </resources>

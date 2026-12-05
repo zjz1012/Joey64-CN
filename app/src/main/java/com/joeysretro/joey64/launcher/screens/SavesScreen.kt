@@ -59,7 +59,6 @@ import com.joeysretro.joey64.launcher.components.SectionLabel
 import com.joeysretro.joey64.launcher.components.TwoColumns
 import com.joeysretro.joey64.launcher.components.initialFocus
 import com.joeysretro.joey64.launcher.data.LibraryGame
-import com.joeysretro.joey64.launcher.ingame.SlotDates
 import com.joeysretro.joey64.launcher.theme.JoeyTheme
 import com.joeysretro.joey64.saves.SaveManager
 import com.joeysretro.joey64.states.StateSlots
@@ -226,13 +225,13 @@ fun SavesScreen(g: SavesGame, onHints: (List<Hint>) -> Unit, onPlay: (load: Stri
                 } else {
                     // The save the three rows act on (a 64DD disk game's disk save on a line of its own).
                     Text(stringResource(R.string.audit_save_ingame), style = JoeyTheme.type.rowBold, color = c.text)
-                    if (!hasSave) Text("None yet: $name hasn't saved.", style = JoeyTheme.type.note, color = c.textSecondary)
+                    if (!hasSave) Text(stringResource(R.string.save_flow_no_save, name), style = JoeyTheme.type.note, color = c.textSecondary)
                     for (sv in d.saves) {
-                        Text((if (d.saves.size > 1) "${sv.label}: " else "") + "${SaveManager.sizeLabel(sv.size)} · ${SlotDates.withTime(sv.modified, now)}",
+                        Text((if (d.saves.size > 1) "${sv.label}: " else "") + stringResource(R.string.slot_copy_size_date, SaveManager.sizeLabel(sv.size), displaySlotDate(sv.modified, now, withTime = true)),
                             style = JoeyTheme.type.note, color = c.textSecondary)
                     }
                     d.backups.firstOrNull()?.let {
-                        Text("Last backup: ${SlotDates.withTime(it.at, now)}", style = JoeyTheme.type.note, color = c.textSecondary)
+                        Text(stringResource(R.string.save_flow_last_backup, displaySlotDate(it.at, now, withTime = true)), style = JoeyTheme.type.note, color = c.textSecondary)
                     }
                 }
             }
@@ -242,31 +241,31 @@ fun SavesScreen(g: SavesGame, onHints: (List<Hint>) -> Unit, onPlay: (load: Stri
         Spacer(Modifier.height(6.dp))
         val n = d.backups.size
         val (title, text) = when (at) {
-            "bu" -> "Back up now" to if (hasSave) "A copy of $name's save in the backups folder." else "$name has no save to back up yet."
-            "rs" -> "Restore a backup" to when {
-                !hasBackups -> "$name has no backups yet."
-                !hasSave -> "$name has no save now. A puts one of its $n backups back."
-                else -> "Puts one of its $n backups back. Today's save is backed up first."
+            "bu" -> stringResource(R.string.audit_save_backup_now) to if (hasSave) stringResource(R.string.save_flow_backup_copy, name) else stringResource(R.string.save_flow_backup_no_save, name)
+            "rs" -> stringResource(R.string.audit_save_restore) to when {
+                !hasBackups -> stringResource(R.string.save_flow_no_backups, name)
+                !hasSave -> stringResource(R.string.save_flow_restore_no_save, name, n)
+                else -> stringResource(R.string.save_flow_restore_existing, n)
             }
-            "del" -> "Delete save" to if (hasSave) "Deletes $name's save. A backup is kept first. Save states aren't touched." else "$name has no save to delete."
+            "del" -> stringResource(R.string.audit_save_delete) to if (hasSave) stringResource(R.string.save_flow_delete_existing, name) else stringResource(R.string.save_flow_delete_no_save, name)
             else -> {
                 val slot = at.removePrefix("s:").toInt()
                 displayStateSlot(slot) to when {
-                    slot == SaveManager.RECOVERY -> "Saved while playing, in case Joey64 closed. A plays from here or deletes it."
-                    StateSlots.isAuto(slot) -> "Saved when the game was quit. A plays from here or deletes it."
-                    else -> "A save state: the game exactly as it was. A plays from here or deletes it."
+                    slot == SaveManager.RECOVERY -> stringResource(R.string.save_flow_recovery_help)
+                    StateSlots.isAuto(slot) -> stringResource(R.string.save_flow_auto_help)
+                    else -> stringResource(R.string.save_flow_manual_help)
                 }
             }
         }
         DescriptionLine(title, text)
     }
     backedUp?.let { (made, at) ->
-        com.joeysretro.joey64.launcher.components.JoeyToast(R.drawable.ic_circle_check, "Saves", if (made) "Backed up" else "Already backed up",
-            if (made) "$name · ${SlotDates.withTime(at, now)}" else "Same as the backup from ${SlotDates.withTime(at, now)}",
+        com.joeysretro.joey64.launcher.components.JoeyToast(R.drawable.ic_circle_check, stringResource(R.string.settings_tab_saves), if (made) stringResource(R.string.save_flow_backup_done) else stringResource(R.string.save_flow_backup_unchanged),
+            if (made) stringResource(R.string.slot_copy_size_date, name, displaySlotDate(at, now, withTime = true)) else stringResource(R.string.save_flow_backup_same, displaySlotDate(at, now, withTime = true)),
             Modifier.align(Alignment.TopEnd).padding(top = 12.dp, end = 16.dp), iconTint = if (made) null else c.textDim)
     }
     problem?.let { (what, line) ->
-        com.joeysretro.joey64.launcher.components.JoeyToast(R.drawable.ic_alert, "Saves", what, line,
+        com.joeysretro.joey64.launcher.components.JoeyToast(R.drawable.ic_alert, stringResource(R.string.settings_tab_saves), what, line,
             Modifier.align(Alignment.TopEnd).padding(top = 12.dp, end = 16.dp), iconTint = c.error)
     }
     }
@@ -279,9 +278,9 @@ fun SavesScreen(g: SavesGame, onHints: (List<Hint>) -> Unit, onPlay: (load: Stri
             val both = list.map { it.of }.distinct().size > 1
             JoeyDialog(onDismiss = { popup = null }, hints = listOf(Hint("A", "Restore"), Hint("B", "Close")), width = 470.dp) {
                 Column {
-                    PopupTitle(stringResource(R.string.audit_save_restore), "Today's save is backed up first.")
+                    PopupTitle(stringResource(R.string.audit_save_restore), stringResource(R.string.save_flow_restore_note))
                     list.forEachIndexed { i, b ->
-                        JoeyRow(SlotDates.withTime(b.at, now), if (i == 0) Modifier.initialFocus() else Modifier, value = SaveManager.sizeLabel(b.size),
+                        JoeyRow(displaySlotDate(b.at, now, withTime = true), if (i == 0) Modifier.initialFocus() else Modifier, value = SaveManager.sizeLabel(b.size),
                             detail = if (both) SaveManager.GameSave(b.of, 0, 0).label else null) { work("Couldn't restore", "its save is as it was") { manager.restore(b) } }
                     }
                 }
