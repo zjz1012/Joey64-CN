@@ -484,4 +484,20 @@
     <string name="picture_help_filters">The N64\'s own picture filters, for parallel-RDP.</string>
     <string name="picture_help_bfi_refresh">Needs a 120 Hz screen: this screen runs at %1$d Hz, so there\'s no spare refresh for a black frame between pictures.</string>
     <string name="audit_video_wide">Widescreen</string>
+    <string name="render_lowest">Lowest lag</string>
+    <string name="render_steady">Steady</string>
+    <string name="render_timed">Steady, less lag</string>
+    <string name="render_pace_auto">%1$s on this %2$d Hz screen</string>
+    <string name="render_lowest_help">Each frame shows as soon as it\'s ready.</string>
+    <string name="render_steady_help">Each frame shows for the same time. More lag.</string>
+    <string name="render_timed_help">Steady, with frames timed to the screen</string>
+    <string name="render_renderer_auto">Picks by GPU and game.</string>
+    <string name="render_renderer_parallel">Draws like the real N64. Needs Vulkan.</string>
+    <string name="render_renderer_gl">The fallback for GPUs that can\'t run parallel-RDP</string>
+    <string name="render_ram">This device has 2 GB of memory: 4x and 8x may not start, and 2x runs below full speed in most games.</string>
+    <string name="render_gpu4">On this device 4x and higher can run below full speed in heavier games. 2x with the Sharp look is almost as crisp.</string>
+    <string name="render_gpu8">On this device 8x runs below full speed in most games. 4x holds full speed.</string>
+    <string name="render_gpu8_heavy">On this device 8x can run below full speed in heavier games.</string>
+    <string name="render_sharp_link">Use 2x and the Sharp look</string>
+    <string name="render_runahead">On this device run-ahead can run below full speed.</string>
 </resources>

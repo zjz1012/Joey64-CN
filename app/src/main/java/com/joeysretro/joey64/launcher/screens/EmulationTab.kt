@@ -150,7 +150,7 @@ fun EmulationTab(target: String?, onHints: (List<Hint>) -> Unit, onControl: (((C
         if (fixed(fk)) com.joeysretro.joey64.launcher.components.PanelInfo(title(fk), help)
         else EmuChoices.of(fk).let { chs -> com.joeysretro.joey64.launcher.components.PanelInfo(title(fk), help,
             chs.map { com.joeysretro.joey64.launcher.components.PanelChoice(it.label, it.detail, it.value == e[fk]) },
-            note = when (fk) { EmuKey.RunAhead -> runAheadNote; EmuKey.FrameSkip -> frameSkipNote(e); else -> null }) { i -> set(fk, chs[i].value) } }
+            note = when (fk) { EmuKey.RunAhead -> runAheadNote?.let { stringResource(R.string.render_runahead) }; EmuKey.FrameSkip -> frameSkipNote(e); else -> null }) { i -> set(fk, chs[i].value) } }
     } else speedInfo(focused, hk, game, sameForAll) { f -> setHk(f) }
 
     com.joeysretro.joey64.launcher.components.ListPanel(panel, info, hints, onHints, modifier) {
@@ -295,7 +295,7 @@ private fun EmuChoicePopup(k: EmuKey, current: String, autoGives: String?, note:
             PopupTitle(title(k), listOfNotNull(describe(k, includeApply = false), autoGives).joinToString("\n"))
             if (k == EmuKey.RunAhead) { val ctx = LocalContext.current
                 remember { com.joeysretro.joey64.video.ResNote.runAhead(com.joeysretro.joey64.video.ResNote.of(ctx)) }
-                    ?.let { com.joeysretro.joey64.launcher.components.DeviceNote(it) } }
+                    ?.let { com.joeysretro.joey64.launcher.components.DeviceNote(stringResource(R.string.render_runahead)) } }
             PopupRows {
             note?.let { com.joeysretro.joey64.launcher.components.DeviceNote(it) }
             for (ch in EmuChoices.of(k)) {

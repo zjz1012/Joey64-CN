@@ -286,7 +286,7 @@ fun VideoTab(target: String?, onHints: (List<Hint>) -> Unit, onControl: (((Contr
     val resNote = remember { com.joeysretro.joey64.video.ResNote.of(context) }
     // 8 Gen 2's note: "Use 2x and the Sharp look" sets both (approved resnote2 A, Joey 2026-11-17), hidden once they're set.
     val sharpLink = if (com.joeysretro.joey64.video.ResNote.sharpLink(resNote, v[VideoKey.Resolution], v.look))
-        com.joeysretro.joey64.video.ResNote.SHARP_LINK to { set(mapOf(VideoKey.Resolution to "2") + VideoSettings.LOOKS.getValue("sharp")) } else null
+        stringResource(R.string.render_sharp_link) to { set(mapOf(VideoKey.Resolution to "2") + VideoSettings.LOOKS.getValue("sharp")) } else null
     val speedTried = remember { speedTried(context) }
     val changed = target != null && rowKeys[focused].orEmpty().any { it in own }
     val (title, text) = when (focused) {
@@ -417,11 +417,12 @@ fun VideoTab(target: String?, onHints: (List<Hint>) -> Unit, onControl: (((Contr
                 onFocused = { if (it) focused = "bfi" }) { if (!panel.enter()) popup = VPopup.Choice(VideoKey.Bfi, row = "bfi") }
             SectionLabel("Advanced")
             // On the tab, each with its choices in the panel (Joey 2026-11-13; they were a popup of their own).
-            fun auto(k: VideoKey, pick: String?) = if (v[k] == "auto" && pick != null) "Auto · $pick" else VideoChoices.label(k, v[k])
+            @Composable
+            fun auto(k: VideoKey, pick: String?) = if (v[k] == "auto" && pick != null) stringResource(R.string.value_auto) + " · " + pick else videoChoiceLabel(k, v[k])
             val renderer = when (lastPick(context, "auto_renderer")) { "parallel" -> "parallel-RDP"; "gliden64" -> "GLideN64"; else -> null }
             val driver = when (val d = lastPick(context, "driver")) { "system" -> "System"; "custom" -> "Your own"; else -> com.joeysretro.joey64.GpuRules.Driver.byId(d)?.shown }
             for ((id, k, label) in listOf(Triple("rend", VideoKey.Renderer, "Renderer"), Triple("drv", VideoKey.Driver, "GPU driver"), Triple("pace", VideoKey.Pacing, "Frame pacing"))) {
-                val pace = VideoChoices.label(VideoKey.Pacing, VideoKey.pacingAuto)
+                val pace = videoChoiceLabel(VideoKey.Pacing, VideoKey.pacingAuto)
                 JoeyRow(label, Modifier.initialFocus(startRow == id), value = auto(k, when (k) { VideoKey.Renderer -> renderer; VideoKey.Driver -> driver; else -> pace }),
                     sideways = true, dot = dot(k), experimental = VideoChoices.of(k).any { it.value == v[k] && it.experimental },
                     onFocused = { if (it) focused = id }) { if (!panel.enter()) popup = VPopup.Choice(k, row = id) }
@@ -930,7 +931,14 @@ private const val DRV_ADD_ROW = "+add"
 
 @Composable
 private fun videoResolutionNote(value: String?): String? =
-    if (value == com.joeysretro.joey64.video.ResNote.GPU) stringResource(R.string.vid_slow_gpu) else value
+    when (value) {
+        com.joeysretro.joey64.video.ResNote.GPU -> stringResource(R.string.vid_slow_gpu)
+        com.joeysretro.joey64.video.ResNote.RAM -> stringResource(R.string.render_ram)
+        com.joeysretro.joey64.video.ResNote.GPU4X -> stringResource(R.string.render_gpu4)
+        com.joeysretro.joey64.video.ResNote.GPU8X -> stringResource(R.string.render_gpu8)
+        com.joeysretro.joey64.video.ResNote.GPU8X_HEAVIER -> stringResource(R.string.render_gpu8_heavy)
+        else -> value
+    }
 
 @Composable
 private fun videoChoiceLabel(key: VideoKey, value: String): String {
@@ -941,6 +949,9 @@ private fun videoChoiceLabel(key: VideoKey, value: String): String {
         key == VideoKey.Orientation && value == "portrait" -> R.string.vid_portrait
         key == VideoKey.Orientation && value == "auto" -> R.string.vid_follow
         key == VideoKey.Aspect && value == "stretch" -> R.string.vid_stretch
+        key == VideoKey.Pacing && value == "lowest" -> R.string.render_lowest
+        key == VideoKey.Pacing && value == "steady" -> R.string.render_steady
+        key == VideoKey.Pacing && value == "timed" -> R.string.render_timed
         label == "Auto" && value == "auto" -> R.string.value_auto
         label == "On" && value == "on" -> R.string.value_on
         label == "Off" && value == "off" -> R.string.value_off
@@ -964,6 +975,23 @@ private fun videoChoiceDetail(key: VideoKey, value: String, fallback: String?): 
             "4:3" -> R.string.vid_aspect_original
             "16:9" -> R.string.vid_aspect_wide
             "stretch" -> R.string.vid_aspect_stretch
+            else -> return fallback
+        }
+        VideoKey.Renderer -> when (value) {
+            "auto" -> R.string.render_renderer_auto
+            "parallel" -> R.string.render_renderer_parallel
+            "gliden64" -> R.string.render_renderer_gl
+            else -> return fallback
+        }
+        VideoKey.Pacing -> when (value) {
+            "auto" -> return stringResource(
+                R.string.render_pace_auto,
+                videoChoiceLabel(VideoKey.Pacing, VideoKey.pacingAuto),
+                VideoKey.refreshHz,
+            )
+            "lowest" -> R.string.render_lowest_help
+            "steady" -> R.string.render_steady_help
+            "timed" -> R.string.render_timed_help
             else -> return fallback
         }
         VideoKey.Orientation -> when (value) {

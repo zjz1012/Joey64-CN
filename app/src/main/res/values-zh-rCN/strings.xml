@@ -482,4 +482,20 @@
     <string name="picture_help_filters">在 parallel-RDP 中使用 N64 原有的画面滤镜。</string>
     <string name="picture_help_bfi_refresh">需要 120 Hz 屏幕。当前屏幕为 %1$d Hz，没有多余的刷新时段可在画面之间插入黑帧。</string>
     <string name="audit_video_wide">宽屏</string>
+    <string name="render_lowest">最低延迟</string>
+    <string name="render_steady">稳定</string>
+    <string name="render_timed">稳定且延迟较低</string>
+    <string name="render_pace_auto">在当前 %2$d Hz 屏幕上使用「%1$s」</string>
+    <string name="render_lowest_help">每帧准备好后立即显示。</string>
+    <string name="render_steady_help">每帧显示时长一致，延迟较高。</string>
+    <string name="render_timed_help">保持显示节奏稳定，并按屏幕刷新时序呈现画面。</string>
+    <string name="render_renderer_auto">根据 GPU 和游戏自动选择。</string>
+    <string name="render_renderer_parallel">尽量还原 N64 实机画面，需要 Vulkan。</string>
+    <string name="render_renderer_gl">GPU 无法运行 parallel-RDP 时的备选渲染器。</string>
+    <string name="render_ram">此设备只有 2 GB 内存。4 倍和 8 倍分辨率可能无法启动游戏，2 倍分辨率下多数游戏无法全速运行。</string>
+    <string name="render_gpu4">在此设备上，较吃性能的游戏采用 4 倍及以上分辨率时可能无法全速运行。2 倍分辨率搭配清晰画面预设也能获得接近的效果。</string>
+    <string name="render_gpu8">在此设备上，8 倍分辨率下多数游戏达不到全速，4 倍分辨率可保持全速。</string>
+    <string name="render_gpu8_heavy">在此设备上，较吃性能的游戏采用 8 倍分辨率时可能无法全速运行。</string>
+    <string name="render_sharp_link">使用 2 倍分辨率和清晰画面预设</string>
+    <string name="render_runahead">此设备开启预运行后，游戏可能无法全速运行。</string>
 </resources>
