@@ -8,10 +8,14 @@ adb shell getprop ro.product.cpu.abilist | grep -qw arm64-v8a || {
     exit 1
 }
 adb install "$apk"
+adb shell input keyevent KEYCODE_WAKEUP
+adb shell wm dismiss-keyguard
+mkdir -p emulator-diagnostics
 check_locale() {
     local locale=$1 expected=$2
     adb shell am force-stop "$package_name"
     adb shell cmd locale set-app-locales "$package_name" --locales "$locale"
+    adb shell cmd locale get-app-locales "$package_name" | grep -F "$locale"
     adb shell am start -W -n "$package_name/com.joeysretro.joey64.launcher.LauncherActivity"
     for attempt in {1..8}; do
         if adb shell uiautomator dump /data/local/tmp/joey64-layout.xml &&
@@ -20,6 +24,10 @@ check_locale() {
         fi
         sleep 2
     done
+    adb pull /data/local/tmp/joey64-layout.xml "emulator-diagnostics/$locale.xml" || true
+    adb exec-out screencap -p > "emulator-diagnostics/$locale.png" || true
+    adb shell dumpsys activity activities | grep -F topResumedActivity || true
+    adb logcat -b crash -d > "emulator-diagnostics/$locale-crashes.txt" || true
     echo "Missing expected first-run title for $locale: $expected" >&2
     exit 1
 }

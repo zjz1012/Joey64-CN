@@ -49,3 +49,10 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
           script: bash devtools/check-cn-emulator.sh
+      - name: Attach emulator diagnostics on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: emulator-diagnostics
+          path: emulator-diagnostics/
+          if-no-files-found: ignore
