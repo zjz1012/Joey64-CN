@@ -30,4 +30,18 @@ if english != chinese:
         if english.get(key) != chinese.get(key):
             print(f"{key}: missing translation or different format arguments")
     raise SystemExit(1)
+# Check resource references before waiting for a full Android compilation.
+source_root = res.parent / "java"
+missing = set()
+for source in source_root.rglob("*.kt"):
+    content = source.read_text(encoding="utf8")
+    for kind, name in re.findall(r"(?<!android\.)\bR\.(string|plurals)\.(\w+)", content):
+        key = f"plurals/{name}" if kind == "plurals" else name
+        if key not in english:
+            missing.add((source.relative_to(source_root).as_posix(), key))
+if missing:
+    for path, key in sorted(missing):
+        print(f"{path}: missing resource {key}")
+    raise SystemExit(1)
+
 print(f"{len(english)} English and Simplified Chinese string and plural resources match")
