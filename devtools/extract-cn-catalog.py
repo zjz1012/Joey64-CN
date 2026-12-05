@@ -80,7 +80,7 @@ def end_template(text, pos):
 
 
 # The first argument of these models is the persisted option value, not display copy.
-MODEL_ARGUMENTS = {"VideoChoice": {1, 2}, "AudioChoice": {1, 3}, "EmuChoice": {1, 2}}
+MODEL_ARGUMENTS = {"VideoChoice": {1, 2}, "AudioChoice": {1, 3}, "EmuChoice": {1}}
 
 
 def literals(source):
