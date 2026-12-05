@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="action_ok">OK</string>
+    <string name="app_name">Joey64-CN</string>
+    <string name="pause_achievements">Achievements</string>
+    <string name="pause_cheats">Cheats</string>
+    <string name="pause_hardcore">Hardcore</string>
+    <string name="pause_load">Load state</string>
+    <string name="pause_paks">Paks</string>
+    <string name="pause_reset">Reset</string>
+    <string name="pause_restart_prompt">Restart to use the new settings?</string>
+    <string name="pause_resume">Resume</string>
+    <string name="pause_save">Save state</string>
+    <string name="pause_settings">Game settings</string>
+    <string name="settings_tab_about">About</string>
+    <string name="settings_tab_about_help">This version and its updates, reports, logs, licences and credits.</string>
+    <string name="settings_tab_appearance">Appearance</string>
+    <string name="settings_tab_appearance_help">The theme, and how pop-ups look during play.</string>
+    <string name="settings_tab_audio">Audio</string>
+    <string name="settings_tab_audio_help">Volume, latency and the fast-forward sound, for every game or one.</string>
+    <string name="settings_tab_emulation">Emulation</string>
+    <string name="settings_tab_emulation_help">Overclock, the CPU core, the Expansion Pak and thermal fallback, for every game or one.</string>
+    <string name="settings_tab_library">Library</string>
+    <string name="settings_tab_library_help">How the library sorts and shows games, the ROM folders, BIOS and downloads.</string>
+    <string name="settings_tab_navigation">◀ ▶ and A pick a tab.</string>
+    <string name="settings_tab_on_screen">On screen</string>
+    <string name="settings_tab_on_screen_help">The stats overlay and the pop-ups shown during play.</string>
+    <string name="settings_tab_retro_achievements">RetroAchievements</string>
+    <string name="settings_tab_retro_achievements_help">Your account, the unlock pop-ups and sound, and offline unlocks.</string>
+    <string name="settings_tab_saves">Saves</string>
+    <string name="settings_tab_saves_help">Auto save states, Continue on Play, backups, the data folder and importing from RetroArch.</string>
+    <string name="settings_tab_video">Video</string>
+    <string name="settings_tab_video_help">How the picture looks and which renderer and driver draw it, for every game or one.</string>
+</resources>

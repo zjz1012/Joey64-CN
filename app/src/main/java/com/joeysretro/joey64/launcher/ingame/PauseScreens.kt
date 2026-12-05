@@ -1,5 +1,8 @@
 package com.joeysretro.joey64.launcher.ingame
 
+import androidx.compose.ui.res.stringResource
+import com.joeysretro.joey64.R
+
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -305,7 +308,7 @@ fun PausePopup(screen: PauseScreen, title: String, saveSlotName: String, now: Lo
         JoeyDialog(onDismiss = { actions.closeNoSpace() }, hints = listOf(Hint("A", "OK"), Hint("B", "Back to game")), width = 470.dp) {
             Column {
                 PopupTitle(com.joeysretro.joey64.saves.NoSpace.TITLE, screen.text)
-                JoeyOption("OK", Modifier.initialFocus()) { actions.closeNoSpace() }
+                JoeyOption(stringResource(R.string.action_ok), Modifier.initialFocus()) { actions.closeNoSpace() }
             }
         }
         return
@@ -352,37 +355,37 @@ fun PausePopup(screen: PauseScreen, title: String, saveSlotName: String, now: Lo
                 // The rows scroll under the title: on a short screen (the Thor at 1080p) the card ran out of
                 // room and squeezed the last row, Quit, to a thin line with no text. Focus brings a row into view.
                 Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
-                JoeyOption("Resume", Modifier.initialFocus(screen.from == MenuRow.Resume)) { actions.resume() }
+                JoeyOption(stringResource(R.string.pause_resume), Modifier.initialFocus(screen.from == MenuRow.Resume)) { actions.resume() }
                 // Netplay screen 6: greyed in a room, with the pop-up's words.
                 if (room) {
-                    NetBlockedRow("Save state")
-                    NetBlockedRow("Load state")
+                    NetBlockedRow(stringResource(R.string.pause_save))
+                    NetBlockedRow(stringResource(R.string.pause_load))
                 } else {
-                JoeyOption("Save state", Modifier.initialFocus(screen.from == MenuRow.Save), value = "$saveSlotName  ▸") { actions.openSave() }
+                JoeyOption(stringResource(R.string.pause_save), Modifier.initialFocus(screen.from == MenuRow.Save), value = "$saveSlotName  ▸") { actions.openSave() }
                 if (hardcore == true) com.joeysretro.joey64.launcher.components.JoeyRow("Load state", Modifier.initialFocus(screen.from == MenuRow.Load),
                     value = "›", enabled = false, lock = true) {}
-                else JoeyOption("Load state", Modifier.initialFocus(screen.from == MenuRow.Load), value = "›") { actions.openLoad() }
+                else JoeyOption(stringResource(R.string.pause_load), Modifier.initialFocus(screen.from == MenuRow.Load), value = "›") { actions.openLoad() }
                 }
                 PopupDivider()
-                JoeyOption("Game settings", Modifier.initialFocus(screen.from == MenuRow.GameSettings),
+                JoeyOption(stringResource(R.string.pause_settings), Modifier.initialFocus(screen.from == MenuRow.GameSettings),
                     value = androidx.compose.runtime.remember(screen) { actions.gameSettingsLabel } + "  ›") { actions.openGameSettings() }
                 // No Controls row of its own (Joey 2026-11-27, 5o: "Keep Game settings only"): Game settings › Controls.
                 // Approved paksmenu mockup 2026-11-17, screen 5: Paks came after Controls; nothing else moves.
-                JoeyOption("Paks", Modifier.initialFocus(screen.from == MenuRow.Paks),
+                JoeyOption(stringResource(R.string.pause_paks), Modifier.initialFocus(screen.from == MenuRow.Paks),
                     value = androidx.compose.runtime.remember(screen) { actions.paksLabel } + "  ›") { actions.openPaks() }
-                if (room) NetBlockedRow("Cheats")
+                if (room) NetBlockedRow(stringResource(R.string.pause_cheats))
                 else if (hardcore == true) com.joeysretro.joey64.launcher.components.JoeyRow("Cheats", Modifier.initialFocus(screen.from == MenuRow.Cheats),
                     value = "›", enabled = false, lock = true) {}
-                else JoeyOption("Cheats", Modifier.initialFocus(screen.from == MenuRow.Cheats), value = "›") { actions.openCheats() }
+                else JoeyOption(stringResource(R.string.pause_cheats), Modifier.initialFocus(screen.from == MenuRow.Cheats), value = "›") { actions.openCheats() }
                 // NEW in part B (option A): this play's Hardcore, only when it can be picked and outside a netplay room.
-                if (hardcore != null) JoeyOption("Hardcore", Modifier.initialFocus(screen.from == MenuRow.Hardcore),
+                if (hardcore != null) JoeyOption(stringResource(R.string.pause_hardcore), Modifier.initialFocus(screen.from == MenuRow.Hardcore),
                     value = if (hardcore) "On  ›" else "Off  ›") { actions.hardcoreRow() }
                 // Only when RetroAchievements knows the game (signed in, and it has a set).
                 val hasSet = androidx.compose.runtime.remember(screen) { com.joeysretro.joey64.achievements.RaBridge.gameInfo() != "null" ||
                     com.joeysretro.joey64.achievements.RaBridge.debugCache != null }
-                if (hasSet) JoeyOption("Achievements", Modifier.initialFocus(screen.from == MenuRow.Achievements), value = "›") { actions.openAchievements() }
+                if (hasSet) JoeyOption(stringResource(R.string.pause_achievements), Modifier.initialFocus(screen.from == MenuRow.Achievements), value = "›") { actions.openAchievements() }
                 PopupDivider()
-                if (room) NetBlockedRow("Reset") else JoeyOption("Reset") { actions.reset() }
+                if (room) NetBlockedRow(stringResource(R.string.pause_reset)) else JoeyOption(stringResource(R.string.pause_reset)) { actions.reset() }
                 if (room) JoeyOption(com.joeysretro.joey64.netplay.NetplayWords.LEAVE) { actions.netLeave() }
                 else JoeyOption(actions.quitLabel) { actions.quit() }
                 }
@@ -394,7 +397,7 @@ fun PausePopup(screen: PauseScreen, title: String, saveSlotName: String, now: Lo
             is PauseScreen.Restart -> if (hardcore == true) Column {
                 // PopupTitle's layout, with the Casual part brighter as drawn.
                 Column(Modifier.padding(horizontal = JoeyTheme.spacing.rowPadH).padding(bottom = 6.dp)) {
-                    Text("Restart to use the new settings?", style = JoeyTheme.type.popupTitle, color = JoeyTheme.colors.text)
+                    Text(stringResource(R.string.pause_restart_prompt), style = JoeyTheme.type.popupTitle, color = JoeyTheme.colors.text)
                     Text(buildAnnotatedString {
                         append(screen.subtitle + " Hardcore can't go on from where you are: ")
                         withStyle(SpanStyle(color = JoeyTheme.colors.text, fontWeight = FontWeight.SemiBold)) {

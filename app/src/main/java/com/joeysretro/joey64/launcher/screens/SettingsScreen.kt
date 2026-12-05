@@ -53,6 +53,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import com.joeysretro.joey64.launcher.controls.Control
 import com.joeysretro.joey64.launcher.controls.ControlBus
 import androidx.compose.ui.input.InputMode
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.res.painterResource
@@ -78,16 +79,16 @@ import kotlinx.coroutines.launch
 import com.joeysretro.joey64.JLog
 
 /** The Settings tabs built so far, in the approved order (General, Audio and Library come with their pages). */
-enum class SettingsTab(val label: String, /** The panel's help while the tab row has focus (Joey 2026-11-12, F5). */ val help: String) {
-    Appearance("Appearance", "The theme, and how pop-ups look during play."),
-    Video("Video", "How the picture looks and which renderer and driver draw it, for every game or one."),
-    Emulation("Emulation", "Overclock, the CPU core, the Expansion Pak and thermal fallback, for every game or one."),
-    Audio("Audio", "Volume, latency and the fast-forward sound, for every game or one."),
-    OnScreen("On screen", "The stats overlay and the pop-ups shown during play."),
-    Saves("Saves", "Auto save states, Continue on Play, backups, the data folder and importing from RetroArch."),
-    Library("Library", "How the library sorts and shows games, the ROM folders, BIOS and downloads."),
-    RetroAchievements("RetroAchievements", "Your account, the unlock pop-ups and sound, and offline unlocks."),
-    About("About", "This version and its updates, reports, logs, licences and credits."),
+enum class SettingsTab(val labelRes: Int, val helpRes: Int) {
+    Appearance(R.string.settings_tab_appearance, R.string.settings_tab_appearance_help),
+    Video(R.string.settings_tab_video, R.string.settings_tab_video_help),
+    Emulation(R.string.settings_tab_emulation, R.string.settings_tab_emulation_help),
+    Audio(R.string.settings_tab_audio, R.string.settings_tab_audio_help),
+    OnScreen(R.string.settings_tab_on_screen, R.string.settings_tab_on_screen_help),
+    Saves(R.string.settings_tab_saves, R.string.settings_tab_saves_help),
+    Library(R.string.settings_tab_library, R.string.settings_tab_library_help),
+    RetroAchievements(R.string.settings_tab_retro_achievements, R.string.settings_tab_retro_achievements_help),
+    About(R.string.settings_tab_about, R.string.settings_tab_about_help),
 }
 
 /** The tab row's line after a tab's help, as Controls' tab row says it. */
@@ -116,6 +117,7 @@ fun SettingsScreen(updates: UpdateModel, library: com.joeysretro.joey64.launcher
     var gamesPopup by remember { mutableStateOf(0) } // 1 = Video for / Audio for, 2 = Pick a game
     // The open tab's own buttons (Video: Y), offered what Settings doesn't use itself.
     var tabControl by remember { mutableStateOf<((Control) -> Boolean)?>(null) }
+    val tabLabel = stringResource(tab.labelRes)
     val context = LocalContext.current
     val videoStore = remember { com.joeysretro.joey64.video.VideoStore(context) }
     val audioStore = remember { com.joeysretro.joey64.audio.AudioStore(context) }
@@ -170,9 +172,9 @@ fun SettingsScreen(updates: UpdateModel, library: com.joeysretro.joey64.launcher
                 on = target != null, onFocused = { onChip = it }) { gamesPopup = 1 }
         }
         var focusedTab by remember { mutableIntStateOf(0) }
-        SettingsTabs(SettingsTab.entries.map { it.label }, tab.ordinal, onFocused = { onTabs = it }, onTabFocused = { focusedTab = it },
+        SettingsTabs(SettingsTab.entries.map { stringResource(it.labelRes) }, tab.ordinal, onFocused = { onTabs = it }, onTabFocused = { focusedTab = it },
             entry = tabsEntry) { tab = SettingsTab.entries[it] }
-        val tabHelp = if (onTabs) SettingsTab.entries[focusedTab].let { com.joeysretro.joey64.launcher.components.PanelInfo(it.label, it.help + " " + TAB_ROW_HELP) }
+        val tabHelp = if (onTabs) SettingsTab.entries[focusedTab].let { com.joeysretro.joey64.launcher.components.PanelInfo(stringResource(it.labelRes), stringResource(it.helpRes) + " " + stringResource(R.string.settings_tab_navigation)) }
             // The All games chip's own help (Joey 2026-11-12); it showed the first row's.
             else if (onChip && target == null) com.joeysretro.joey64.launcher.components.PanelInfo("Global", CHIP_HELP)
             else com.joeysretro.joey64.launcher.components.LocalPanelHelp.current
@@ -226,8 +228,8 @@ fun SettingsScreen(updates: UpdateModel, library: com.joeysretro.joey64.launcher
                 SettingsTab.Emulation -> emuStore.game(game)?.size ?: 0
                 else -> audioStore.game(game)?.size ?: 0
             }
-            if (n == 0) NothingToResetPopup("$name uses global ${tab.label}", "It has no ${tab.label} settings of its own.", close)
-            else ResetTabPopup("Use global for $name?", "${changesGo(n, "on this tab")}, and it uses global ${tab.label} again.",
+            if (n == 0) NothingToResetPopup("$name uses global $tabLabel", "It has no $tabLabel settings of its own.", close)
+            else ResetTabPopup("Use global for $name?", "${changesGo(n, "on this tab")}, and it uses global $tabLabel again.",
                 "Keep its settings", "Use global", close) {
                 when (tab) {
                     SettingsTab.Video -> videoStore.removeGame(game)
@@ -238,12 +240,12 @@ fun SettingsScreen(updates: UpdateModel, library: com.joeysretro.joey64.launcher
             }
         } else {
             val note = when (tab) {
-                SettingsTab.Video, SettingsTab.Emulation, SettingsTab.Audio -> "Every row goes back to its default for global. Games with their own ${tab.label} settings keep them."
+                SettingsTab.Video, SettingsTab.Emulation, SettingsTab.Audio -> "Every row goes back to its default for global. Games with their own $tabLabel settings keep them."
                 SettingsTab.OnScreen -> "Every row goes back to its default. The achievement pop-ups are RetroAchievements' too, so they change there as well."
                 SettingsTab.Saves -> "Every row goes back to its default. The data folder, your saves, save states and backups stay as they are."
                 else -> "Every row goes back to its default."
             }
-            ResetTabPopup("Reset ${tab.label}?", note, "Keep my settings", "Reset to defaults", close) {
+            ResetTabPopup("Reset $tabLabel?", note, "Keep my settings", "Reset to defaults", close) {
                 when (tab) {
                     SettingsTab.Appearance -> {
                         val d = com.joeysretro.joey64.launcher.settings.LauncherSettings()
