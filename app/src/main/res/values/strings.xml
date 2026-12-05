@@ -57,4 +57,17 @@
     <string name="home_controls_help">Each player\'s controller and buttons, and the hotkeys.</string>
     <string name="home_settings">Settings</string>
     <string name="home_settings_help">Video, audio, saves, the library and more, for every game or one.</string>
+    <string name="library_art_get">Getting box art</string>
+    <string name="library_art_offline">Box art paused · No internet</string>
+    <string name="library_art_offline_help">Box art paused · No internet. Joey64 will try again when it\'s back.</string>
+    <string name="library_art_busy">Box art paused · ScreenScraper is busy</string>
+    <string name="library_art_busy_help">Box art paused · ScreenScraper is busy. Joey64 will try again later.</string>
+    <string name="library_art_online">Go online to get box art</string>
+    <string name="library_art_online_help">Joey64 couldn\'t connect. Box art downloads by itself next time you\'re online.</string>
+    <string name="library_fresh">Start fresh</string>
+    <string name="library_fresh_title">From the game\'s title screen</string>
+    <string name="library_fresh_help">The game starts as if you just turned it on. Your save states stay where they are.</string>
+    <string name="library_start_help">Pick where to start. Your in-game save is the same whichever you pick.</string>
+    <string name="library_older_states">OLDER AUTO SAVE STATES</string>
+    <string name="library_state_slots">SAVE STATE SLOTS</string>
 </resources>

@@ -57,4 +57,17 @@
     <string name="home_controls_help">设置各玩家的手柄、按键和快捷键。</string>
     <string name="home_settings">设置</string>
     <string name="home_settings_help">调整画面、声音、存档和游戏库，也可单独设置游戏。</string>
+    <string name="library_art_get">正在下载封面</string>
+    <string name="library_art_offline">封面下载已暂停 · 无网络</string>
+    <string name="library_art_offline_help">封面下载已暂停。网络恢复后会自动重试。</string>
+    <string name="library_art_busy">封面下载已暂停 · ScreenScraper 繁忙</string>
+    <string name="library_art_busy_help">ScreenScraper 繁忙，封面下载已暂停。稍后会自动重试。</string>
+    <string name="library_art_online">联网下载封面</string>
+    <string name="library_art_online_help">无法连接网络。下次联网后会自动下载封面。</string>
+    <string name="library_fresh">从头启动</string>
+    <string name="library_fresh_title">从游戏标题画面开始</string>
+    <string name="library_fresh_help">游戏将从开机画面开始，现有即时存档会保留。</string>
+    <string name="library_start_help">选择从哪里继续。任何选项都不会影响游戏内存档。</string>
+    <string name="library_older_states">较早的自动即时存档</string>
+    <string name="library_state_slots">即时存档槽位</string>
 </resources>

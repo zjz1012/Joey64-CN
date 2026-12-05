@@ -28,12 +28,12 @@ import java.net.URL
  * another key, so nothing installs silently.
  *
  * Debug builds read the feed from `files/dev_update_feed` when it exists (a base URL standing in
- * for `https://api.github.com/repos/JoeysRetroHandhelds/joey64`), to test against releases served
+ * for `https://api.github.com/repos/zjz1012/Joey64-CN`), to test against releases served
  * from the PC while the repo is private.
  */
 object AppUpdates {
     private const val TAG = "Joey64Update"
-    private const val FEED = "https://api.github.com/repos/JoeysRetroHandhelds/joey64"
+    private const val FEED = "https://api.github.com/repos/zjz1012/Joey64-CN"
     const val DIR = "updates"
     private const val PREFS = "app_updates"
     private const val KEY_LAST_CHECK = "last_check"
