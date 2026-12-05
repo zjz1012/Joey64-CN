@@ -35,3 +35,17 @@ jobs:
           sdk_tools="$ANDROID_HOME/build-tools/35.0.0"
           "$sdk_tools/aapt2" dump configurations app/build/outputs/apk/debug/app-debug.apk | tee "$RUNNER_TEMP/configurations.txt"
           grep -F zh-rCN "$RUNNER_TEMP/configurations.txt"
+      - name: Enable emulator acceleration
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-joey64-kvm.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Check first-run language switching on Android
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: bash devtools/check-cn-emulator.sh
