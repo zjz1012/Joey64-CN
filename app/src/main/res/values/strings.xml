@@ -448,4 +448,12 @@
     <string name="vid_aspect_stretch">Fills the screen, the picture is pulled wider.</string>
     <string name="vid_portrait_help">For phones held upright</string>
     <string name="vid_follow_help">Turns with the device.</string>
+    <string name="audit_save_auto_quit">Auto save state on quit</string>
+    <string name="audit_save_retroarch">Import from RetroArch</string>
+    <string name="audit_save_fz">Import from M64Plus FZ</string>
+    <string name="audit_video_aspect">Aspect ratio</string>
+    <string name="audit_video_integer">Integer scaling</string>
+    <string name="audit_video_camera">Fill the camera cutout</string>
+    <string name="audit_video_resolution">Resolution</string>
+    <string name="audit_video_orientation">Screen orientation</string>
 </resources>

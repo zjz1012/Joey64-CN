@@ -446,4 +446,12 @@
     <string name="vid_aspect_stretch">将画面横向拉伸以填满屏幕。</string>
     <string name="vid_portrait_help">适合竖着使用的手机</string>
     <string name="vid_follow_help">随设备一起旋转。</string>
+    <string name="audit_save_auto_quit">退出时自动保存即时存档</string>
+    <string name="audit_save_retroarch">从 RetroArch 导入</string>
+    <string name="audit_save_fz">从 M64Plus FZ 导入</string>
+    <string name="audit_video_aspect">宽高比</string>
+    <string name="audit_video_integer">整数缩放</string>
+    <string name="audit_video_camera">填充摄像头开孔区域</string>
+    <string name="audit_video_resolution">分辨率</string>
+    <string name="audit_video_orientation">屏幕方向</string>
 </resources>
