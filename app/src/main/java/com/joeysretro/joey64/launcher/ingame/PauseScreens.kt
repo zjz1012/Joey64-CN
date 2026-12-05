@@ -322,7 +322,7 @@ fun PausePopup(screen: PauseScreen, title: String, saveSlotName: String, now: Lo
         picker == null -> listOf(Hint("A", stringResource(R.string.audio_select)), Hint("B", stringResource(R.string.pause_resume)))
         pickerAt == PauseScreen.Picker.UNDO_ROW -> listOf(Hint("A", stringResource(R.string.pause_undo)), Hint("B", stringResource(R.string.audio_back)))
         picker.save && com.joeysretro.joey64.states.StateSlots.isAuto(pickerAt) -> listOf(Hint("D-pad", stringResource(R.string.pause_move)), Hint("B", stringResource(R.string.audio_back)))
-        else -> listOf(Hint("A", if (picker.save) stringResource(R.string.pause_save) else stringResource(R.string.pause_load)), Hint("D-pad", stringResource(R.string.pause_move)), Hint("B", stringResource(R.string.audio_back)))
+        else -> listOf(Hint("A", if (picker.save) stringResource(R.string.pause_save_hint) else stringResource(R.string.pause_load_hint)), Hint("D-pad", stringResource(R.string.pause_move)), Hint("B", stringResource(R.string.audio_back)))
     }
     JoeyDialog(
         onDismiss = { if (restart != null) actions.restartLater() else actions.resume() },

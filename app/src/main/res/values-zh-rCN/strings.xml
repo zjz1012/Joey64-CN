@@ -152,8 +152,8 @@
     <string name="pause_later">稍后</string>
     <string name="pause_undo">撤销</string>
     <string name="pause_move">移动</string>
-    <string name="pause_save">保存</string>
-    <string name="pause_load">读取</string>
+    <string name="pause_save_hint">保存</string>
+    <string name="pause_load_hint">读取</string>
     <string name="pause_hardcore_locked">硬核模式下不能读取即时存档，仍可保存。</string>
     <string name="pause_casual">普通模式</string>
     <string name="pause_restart_casual">以普通模式重启</string>

@@ -153,8 +153,8 @@
     <string name="pause_later">Later</string>
     <string name="pause_undo">Undo</string>
     <string name="pause_move">Move</string>
-    <string name="pause_save">Save</string>
-    <string name="pause_load">Load</string>
+    <string name="pause_save_hint">Save</string>
+    <string name="pause_load_hint">Load</string>
     <string name="pause_hardcore_locked">Loading a state is off while Hardcore is on. Saving still works.</string>
     <string name="pause_casual">Casual</string>
     <string name="pause_restart_casual">Restart in Casual</string>
