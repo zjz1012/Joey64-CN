@@ -1,5 +1,6 @@
 package com.joeysretro.joey64.launcher.screens
 
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.isImeVisible
 import android.graphics.BitmapFactory
 import androidx.compose.foundation.Image
@@ -133,12 +134,12 @@ private fun SignedOut(onHints: (List<Hint>) -> Unit, modifier: Modifier, onSignI
             Icon(painterResource(R.drawable.ic_trophy), contentDescription = null, tint = c.gold, modifier = Modifier.size(30.dp))
         }
         Spacer(Modifier.height(14.dp))
-        Text("Sign in to RetroAchievements", style = JoeyTheme.type.heading, color = c.text)
-        Text("Unlock achievements and post leaderboard scores in your N64 games. Accounts are free at retroachievements.org.",
+        Text(stringResource(R.string.more_ra_signin), style = JoeyTheme.type.heading, color = c.text)
+        Text(stringResource(R.string.more_ra_intro),
             style = JoeyTheme.type.body, color = c.textDim, textAlign = TextAlign.Center,
             modifier = Modifier.widthIn(max = 520.dp).padding(top = 7.dp))
         Spacer(Modifier.height(20.dp))
-        JoeyButton("Sign in", primary = true, modifier = Modifier.initialFocus(), onClick = onSignIn)
+        JoeyButton(stringResource(R.string.more_ra_signin_button), primary = true, modifier = Modifier.initialFocus(), onClick = onSignIn)
     }
 }
 
@@ -184,7 +185,7 @@ private fun SignInPopup(onDismiss: () -> Unit) {
         riseWithKeyboard = true,
     ) {
         Column {
-            PopupTitle("Sign in to RetroAchievements")
+            PopupTitle(stringResource(R.string.more_ra_signin))
           Column(Modifier.padding(horizontal = JoeyTheme.spacing.rowPadH)) {
             FieldLabel("Username")
             if (busy) StaticField(user)
@@ -216,7 +217,7 @@ private fun SignInPopup(onDismiss: () -> Unit) {
                         CircularProgressIndicator(Modifier.size(14.dp), color = c.onButtonPrimary, strokeWidth = 2.dp)
                         Text("Signing in…", style = JoeyTheme.type.button, color = c.onButtonPrimary, modifier = Modifier.padding(start = 8.dp))
                     }
-                    else JoeyButton("Sign in", primary = true, modifier = Modifier.onFocusChanged { if (it.hasFocus) focus = "button" }, onClick = ::submit)
+                    else JoeyButton(stringResource(R.string.more_ra_signin_button), primary = true, modifier = Modifier.onFocusChanged { if (it.hasFocus) focus = "button" }, onClick = ::submit)
                 }
                 if (busy || problem != null) Text("Joey64 keeps a sign-in key from RetroAchievements, not your password.",
                     style = JoeyTheme.type.small, color = c.textDim, modifier = Modifier.padding(start = 2.dp, top = 10.dp))
@@ -267,7 +268,7 @@ fun RaSetupStep(debugOnly: Boolean = false, onDone: () -> Unit) {
     androidx.activity.compose.BackHandler { if (busy) RaBridge.cancelSignIn() else skip() }
 
     com.joeysretro.joey64.launcher.components.SetupPage {
-        com.joeysretro.joey64.launcher.components.SetupHeading("Sign in to RetroAchievements")
+        com.joeysretro.joey64.launcher.components.SetupHeading(stringResource(R.string.more_ra_signin))
         com.joeysretro.joey64.launcher.components.SetupBody("See each game's achievements in the library before you play it, and earn them as you play.")
         Column(Modifier.padding(top = 14.dp).widthIn(max = 360.dp).fillMaxWidth()) {
             FieldLabel("Username")
@@ -297,7 +298,7 @@ fun RaSetupStep(debugOnly: Boolean = false, onDone: () -> Unit) {
                     CircularProgressIndicator(Modifier.size(14.dp), color = c.onButtonPrimary, strokeWidth = 2.dp)
                     Text("Signing in…", style = JoeyTheme.type.button, color = c.onButtonPrimary, modifier = Modifier.padding(start = 8.dp))
                 }
-                else JoeyButton("Sign in", primary = true, onClick = ::submit)
+                else JoeyButton(stringResource(R.string.more_ra_signin_button), primary = true, onClick = ::submit)
                 JoeyButton("Skip", primary = false, onClick = ::skip)
             }
             com.joeysretro.joey64.launcher.components.SetupSmall("You can do this later in Settings › RetroAchievements.")

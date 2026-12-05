@@ -331,4 +331,23 @@
     <string name="audit_save_ingame">游戏内存档</string>
     <string name="audit_save_backup_now">立即备份</string>
     <string name="audit_save_delete">删除游戏存档</string>
+    <string name="more_host">创建房间</string>
+    <string name="more_host_pick">从你的游戏库选择一款游戏。</string>
+    <string name="more_code_hint">输入房主提供的 8 位字母</string>
+    <string name="more_your_name">你的昵称</string>
+    <string name="more_wifi">同一 Wi-Fi</string>
+    <string name="more_wifi_hint">显示附近的房间，包括私密房间</string>
+    <string name="more_wifi_empty">此 Wi-Fi 下没有房间。其他玩家创建房间后会自动显示。</string>
+    <string name="more_public">公开房间</string>
+    <string name="more_owned">我拥有的游戏</string>
+    <string name="more_loading">正在查找公开房间…</string>
+    <string name="more_ask_code">向房主索取房间码。</string>
+    <string name="more_pick_game">选择大家要玩的游戏。</string>
+    <string name="more_name_help">其他玩家会在房间内和房间列表中看到这个昵称。</string>
+    <string name="more_private">用于加入私密房间</string>
+    <string name="more_ra_signin">登录 RetroAchievements</string>
+    <string name="more_ra_intro">在 N64 游戏中解锁成就并提交排行榜成绩。可在 retroachievements.org 免费注册。</string>
+    <string name="more_ra_signin_button">登录</string>
+    <string name="more_slot_auto">自动即时存档</string>
+    <string name="more_slot_number">槽位 %1$d</string>
 </resources>

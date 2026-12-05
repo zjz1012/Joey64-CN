@@ -122,11 +122,11 @@ fun ShowPopup(model: LibraryModel, onDismiss: () -> Unit) {
                 // Has achievements only while signed in to RetroAchievements (as the Achievements rows).
                 for (f in AutoFilter.entries.filter { it != AutoFilter.HasAchievements || signedIn }) {
                     val v = LibraryView.Filter(f)
-                    JoeyRow(f.label, land(v, null),
+                    JoeyRow(stringResource(f.labelRes), land(v, null),
                         trailing = { fo -> TickCount(view == v, counts[v], fo) }) { pick(v) }
                 }
                 // Hidden, last, only while a game is hidden (approved D7 2026-11-11, hidden_mock.png screen 1).
-                if (hidden.isNotEmpty() || view == LibraryView.Hidden) JoeyRow(LibraryView.Hidden.label, land(LibraryView.Hidden, null),
+                if (hidden.isNotEmpty() || view == LibraryView.Hidden) JoeyRow(LibraryView.Hidden.displayLabel(), land(LibraryView.Hidden, null),
                     trailing = { fo -> TickCount(view == LibraryView.Hidden, hidden.size, fo) }) { pick(LibraryView.Hidden) }
             }
         }

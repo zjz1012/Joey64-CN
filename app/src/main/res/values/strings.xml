@@ -333,4 +333,23 @@
     <string name="audit_save_ingame">In-game save</string>
     <string name="audit_save_backup_now">Back up now</string>
     <string name="audit_save_delete">Delete save</string>
+    <string name="more_host">Host a room</string>
+    <string name="more_host_pick">Pick one of your games.</string>
+    <string name="more_code_hint">8 letters from the host</string>
+    <string name="more_your_name">Your name</string>
+    <string name="more_wifi">On this Wi-Fi</string>
+    <string name="more_wifi_hint">rooms near you, private ones included</string>
+    <string name="more_wifi_empty">No rooms on this Wi-Fi. Rooms other people host here show up by themselves.</string>
+    <string name="more_public">Public rooms</string>
+    <string name="more_owned">Games I have</string>
+    <string name="more_loading">Looking for public rooms…</string>
+    <string name="more_ask_code">Ask the host for their room code.</string>
+    <string name="more_pick_game">Pick the game everyone will play.</string>
+    <string name="more_name_help">What other players see in your room and on the rooms list.</string>
+    <string name="more_private">For a private room</string>
+    <string name="more_ra_signin">Sign in to RetroAchievements</string>
+    <string name="more_ra_intro">Unlock achievements and post leaderboard scores in your N64 games. Accounts are free at retroachievements.org.</string>
+    <string name="more_ra_signin_button">Sign in</string>
+    <string name="more_slot_auto">Auto save state</string>
+    <string name="more_slot_number">Slot %1$d</string>
 </resources>
