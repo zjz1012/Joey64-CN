@@ -211,4 +211,15 @@
     <plurals name="first_run_found">
         <item quantity="other">找到 %1$d 款 N64 游戏</item>
     </plurals>
+    <string name="setup_data_moving">正在移动数据</string>
+    <string name="setup_data_denied">无法使用此文件夹</string>
+    <string name="setup_data_denied_help">Joey64 无法写入此位置。请选择其他文件夹，或暂时使用应用存储。</string>
+    <string name="setup_data_storage">使用应用存储</string>
+    <string name="setup_data_where">要将 Joey64 的数据存放在哪里？</string>
+    <string name="setup_data_where_help">此处存放游戏存档、即时存档、截图、已启用的金手指、存档备份、BIOS 和设置副本。请选择文件管理器或同步应用可访问的目录，例如内部存储或 SD 卡中的 Joey64 文件夹。</string>
+    <string name="setup_data_choose">选择文件夹</string>
+    <string name="setup_data_change_later">封面和材质包仍保存在 Joey64 内。之后可以在设置 › 存档中更改数据位置。</string>
+    <string name="setup_data_selected">数据将保存在这里</string>
+    <string name="setup_data_types">游戏存档 · 即时存档 · 截图 · 金手指 · 备份 · BIOS · 设置</string>
+    <string name="setup_data_continue">继续</string>
 </resources>

@@ -1,5 +1,7 @@
 package com.joeysretro.joey64.launcher.screens
 
+import androidx.compose.ui.res.stringResource
+import com.joeysretro.joey64.R
 import android.net.Uri
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -95,32 +97,32 @@ fun DataFolderStep(debugOnly: Boolean = false, current: String? = null, onBack: 
     SetupPage {
         val u = using
         when {
-            moving -> SetupHeading("Moving your data")
+            moving -> SetupHeading(stringResource(R.string.setup_data_moving))
             failed -> {
-                SetupHeading("Couldn't use that folder")
-                SetupBody("Joey64 couldn't write there. Pick another folder, or use app storage for now.")
+                SetupHeading(stringResource(R.string.setup_data_denied))
+                SetupBody(stringResource(R.string.setup_data_denied_help))
                 ButtonRow(Modifier.padding(top = SetupButtonsTop)) {
-                    JoeyButton("Choose another folder", primary = true, modifier = Modifier.initialFocus(), onClick = choose)
-                    JoeyButton("Use app storage", primary = false, onClick = onDone)
+                    JoeyButton(stringResource(R.string.first_run_choose_another), primary = true, modifier = Modifier.initialFocus(), onClick = choose)
+                    JoeyButton(stringResource(R.string.setup_data_storage), primary = false, onClick = onDone)
                 }
             }
             u == null -> {
-                SetupHeading("Where should Joey64 keep your data?")
-                SetupBody("Your saves, save states, screenshots, the cheats you turn on, save backups, BIOS files and a copy of your settings. Pick a folder you can reach from a file manager or a sync app, like a Joey64 folder on internal storage or your SD card.")
+                SetupHeading(stringResource(R.string.setup_data_where))
+                SetupBody(stringResource(R.string.setup_data_where_help))
                 ButtonRow(Modifier.padding(top = SetupButtonsTop)) {
-                    JoeyButton("Choose folder", primary = true, modifier = Modifier.initialFocus(), onClick = choose)
-                    JoeyButton("Use app storage", primary = false, onClick = onDone)
+                    JoeyButton(stringResource(R.string.setup_data_choose), primary = true, modifier = Modifier.initialFocus(), onClick = choose)
+                    JoeyButton(stringResource(R.string.setup_data_storage), primary = false, onClick = onDone)
                 }
-                SetupSmall("Box art and texture packs stay in Joey64. You can change this later in Settings › Saves.")
+                SetupSmall(stringResource(R.string.setup_data_change_later))
             }
             else -> {
-                SetupHeading("Your data goes here")
+                SetupHeading(stringResource(R.string.setup_data_selected))
                 FolderBox(u.place, u.folders, Modifier.padding(top = 16.dp))
-                Text("saves · states · screenshots · cheats · backups · bios · settings", style = JoeyTheme.type.small,
+                Text(stringResource(R.string.setup_data_types), style = JoeyTheme.type.small,
                     color = JoeyTheme.colors.textDim, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 8.dp))
                 ButtonRow(Modifier.padding(top = SetupButtonsTop)) {
-                    JoeyButton("Continue", primary = true, modifier = Modifier.initialFocus(), onClick = onDone)
-                    JoeyButton("Choose another folder", primary = false, onClick = choose)
+                    JoeyButton(stringResource(R.string.setup_data_continue), primary = true, modifier = Modifier.initialFocus(), onClick = onDone)
+                    JoeyButton(stringResource(R.string.first_run_choose_another), primary = false, onClick = choose)
                 }
             }
         }

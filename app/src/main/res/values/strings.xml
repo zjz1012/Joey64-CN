@@ -213,4 +213,15 @@
         <item quantity="one">Found %1$d N64 game</item>
         <item quantity="other">Found %1$d N64 games</item>
     </plurals>
+    <string name="setup_data_moving">Moving your data</string>
+    <string name="setup_data_denied">Couldn\'t use that folder</string>
+    <string name="setup_data_denied_help">Joey64 couldn\'t write there. Pick another folder, or use app storage for now.</string>
+    <string name="setup_data_storage">Use app storage</string>
+    <string name="setup_data_where">Where should Joey64 keep your data?</string>
+    <string name="setup_data_where_help">Your saves, save states, screenshots, the cheats you turn on, save backups, BIOS files and a copy of your settings. Pick a folder you can reach from a file manager or a sync app, like a Joey64 folder on internal storage or your SD card.</string>
+    <string name="setup_data_choose">Choose folder</string>
+    <string name="setup_data_change_later">Box art and texture packs stay in Joey64. You can change this later in Settings › Saves.</string>
+    <string name="setup_data_selected">Your data goes here</string>
+    <string name="setup_data_types">saves · states · screenshots · cheats · backups · bios · settings</string>
+    <string name="setup_data_continue">Continue</string>
 </resources>
