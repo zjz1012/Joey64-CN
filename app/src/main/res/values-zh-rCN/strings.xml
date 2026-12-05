@@ -510,4 +510,8 @@
     <string name="picture_state_global_crop">全局设置为「%1$s」，边缘修剪为「%2$s」。</string>
     <string name="picture_state_global_reset">按 Y 恢复全局设置。</string>
     <string name="picture_state_override">此游戏使用单独设置。%1$s</string>
+    <string name="state_slot_older_auto">自动即时存档 %1$d</string>
+    <string name="state_slot_recovery">恢复点</string>
+    <string name="state_slot_delete_title">删除%1$s？</string>
+    <string name="state_slot_delete_message">此即时存档及其截图将被删除，且无法撤销。</string>
 </resources>

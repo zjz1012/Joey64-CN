@@ -74,7 +74,7 @@ class GameOverlay(private val activity: Activity, private val actions: PauseActi
     var title by mutableStateOf("")
     /** Settings › On screen: pop-ups keep out of the stats' corner. */
     var onScreen = com.joeysretro.joey64.onscreen.OnScreen()
-    var saveSlotName by mutableStateOf("Slot 1")
+    var saveSlot by mutableStateOf(1)
 
     private val owner = OverlayOwner()
 
@@ -123,7 +123,7 @@ class GameOverlay(private val activity: Activity, private val actions: PauseActi
                 CompositionLocalProvider(LocalActivityResultRegistryOwner provides resultsOwner,
                     com.joeysretro.joey64.launcher.components.LocalPopupHost provides popupHost,
                     com.joeysretro.joey64.launcher.components.LocalTidyNames provides (settings?.tidyNames ?: true)) {
-                    PausePopup(s, title, saveSlotName, System.currentTimeMillis(), actions)
+                    PausePopup(s, title, saveSlot, System.currentTimeMillis(), actions)
                     com.joeysretro.joey64.launcher.components.PopupHostWindow(popupHost)
                 }
             }

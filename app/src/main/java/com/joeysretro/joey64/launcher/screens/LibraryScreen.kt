@@ -1,5 +1,6 @@
 package com.joeysretro.joey64.launcher.screens
 
+import com.joeysretro.joey64.launcher.ingame.displayStateSlot
 import com.joeysretro.joey64.launcher.library.displayLabel
 import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.border
@@ -142,7 +143,7 @@ fun LibraryScreen(model: LibraryModel, updateAsking: Boolean = false, onFzAgain:
     }
     model.askHardcoreState.collectAsStateWithLifecycle().value?.let { a ->
         val at = a.ask.states.firstOrNull { it.slot == a.slot }?.savedAt
-        PlayFromStateCard(com.joeysretro.joey64.states.StateSlots.label(a.slot) +
+        PlayFromStateCard(displayStateSlot(a.slot) +
             (at?.let { " · " + com.joeysretro.joey64.launcher.ingame.SlotDates.withTime(it, System.currentTimeMillis()) } ?: "")) { how ->
             model.hardcoreStateAnswered(how) { context.startActivity(it) }
         }
@@ -654,7 +655,8 @@ internal fun PickStartPopup(gameTitle: String, states: List<com.joeysretro.joey6
     }
     val canAlways = focused == com.joeysretro.joey64.states.StateSlots.AUTO || focused == FRESH
     val narrow = com.joeysretro.joey64.launcher.layout.LocalScreenLayout.current.singleColumnSettings
-    fun name(slot: Int) = if (slot == com.joeysretro.joey64.states.StateSlots.AUTO) "Auto save state" else com.joeysretro.joey64.states.StateSlots.label(slot)
+    @Composable
+    fun name(slot: Int) = displayStateSlot(slot)
     fun date(at: Long): String {
         val d = com.joeysretro.joey64.launcher.ingame.SlotDates.withTime(at, now)
         return if (now - at < 24 * 60 * 60 * 1000L) "$d · ${quitAgo(at, now)}" else d

@@ -2556,7 +2556,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback2 {
         val givenTitle = launcherString(EXTRA_TITLE)
         overlay = (overlay ?: GameOverlay(this, pauseActions)).also {
             it.title = givenTitle ?: saveName
-            it.saveSlotName = slotName(currentSlot())
+            it.saveSlot = currentSlot()
             it.onScreen = onScreen
             for (p in earlyPops) it.show(p)
             earlyPops.clear()
@@ -2751,9 +2751,9 @@ class MainActivity : Activity(), SurfaceHolder.Callback2 {
         val st = states ?: return
         if (slot !in 1..StateSlots.COUNT) return
         slotPrefs.edit().putInt("slot/" + st.saveName, slot).apply()
-        overlay?.saveSlotName = slotName(slot)
+        overlay?.saveSlot = slot
     }
-    private fun slotName(slot: Int) = StateSlots.label(slot)
+    private fun slotName(slot: Int) = com.joeysretro.joey64.launcher.ingame.stateSlotLabel(this, slot)
 
     /**
      * Pauses and opens the menu; false when it didn't (no overlay, or Hardcore's pause limit held it: then [retry], or
@@ -2887,7 +2887,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback2 {
             val bmp = f.picture?.let {
                 android.graphics.BitmapFactory.decodeByteArray(it, 0, it.size, android.graphics.BitmapFactory.Options().apply { inSampleSize = 2 })
             }
-            com.joeysretro.joey64.launcher.ingame.SlotView(f.slot, slotName(f.slot), f.savedAt,
+            com.joeysretro.joey64.launcher.ingame.SlotView(f.slot, f.savedAt,
                 bmp?.asImageBitmap())
         }
 

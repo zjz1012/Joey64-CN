@@ -168,7 +168,7 @@ enum class DisconnectChoice { BuiltIn, Touch, WithoutThem, Quit }
 enum class MenuRow { Resume, Save, Load, GameSettings, Paks, Cheats, Hardcore, Achievements }
 
 /** One cell of the slot picker. [savedAt] null: nothing in the slot. [picture]: the PNG beside the state, if any. */
-data class SlotView(val slot: Int, val name: String, val savedAt: Long?, val picture: ImageBitmap?)
+data class SlotView(val slot: Int, val savedAt: Long?, val picture: ImageBitmap?)
 
 /** What the pause menu and the slot picker do. */
 interface PauseActions {
@@ -255,7 +255,7 @@ interface PauseActions {
  *    quitting writes it). A on an empty slot when loading does nothing. B goes back to the menu.
  */
 @Composable
-fun PausePopup(screen: PauseScreen, title: String, saveSlotName: String, now: Long, actions: PauseActions) {
+fun PausePopup(screen: PauseScreen, title: String, saveSlot: Int, now: Long, actions: PauseActions) {
     if (screen is PauseScreen.GameSettings) {
         com.joeysretro.joey64.launcher.screens.InGameGameSettings(com.joeysretro.joey64.launcher.gamesettings.GameRef(screen.saveName, title), onPictureChanged = { actions.pictureChanged() }) { actions.closeGameSettings() }
         return
@@ -360,7 +360,7 @@ fun PausePopup(screen: PauseScreen, title: String, saveSlotName: String, now: Lo
                     NetBlockedRow(stringResource(R.string.pause_save))
                     NetBlockedRow(stringResource(R.string.pause_load))
                 } else {
-                JoeyOption(stringResource(R.string.pause_save), Modifier.initialFocus(screen.from == MenuRow.Save), value = localizeCurrentSlot(saveSlotName) + "  ▸") { actions.openSave() }
+                JoeyOption(stringResource(R.string.pause_save), Modifier.initialFocus(screen.from == MenuRow.Save), value = displayStateSlot(saveSlot) + "  ▸") { actions.openSave() }
                 if (hardcore == true) com.joeysretro.joey64.launcher.components.JoeyRow(stringResource(R.string.pause_load), Modifier.initialFocus(screen.from == MenuRow.Load),
                     value = "›", enabled = false, lock = true) {}
                 else JoeyOption(stringResource(R.string.pause_load), Modifier.initialFocus(screen.from == MenuRow.Load), value = "›") { actions.openLoad() }
@@ -433,7 +433,7 @@ private fun SlotGrid(picker: PauseScreen.Picker, now: Long, onFocus: (Int) -> Un
             PopupTitle(stringResource(if (picker.save) R.string.pause_save else R.string.pause_load))
             Spacer(Modifier.weight(1f))
             if (sel != null) {
-                val slotName = displaySlotName(sel)
+                val slotName = displayStateSlot(sel.slot)
                 val slotInfo = if (picker.save && com.joeysretro.joey64.states.StateSlots.isAuto(sel.slot)) {
                     stringResource(R.string.pause_slot_on_quit)
                 } else sel.savedAt?.let { SlotDates.label(it, now) } ?: stringResource(R.string.pause_slot_empty)
@@ -509,11 +509,11 @@ private fun SlotCell(s: SlotView, off: Boolean, now: Long, initial: Boolean, onF
                     .background(Brush.verticalGradient(listOf(Color.Transparent, DarkColors.surface.copy(alpha = 0.92f))))
                     .padding(start = 6.dp, end = 6.dp, top = 12.dp, bottom = 4.dp),
             ) {
-                Text(displaySlotName(s), style = JoeyTheme.type.thumbLabel, color = if (focused) c.accent else DarkColors.text)
+                Text(displayStateSlot(s.slot), style = JoeyTheme.type.thumbLabel, color = if (focused) c.accent else DarkColors.text)
             }
         } else {
             Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(displaySlotName(s), style = JoeyTheme.type.thumbLabel, color = if (focused && c.isDark) c.accent else c.text,
+                Text(displayStateSlot(s.slot), style = JoeyTheme.type.thumbLabel, color = if (focused && c.isDark) c.accent else c.text,
                     textAlign = androidx.compose.ui.text.style.TextAlign.Center, maxLines = 2,
                     modifier = Modifier.padding(horizontal = 4.dp))
                 Spacer(Modifier.size(2.dp))
@@ -684,14 +684,4 @@ private fun NetplayPopup(screen: PauseScreen, actions: PauseActions) {
         }
         else -> {}
     }
-}
-
-@Composable
-private fun displaySlotName(slot: SlotView): String = localizeCurrentSlot(slot.name)
-
-@Composable
-private fun localizeCurrentSlot(label: String): String {
-    if (label == "Auto save state") return stringResource(R.string.more_slot_auto)
-    val number = label.takeIf { it.startsWith("Slot ") }?.substringAfter("Slot ")?.toIntOrNull()
-    return if (number == null) label else stringResource(R.string.more_slot_number, number)
 }

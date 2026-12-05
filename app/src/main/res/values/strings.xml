@@ -512,4 +512,8 @@
     <string name="picture_state_global_crop">Global is %1$s, trim %2$s.</string>
     <string name="picture_state_global_reset">Y puts it back to global.</string>
     <string name="picture_state_override">Changed for this game. %1$s</string>
+    <string name="state_slot_older_auto">Auto save state %1$d</string>
+    <string name="state_slot_recovery">Recovery</string>
+    <string name="state_slot_delete_title">Delete %1$s?</string>
+    <string name="state_slot_delete_message">The save state and its picture go. This can\'t be undone.</string>
 </resources>
