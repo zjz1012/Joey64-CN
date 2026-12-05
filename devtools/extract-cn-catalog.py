@@ -1,0 +1,194 @@
+#!/usr/bin/env python3
+"""Export UI copy and unresolved candidates for review; never rewrite application code."""
+import argparse
+from collections import Counter, defaultdict
+import json
+from pathlib import Path
+import re
+import subprocess
+import xml.etree.ElementTree as ET
+
+ROOT = Path(__file__).resolve().parents[1]
+MAIN = "app/src/main/"
+UI = set("""Text JoeyRow JoeyOption PopupTitle PopupNote PromptText Hint PanelInfo
+PanelChoice JoeyButton PageChip TabChip SectionLabel GroupLabel InfoRow StepRow
+SetupHeading SetupBody SetupSmall JoeyToast EmptyLine DeviceNote PageHeader
+ControllerTextField ActionCard RowHeading RoomsEmpty NetOption ChoicePopup
+setContentTitle setContentText NotificationChannel""".split())
+INTERNAL = set("""Log JLog log println print fprintf printf snprintf getenv strcmp
+startsWith endsWith getSharedPreferences getStringExtra putExtra getBooleanExtra
+getIntExtra optString optInt optBoolean getProperty getIdentifier setClassName
+addCategory setAction setType loadLibrary Suppress Regex""".split())
+UI_FIELDS = {"contentDescription", "stateDescription", "paneTitle", "hintEnd"}
+
+TOKEN = re.compile(
+    r'(?P<line>//[^\n]*)|(?P<block>/\*)|(?P<triple>""")|(?P<quote>")|'
+    r"(?P<char>'(?:\\.|[^'\\\n])')|(?P<name>[A-Za-z_]\w*)|(?P<other>\S)"
+)
+
+
+def end_block(text, start):
+    depth = 1
+    pos = start + 2
+    while depth and (match := re.search(r"/\*|\*/", text[pos:])):
+        depth += 1 if match[0] == "/*" else -1
+        pos += match.end()
+    return pos if depth == 0 else len(text)
+
+
+def end_string(text, start, triple=False):
+    marker = '"""' if triple else '"'
+    pos = start + len(marker)
+    while pos < len(text):
+        if text.startswith(marker, pos):
+            return pos + len(marker)
+        if not triple and text[pos] == "\\":
+            pos += 2
+            continue
+        if text.startswith("\${", pos):
+            pos = end_template(text, pos + 2)
+        else:
+            pos += 1
+    return len(text)
+
+
+def end_template(text, pos):
+    depth = 1
+    while pos < len(text) and depth:
+        if text.startswith('"""', pos):
+            pos = end_string(text, pos, triple=True)
+        elif text[pos] == '"':
+            pos = end_string(text, pos)
+        elif text.startswith("/*", pos):
+            pos = end_block(text, pos)
+        elif text.startswith("//", pos):
+            end = text.find("\n", pos)
+            pos = len(text) if end < 0 else end
+        elif text[pos] == "'" and (match := TOKEN.match(text, pos)) and match.lastgroup == "char":
+            pos = match.end()
+        else:
+            depth += (text[pos] == "{") - (text[pos] == "}")
+            pos += 1
+    return pos
+
+
+def literals(source):
+    calls = []
+    previous = ""
+    field = ""
+    position = 0
+    line = 1
+    while (token := TOKEN.search(source, position)):
+        start, end = token.span()
+        line += source.count("\n", position, start)
+        if token.lastgroup == "block":
+            end = end_block(source, start)
+        elif token.lastgroup in {"quote", "triple"}:
+            raw = token.lastgroup == "triple"
+            end = end_string(source, start, raw)
+            marker = 3 if raw else 1
+            value = source[start + marker:end - marker]
+            known = [call for call in calls if call in UI or call in INTERNAL]
+            callee = known[-1] if known else ""
+            scope = field if field in UI_FIELDS else callee
+            if callee not in INTERNAL and re.search(r"[A-Za-z]{2}", value):
+                yield line, scope, value
+            previous = ""
+        elif token.lastgroup not in {"line", "char"}:
+            word = token[0]
+            if word == "(":
+                calls.append(previous if previous.isidentifier() else "")
+            elif word == ")" and calls:
+                calls.pop()
+            if word == "=" and source[end:end + 1] != "=":
+                field = previous
+            elif word in {",", ")", ";", "}"}:
+                field = ""
+            previous = word
+        line += source.count("\n", start, end)
+        position = end
+
+
+def sources(ref):
+    args = ["git", "ls-tree", "-r", "--name-only", ref, "--"] if ref else ["git", "ls-files", "--"]
+    for name in subprocess.check_output(args + [MAIN], cwd=ROOT, encoding="utf8").splitlines():
+        if "/third_party/" in name or not name.endswith((".kt", ".cpp", ".c", ".h", ".hpp")):
+            continue
+        raw = (subprocess.check_output(["git", "show", f"{ref}:{name}"], cwd=ROOT)
+               if ref else (ROOT / name).read_bytes())
+        yield name, raw.decode("utf8", errors="replace")
+
+
+def scan(ref):
+    rules_file = "devtools/cn-catalog-rules.json"
+    if ref:
+        exists = subprocess.run(["git", "cat-file", "-e", f"{ref}:{rules_file}"], cwd=ROOT, capture_output=True)
+        rules_bytes = subprocess.check_output(["git", "show", f"{ref}:{rules_file}"], cwd=ROOT) if exists.returncode == 0 else b"{}"
+    else:
+        rules_bytes = (ROOT / rules_file).read_bytes()
+    rules = json.loads(rules_bytes)
+    excluded = {(row["file"], row["english"]) for row in rules.get("ignore", [])}
+    found = defaultdict(list)
+    for path, source in sources(ref):
+        group = Path(path).stem
+        for line, sink, value in literals(source):
+            if (path, value) in excluded:
+                continue
+            status = "direct" if sink in UI or sink in UI_FIELDS else "review"
+            found[(status, group, value)].append({"file": path, "line": line, "sink": sink})
+    for row in rules.get("include", []):
+        key = ("review", row["module"], row["english"])
+        found[key].append({"file": row["file"], "line": row["line"], "sink": "manual"})
+    return found
+
+
+def resource_catalog(ref):
+    for locale in ("values", "values-zh-rCN"):
+        path = f"{MAIN}res/{locale}/strings.xml"
+        raw = subprocess.check_output(["git", "show", f"{ref}:{path}"], cwd=ROOT) if ref else (ROOT / path).read_bytes()
+        yield locale, {
+            f"{node.tag}/{node.attrib['name']}":
+                ("".join(node.itertext()) if node.tag == "string" else
+                 {item.attrib["quantity"]: "".join(item.itertext()) for item in node.findall("item")})
+            for node in ET.fromstring(raw) if node.tag in {"string", "plurals"}
+        }
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--out", type=Path)
+    parser.add_argument("--against", help="Flag newly introduced direct UI literals compared with a Git ref.")
+    parser.add_argument("--ref", help="Scan a Git revision instead of the working tree.")
+    args = parser.parse_args()
+    found = scan(args.ref)
+    before = scan(args.against) if args.against else {}
+    resources = dict(resource_catalog(args.ref))
+    entries = [
+        {"status": status, "module": group, "english": text, "sources": found[status, group, text]}
+        for status, group, text in sorted(found)
+    ]
+    counts = Counter(item["status"] for item in entries)
+    regression = [
+        x for x in entries if args.against and x["status"] == "direct"
+        and len(x["sources"]) > len(before.get(("direct", x["module"], x["english"]), ()))
+    ]
+    catalog = {
+        "scope": "Grouped source candidates; direct is sink evidence, not proof of runtime visibility.",
+        "revision": args.ref or "working tree",
+        "counts": dict(counts),
+        "android_resources": resources,
+        "entries": entries,
+        "new_direct_literals": regression,
+    }
+    if args.out:
+        args.out.parent.mkdir(parents=True, exist_ok=True)
+        args.out.write_text(json.dumps(catalog, ensure_ascii=False, indent=2) + "\n", encoding="utf8")
+    print(f"{len(resources['values'])} default resources; {counts['direct']} direct groups; {counts['review']} review groups.")
+    for item in regression[:20]:
+        print(f"{item['module']}: {item['english']!r}")
+    if regression:
+        raise SystemExit(1)
+
+
+if __name__ == "__main__":
+    main()
