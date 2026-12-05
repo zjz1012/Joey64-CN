@@ -133,4 +133,13 @@
     <string name="audio_choice_detail_latency_auto">使用较小的缓冲，仅在声音断续时增大。</string>
     <string name="audio_choice_detail_latency_low">使用最小缓冲，负载较高的游戏可能出现杂音。</string>
     <string name="audio_choice_detail_latency_safe">使用较大缓冲，声音更稳定，但会略有延迟。</string>
+    <string name="appearance_theme">主题</string>
+    <string name="appearance_popups">弹窗</string>
+    <string name="appearance_during_play">游戏中</string>
+    <string name="appearance_theme_help">跟随系统会使用 Android 的深色模式设置。</string>
+    <string name="appearance_popups_help">设置游戏中成就、排行榜和金手指弹窗的外观。跟随主题会使用应用的主题设置。</string>
+    <string name="appearance_dark">深色</string>
+    <string name="appearance_light">浅色</string>
+    <string name="appearance_system">跟随系统</string>
+    <string name="appearance_match_theme">跟随主题</string>
 </resources>
