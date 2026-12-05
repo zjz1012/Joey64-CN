@@ -224,4 +224,23 @@
     <string name="setup_data_selected">Your data goes here</string>
     <string name="setup_data_types">saves · states · screenshots · cheats · backups · bios · settings</string>
     <string name="setup_data_continue">Continue</string>
+    <string name="pause_slot_on_quit">Made when you quit</string>
+    <string name="pause_slot_empty">Empty</string>
+    <string name="pause_undo_save">Undo save state</string>
+    <string name="pause_undo_load">Undo load state</string>
+    <string name="pause_undo_save_help">Puts back the save this slot had before.</string>
+    <string name="pause_undo_load_help">Back to where you were before loading</string>
+    <string name="pause_controller_gone">Controller disconnected</string>
+    <string name="pause_builtin">Use built-in controls</string>
+    <string name="pause_touch">Use touch controls</string>
+    <string name="pause_skip_player">Carry on without them</string>
+    <string name="pause_library_back">Back to the library</string>
+    <string name="pause_quit_to_library">Quit to library</string>
+    <string name="pause_quit_app">Quit and exit Joey64</string>
+    <string name="pause_controller_absent">%1$s isn\'t connected</string>
+    <string name="pause_controller_absent_help">Player %1$d\'s controller. Connect it and the game starts, or:</string>
+    <string name="pause_controller_disconnected_help">\u0020(Player %1$d) disconnected, so the game is paused. It carries on by itself when the controller comes back.</string>
+    <string name="pause_controller_builtin_detail">Player %1$d plays on them for this play · nothing saved</string>
+    <string name="pause_controller_touch_detail">Player 1 plays on them for this play · nothing saved</string>
+    <string name="pause_controller_skip_detail">Player %1$d sits out for this play · nothing saved</string>
 </resources>

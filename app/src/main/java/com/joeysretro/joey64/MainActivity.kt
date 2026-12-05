@@ -3008,7 +3008,8 @@ class MainActivity : Activity(), SurfaceHolder.Callback2 {
         override fun netMenu() { openMenu() }
         override fun netCarryOn() { closeMenu() }
         override fun netLeave() { JLog.i(TAG, "netplay: leaving the room"); overlay?.screen = null; quitToLibrary() }
-        override val quitLabel: String get() = hotkeys.quitTo.menuRow
+        override val quitLabelRes: Int
+            get() = if (hotkeys.quitTo == QuitTo.Exit) R.string.pause_quit_app else R.string.pause_quit_to_library
         override fun pick(save: Boolean, slot: Int) {
             val st = states ?: return
             if (!save && com.joeysretro.joey64.achievements.RaHardcore.on()) { overlay?.screen = null; closeMenu(); popHardcore("Load state"); return }

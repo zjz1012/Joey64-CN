@@ -222,4 +222,23 @@
     <string name="setup_data_selected">数据将保存在这里</string>
     <string name="setup_data_types">游戏存档 · 即时存档 · 截图 · 金手指 · 备份 · BIOS · 设置</string>
     <string name="setup_data_continue">继续</string>
+    <string name="pause_slot_on_quit">退出时生成</string>
+    <string name="pause_slot_empty">空</string>
+    <string name="pause_undo_save">撤销保存</string>
+    <string name="pause_undo_load">撤销读取</string>
+    <string name="pause_undo_save_help">恢复此槽位原有的即时存档。</string>
+    <string name="pause_undo_load_help">回到读取前的游戏进度</string>
+    <string name="pause_controller_gone">手柄已断开</string>
+    <string name="pause_builtin">使用内置按键</string>
+    <string name="pause_touch">使用触屏按键</string>
+    <string name="pause_skip_player">跳过该玩家并继续</string>
+    <string name="pause_library_back">返回游戏库</string>
+    <string name="pause_quit_to_library">退出到游戏库</string>
+    <string name="pause_quit_app">退出 Joey64</string>
+    <string name="pause_controller_absent">%1$s 未连接</string>
+    <string name="pause_controller_absent_help">请连接玩家 %1$d 的手柄以开始游戏，或选择以下操作：</string>
+    <string name="pause_controller_disconnected_help">（玩家 %1$d）已断开，游戏已暂停。重新连接手柄后会自动继续。</string>
+    <string name="pause_controller_builtin_detail">玩家 %1$d 本次使用内置按键 · 不保存设置</string>
+    <string name="pause_controller_touch_detail">玩家 1 本次使用触屏按键 · 不保存设置</string>
+    <string name="pause_controller_skip_detail">玩家 %1$d 本次不参与 · 不保存设置</string>
 </resources>
