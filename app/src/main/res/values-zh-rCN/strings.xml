@@ -206,4 +206,9 @@
     <string name="emulation_description_thermal">设备温度升高时降低快进速度。</string>
     <string name="emulation_description_runahead">在后台预先运行游戏帧，让按键反馈更早出现在屏幕上。预运行的帧数越多，对设备性能的要求越高。超过游戏本身的延迟可能导致画面跳动。联机房间中关闭。</string>
     <string name="emulation_description_frameskip">游戏无法全速运行时跳过部分画面的绘制，以保持游戏和声音的速度。画面会变得不那么流畅。</string>
+    <string name="first_run_found_folders">在 %1$d 个文件夹中找到 N64 游戏</string>
+    <string name="first_run_skipped_folder">在 %1$s 中未找到 N64 游戏，未添加该文件夹。</string>
+    <plurals name="first_run_found">
+        <item quantity="other">找到 %1$d 款 N64 游戏</item>
+    </plurals>
 </resources>

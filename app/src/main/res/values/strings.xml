@@ -207,4 +207,10 @@
     <string name="emulation_description_thermal">Lowers the fast-forward speed as the device gets hot.</string>
     <string name="emulation_description_runahead">Runs the game ahead in the background, so a press shows on screen sooner. Each frame is run once more for every frame ahead, so it needs a fast device. More frames than the game\'s own delay can make it skip. Off in netplay rooms.</string>
     <string name="emulation_description_frameskip">When the game can\'t keep full speed, leaves some pictures undrawn so the game and its sound stay at the right speed. The picture moves less smoothly.</string>
+    <string name="first_run_found_folders">Found N64 games in %1$d folders</string>
+    <string name="first_run_skipped_folder">No N64 games in %1$s, so it wasn\'t added.</string>
+    <plurals name="first_run_found">
+        <item quantity="one">Found %1$d N64 game</item>
+        <item quantity="other">Found %1$d N64 games</item>
+    </plurals>
 </resources>
