@@ -1,5 +1,8 @@
 package com.joeysretro.joey64.netplay
 
+import android.content.Context
+import androidx.annotation.StringRes
+import com.joeysretro.joey64.R
 import com.joeysretro.joey64.controls.HotkeyAction
 
 /**
@@ -40,61 +43,32 @@ data class NetInfo(
 }
 
 object NetplayWords {
-    /** "Player 2", "Players 1 and 3", "Players 1, 2 and 4". */
-    fun players(list: List<Int>): String = when (list.size) {
-        0 -> ""
-        1 -> "Player ${list[0]}"
-        else -> "Players " + list.dropLast(1).joinToString(", ") + " and " + list.last()
+    /** The line under the pausing player's menu title, using the other player numbers when known. */
+    fun waitingForYou(context: Context, others: List<Int>): String = when (others.size) {
+        1 -> context.getString(R.string.net_game_waiting_you_one, others[0])
+        2 -> context.getString(R.string.net_game_waiting_you_two, others[0], others[1])
+        3 -> context.getString(R.string.net_game_waiting_you_three, others[0], others[1], others[2])
+        4 -> context.getString(R.string.net_game_waiting_you_four, others[0], others[1], others[2], others[3])
+        else -> context.getString(R.string.net_game_waiting_you_unknown)
     }
-
-    /** Screen 2: the line under the pauser's menu title. [others]: the other players, when known (the host knows them). */
-    fun waitingForYou(others: List<Int>): String = when (others.size) {
-        0 -> "The other players are waiting for you."
-        1 -> "Player ${others[0]} is waiting for you."
-        else -> players(others) + " are waiting for you."
-    }
-
-    /** Screen 1: "Player 2 paused the game". */
-    fun pausedTitle(player: Int) = "Player $player paused the game"
-    /** Screen 1's text after the player's name ("**Sam (Odin 3)** opened their menu. ..."); "They" before the room's list arrives. */
-    const val PAUSED_TEXT = " opened their menu. The game carries on when they're back."
-
-    /** Screen 3: "Waiting for Player 3" / "Player 3's connection is slow". */
-    fun waitingTitle(player: Int) = "Waiting for Player $player"
-    fun slowLine(player: Int, name: String? = null) = "${name ?: "Player $player"}'s connection is slow."
-
-    /** Screen 6: the pop-up and greyed rows. */
-    const val BLOCKED = "Not in a netplay room"
 
     /**
      * What a hotkey that does nothing in a room says (screen 6: "every player has to stay in step"), or null for one that
      * works in a room. Pause works: it pauses everyone, as the pause menu does.
      */
-    fun blockedLine(action: HotkeyAction): String? = when (action) {
-        HotkeyAction.Save, HotkeyAction.Load, HotkeyAction.UndoLoad, HotkeyAction.UndoSave -> "Save states wait until you leave."
-        HotkeyAction.Reset -> "Reset waits until you leave."
-        HotkeyAction.FastForward -> "Fast-forward waits until you leave."
-        HotkeyAction.SlowMotion -> "Slow motion waits until you leave."
-        HotkeyAction.Rewind -> "Rewind waits until you leave."
-        HotkeyAction.FrameAdvance -> "Frame advance waits until you leave."
-        HotkeyAction.GameShark -> "The GameShark button waits until you leave."
+    @StringRes
+    fun blockedMessage(action: HotkeyAction): Int? = when (action) {
+        HotkeyAction.Save, HotkeyAction.Load, HotkeyAction.UndoLoad, HotkeyAction.UndoSave -> R.string.net_game_blocked_states
+        HotkeyAction.Reset -> R.string.net_game_blocked_reset
+        HotkeyAction.FastForward -> R.string.net_game_blocked_fast
+        HotkeyAction.SlowMotion -> R.string.net_game_blocked_slow
+        HotkeyAction.Rewind -> R.string.net_game_blocked_rewind
+        HotkeyAction.FrameAdvance -> R.string.net_game_blocked_frame
+        HotkeyAction.GameShark -> R.string.net_game_blocked_gs
         // A room renders at 1x (Joey 2026-11-10: "Keep netplay to 1x only, same way we turn off runahead").
-        HotkeyAction.UpscaleUp, HotkeyAction.UpscaleDown -> "Upscaling waits until you leave."
+        HotkeyAction.UpscaleUp, HotkeyAction.UpscaleDown -> R.string.net_game_blocked_upscale
         else -> null
     }
-
-    /** Screen 5. */
-    const val OUT_OF_STEP_TITLE = "The games are out of step"
-    const val OUT_OF_STEP_TEXT = "Your game no longer matches the other players'. You can keep playing, but what you see may not be what they see."
-
-    /** The pause menu's Quit row in a room. */
-    const val LEAVE = "Leave the room"
-    /** The host's Out of step choice in place of Leave the room (the room closes with the host). */
-    const val END_FOR_EVERYONE = "End for everyone"
-
-    /** Player-left popup (approved 2026-11-05, unchanged in v2) without its Wait row: rejoin isn't built (Joey 2026-11-10: after the first testing build). */
-    fun leftTitle(player: Int, name: String? = null) = "${name ?: "Player $player"} left the game"
-    fun leftText(player: Int) = "The game is paused for everyone. You can carry on without Player $player."
 
     /**
      * This device's player in the room: 1 when it hosts (N64_NETPLAY_SERVE joins as player 1), else the third field of

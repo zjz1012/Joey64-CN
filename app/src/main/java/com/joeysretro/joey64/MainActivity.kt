@@ -3003,7 +3003,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback2 {
         // A play started in a room stays one for the menu (also before the room has connected).
         override val inRoom: Boolean get() = net.inRoom || roomPlay
         override val netLine: String? get() = if (!net.inRoom) null
-            else com.joeysretro.joey64.netplay.NetplayWords.waitingForYou(
+            else com.joeysretro.joey64.netplay.NetplayWords.waitingForYou(this@MainActivity,
                 (netPlayers.map { it.player }.ifEmpty { net.playersIn(net.joined) }).filter { it != netMe })
         override fun netMenu() { openMenu() }
         override fun netCarryOn() { closeMenu() }
@@ -3111,7 +3111,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback2 {
     private fun hotkeyEdge(action: HotkeyAction, event: KeyEvent, down: Boolean) {
         val up = event.action == KeyEvent.ACTION_UP
         if (quitting) return
-        if ((net.inRoom || roomPlay) && com.joeysretro.joey64.netplay.NetplayWords.blockedLine(action) != null) { if (down) netBlocked(action); return }
+        if ((net.inRoom || roomPlay) && com.joeysretro.joey64.netplay.NetplayWords.blockedMessage(action) != null) { if (down) netBlocked(action); return }
         when (action) {
             HotkeyAction.GameShark -> if (down) { fpsHandler.removeCallbacks(gameSharkUp); gameSharkButton(true) } else if (up) gameSharkRelease()
             HotkeyAction.FastForward -> if (down || up) fastForwardKey(down)
@@ -3527,7 +3527,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback2 {
                 if (netMe != 0) JLog.i(TAG, "netplay: in the room as player $netMe" + if (n.hosting) " (hosting)" else "")
             }
             netPlayers = if (n.inRoom) com.joeysretro.joey64.netplay.NetPlayers.parse(NativeBridge.netplayPlayers()) else emptyList()
-            for (p in netPlayers) netNames[p.player] = p.name
+            for (p in netPlayers) if (p.name.isNotEmpty()) netNames[p.player] = p.name
             // Reports: the room's figures go with the session every 2 s, and the names seen so the log excerpt can
             // leave them out (ReportJson.session never sends them).
             if (n.inRoom) {
@@ -3548,7 +3548,6 @@ class MainActivity : Activity(), SurfaceHolder.Callback2 {
 
     private fun netShow(n: com.joeysretro.joey64.netplay.NetInfo) {
         val o = overlay ?: return
-        val w = com.joeysretro.joey64.netplay.NetplayWords
         // (5) Out of step: over the paused game (pausing tells the room, so everyone stops), once a play.
         if (n.outOfStep && !netOutShown) {
             netOutShown = true
@@ -3593,7 +3592,9 @@ class MainActivity : Activity(), SurfaceHolder.Callback2 {
         if (waitFor != netWaitShown) {
             netWaitShown = waitFor
             if (waitFor == 0) o.hide("npwait")
-            else o.show(InGamePopup("npwait", InGamePopup.Kind.NetWait, "Netplay", w.waitingTitle(waitFor), w.slowLine(waitFor, netName(waitFor)),
+            else o.show(InGamePopup("npwait", InGamePopup.Kind.NetWait, getString(R.string.net_room_title),
+                getString(R.string.net_game_wait_title, waitFor),
+                getString(R.string.net_game_slow, netName(waitFor) ?: getString(R.string.net_game_player, waitFor)),
                 stayMs = com.joeysretro.joey64.launcher.ingame.PopupQueue.UNTIL_HIDDEN))
         }
     }
@@ -3601,9 +3602,10 @@ class MainActivity : Activity(), SurfaceHolder.Callback2 {
     /** (6) In a room, a hotkey for something that changes the game's course says it waits until you leave (3 s). True if it's blocked. */
     private fun netBlocked(action: HotkeyAction): Boolean {
         if (!net.inRoom && !roomPlay) return false
-        val line = com.joeysretro.joey64.netplay.NetplayWords.blockedLine(action) ?: return false
+        val message = com.joeysretro.joey64.netplay.NetplayWords.blockedMessage(action) ?: return false
         JLog.i(TAG, "netplay: ${action.label} refused in a room")
-        overlay?.show(InGamePopup("npblock", InGamePopup.Kind.NetBlocked, "Netplay", com.joeysretro.joey64.netplay.NetplayWords.BLOCKED, line, stayMs = NET_BLOCKED_MS))
+        overlay?.show(InGamePopup("npblock", InGamePopup.Kind.NetBlocked, getString(R.string.net_room_title),
+            getString(R.string.net_game_blocked), getString(message), stayMs = NET_BLOCKED_MS))
         return true
     }
 
