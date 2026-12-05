@@ -6,11 +6,21 @@ res = Path(__file__).resolve().parents[1] / "app/src/main/res"
 
 def read(locale):
     strings = {}
-    for node in ET.parse(res / locale / "strings.xml").getroot().findall("string"):
+    resources = ET.parse(res / locale / "strings.xml").getroot()
+    for node in resources.findall("string"):
         key = node.attrib["name"]
         if key in strings:
             raise SystemExit(f"{locale}: duplicate {key}")
         strings[key] = sorted(re.findall(r"%\d+\$[a-zA-Z]", "".join(node.itertext())))
+    for node in resources.findall("plurals"):
+        key = "plurals/" + node.attrib["name"]
+        variants = {item.attrib["quantity"]: sorted(re.findall(r"%\d+\$[a-zA-Z]", "".join(item.itertext())))
+                    for item in node.findall("item")}
+        if key in strings or "other" not in variants:
+            raise SystemExit(f"{locale}: duplicate plural or missing other: {key}")
+        if any(args != variants["other"] for args in variants.values()):
+            raise SystemExit(f"{locale}: inconsistent format arguments in {key}")
+        strings[key] = variants["other"]
     return strings
 
 english = read("values")
@@ -20,4 +30,4 @@ if english != chinese:
         if english.get(key) != chinese.get(key):
             print(f"{key}: missing translation or different format arguments")
     raise SystemExit(1)
-print(f"{len(english)} English and Simplified Chinese string resources match")
+print(f"{len(english)} English and Simplified Chinese string and plural resources match")
