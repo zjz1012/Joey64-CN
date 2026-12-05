@@ -176,12 +176,12 @@ fun OnScreenTab(onHints: (List<Hint>) -> Unit, onControl: (((Control) -> Boolean
 
 @Composable
 private fun describe(row: String): Pair<String, String> = when (row) {
-    "stats" -> "Stats" to "Off, Simple (one line), Full (everything) or Custom (the lines you pick). The Stats overlay hotkey steps through them in game."
-    "layout" -> "Layout" to "How the stats are laid out: down the side of the picture, or in the corner."
-    "graph" -> "Graph" to "The frame times graph: a line, or bars."
-    "pos" -> "Position" to "The corner the stats sit in. Pop-ups in the same corner move to the other side."
+    "stats" -> stringResource(R.string.audit_display_stats) to stringResource(R.string.later_stats_mode_help)
+    "layout" -> stringResource(R.string.audit_display_layout) to stringResource(R.string.later_stats_layout_help)
+    "graph" -> stringResource(R.string.audit_display_graph) to stringResource(R.string.later_stats_graph_help)
+    "pos" -> stringResource(R.string.audit_display_position) to stringResource(R.string.later_stats_pos_help)
     "size" -> stringResource(R.string.audit_display_size) to stringResource(R.string.detail_stats_size)
-    "what" -> "What it shows" to "The lines Custom shows."
+    "what" -> stringResource(R.string.audit_display_what) to stringResource(R.string.later_stats_lines_help)
     "st" -> "Save states" to "Saved, loaded and the slot when you change it. A state that didn't save or load always shows."
     "sh" -> "Screenshots" to "Screenshot saved. One that wasn't saved always shows."
     "rs" -> "Reset" to "Game reset."

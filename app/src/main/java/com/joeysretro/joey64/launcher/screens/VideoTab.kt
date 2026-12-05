@@ -533,8 +533,9 @@ private sealed class VPopup {
 internal fun sharpenValue(v: VideoSettings) = if (v[VideoKey.Sharpen] == "off") "Off"
     else "${VideoChoices.label(VideoKey.Sharpen, v[VideoKey.Sharpen])} · ${v.int(VideoKey.SharpenStrength)}%"
 
+@Composable
 private fun describe(row: String, v: VideoSettings): Pair<String, String> = when (row) {
-    "res" -> "Resolution" to "Native draws the game at the N64's own size, the most accurate and the fastest. Higher is sharper but slower. Applies when the game next starts."
+    "res" -> stringResource(R.string.audit_video_resolution) to stringResource(R.string.later_video_resolution_help)
     "asp" -> "Aspect ratio" to "The shape of the picture. Auto is 4:3, and 16:9 when Widescreen is on."
     "crop" -> "Crop edges" to "Trims the black border a game leaves around its picture, and can cut off more. The picture keeps its shape and grows to fill the space."
     "int" -> "Integer scaling" to "Scales by whole numbers only, so every pixel is the same size. Leaves a border."

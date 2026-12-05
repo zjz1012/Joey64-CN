@@ -361,4 +361,15 @@
     <string name="detail_cheat_explain">Resumes the game with the GameShark button held for a second, for codes that say to press it.</string>
     <string name="detail_stats_size">How big the stats\' text is.</string>
     <string name="detail_stats_custom">Custom only</string>
+    <string name="later_save_auto_help">Quitting a game makes an auto save state where you are, for Continue. Off: no auto save state; the game\'s own in-game saves still save.</string>
+    <string name="later_lib_sort_help">The order of the library\'s covers.</string>
+    <string name="later_about_platform">N64 for Android</string>
+    <string name="later_about_failed">Couldn\'t check</string>
+    <string name="later_about_failed_help">Couldn\'t reach GitHub. Check the connection and try again.</string>
+    <string name="later_video_resolution_help">Native draws the game at the N64\'s own size, the most accurate and the fastest. Higher is sharper but slower. Applies when the game next starts.</string>
+    <string name="later_stats_mode_help">Off, Simple (one line), Full (everything) or Custom (the lines you pick). The Stats overlay hotkey steps through them in game.</string>
+    <string name="later_stats_layout_help">How the stats are laid out: down the side of the picture, or in the corner.</string>
+    <string name="later_stats_graph_help">The frame times graph: a line, or bars.</string>
+    <string name="later_stats_pos_help">The corner the stats sit in. Pop-ups in the same corner move to the other side.</string>
+    <string name="later_stats_lines_help">The lines Custom shows.</string>
 </resources>

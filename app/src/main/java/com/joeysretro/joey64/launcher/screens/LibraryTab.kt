@@ -377,8 +377,9 @@ internal fun TickBox(on: Boolean) {
 }
 
 /** The description line under the tab for the focused row. */
+@Composable
 private fun describe(key: String): Pair<String, String> = when (key) {
-    "sort" -> "Sort by" to "The order of the library's covers."
+    "sort" -> stringResource(R.string.audit_lib_sort) to stringResource(R.string.later_lib_sort_help)
     "regions" -> "Regions" to "Which regions' games the library shows, from each game's header. One version per game shows one copy of a game you have in several regions or revisions; the game's options › Version picks which one, and Search still has them all."
     "hidden" -> "Hidden games" to "Games hidden from their options. They're not in the library, Search or the filters, and their saves are kept."
     "size" -> "Cover size" to "How big the library's covers are: Small fits more across, Large fewer."

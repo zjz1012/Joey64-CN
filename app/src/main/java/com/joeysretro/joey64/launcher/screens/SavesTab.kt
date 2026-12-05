@@ -159,17 +159,17 @@ fun SavesTab(onHints: (List<Hint>) -> Unit, onImport: () -> Unit, modifier: Modi
                 sideways = true, onFocused = { if (it) focused = key }) { if (!busy) open() }
         run {
             SectionLabel(stringResource(R.string.audit_save_quit_section))
-            row("quit", "Auto save state on quit", if (o.saveOnQuit) "On" else "Off") { set(o.copy(saveOnQuit = !o.saveOnQuit)) }
-            row("cont", "Continue on Play", o.continueOnPlay.label + "  ›") { if (!panel.enter()) popup = "cont" }
-            row("keep", "Auto save states to keep", "${o.quitSaves}  ›") { if (!panel.enter()) popup = "keep" }
+            row("quit", stringResource(R.string.audit_save_auto_quit), if (o.saveOnQuit) "On" else "Off") { set(o.copy(saveOnQuit = !o.saveOnQuit)) }
+            row("cont", stringResource(R.string.audit_save_continue), o.continueOnPlay.label + "  ›") { if (!panel.enter()) popup = "cont" }
+            row("keep", stringResource(R.string.audit_save_keep), "${o.quitSaves}  ›") { if (!panel.enter()) popup = "keep" }
             SectionLabel(stringResource(R.string.audit_save_backups))
-            row("bk", "Back up saves", o.backups.label + "  ›") { popup = "bk" }
+            row("bk", stringResource(R.string.audit_save_backup), o.backups.label + "  ›") { popup = "bk" }
             SectionLabel(stringResource(R.string.audit_save_data))
-            row("backup", "Back up Joey64", "›") { popup = "backup" }
-            row("restore", "Restore a backup", "›") { openZip.launch(arrayOf("application/zip", "application/octet-stream")) }
-            row("import", "Import from RetroArch", "›") { onImport() }
-            row("fzimport", "Import from M64Plus FZ", "›") { onFzImport() }
-            row("folder", "Data folder", folderLabel(context, folderTree) + "  ›") { popup = "folder" }
+            row("backup", stringResource(R.string.audit_save_backup_app), "›") { popup = "backup" }
+            row("restore", stringResource(R.string.audit_save_restore), "›") { openZip.launch(arrayOf("application/zip", "application/octet-stream")) }
+            row("import", stringResource(R.string.audit_save_retroarch), "›") { onImport() }
+            row("fzimport", stringResource(R.string.audit_save_fz), "›") { onFzImport() }
+            row("folder", stringResource(R.string.audit_save_folder), folderLabel(context, folderTree) + "  ›") { popup = "folder" }
             SectionLabel("Advanced")
             row("rec", "Recovery state", recoveryLabel(o.recoveryMinutes) + "  ›") { if (!panel.enter()) popup = "rec" }
         }
@@ -246,17 +246,18 @@ private fun moveNote(o: DataFolderMove.Outcome): String? = when (o) {
     else -> null
 }
 
+@Composable
 private fun describe(row: String, o: SavesOptions): Pair<String, String> = when (row) {
-    "quit" -> "Auto save state on quit" to if (o.saveOnQuit) "Quitting a game makes an auto save state where you are, for Continue. Off: no auto save state; the game's own in-game saves still save."
+    "quit" -> stringResource(R.string.audit_save_auto_quit) to if (o.saveOnQuit) stringResource(R.string.later_save_auto_help)
         else "Off: quitting makes no auto save state. Your last one is kept and Continue still loads it."
-    "cont" -> "Continue on Play" to "What Play does for a game with an auto save state: start from the beginning, ask, or go on from there."
-    "keep" -> "Auto save states to keep" to "More than one: Load state has Auto save state 2, 3 ... after the slots. Continue loads the newest."
-    "bk" -> "Back up saves" to "Copies of each game's in-game save in backups/, next to saves/. The newest ${o.backupsKeep} per game are kept."
-    "backup" -> "Back up Joey64" to "One .zip of your saves, save states, screenshots and settings, in a folder you pick. ROMs and box art aren't in it."
-    "restore" -> "Restore a backup" to "Brings back a Joey64 backup. Files with the same name are replaced; the rest stay."
-    "import" -> "Import from RetroArch" to "Copies RetroArch's N64 saves and save states into Joey64. RetroArch's own files aren't changed."
-    "fzimport" -> "Import from M64Plus FZ" to "Copies M64Plus FZ's N64 saves and save states into Joey64, from its game data folder or an exported copy. M64Plus FZ's own files aren't changed."
-    "folder" -> "Data folder" to "Where your saves, save states, screenshots, the cheats you turn on, save backups, BIOS files and a copy of your settings live. Box art and texture packs stay in Joey64's own storage."
+    "cont" -> stringResource(R.string.audit_save_continue) to "What Play does for a game with an auto save state: start from the beginning, ask, or go on from there."
+    "keep" -> stringResource(R.string.audit_save_keep) to "More than one: Load state has Auto save state 2, 3 ... after the slots. Continue loads the newest."
+    "bk" -> stringResource(R.string.audit_save_backup) to "Copies of each game's in-game save in backups/, next to saves/. The newest ${o.backupsKeep} per game are kept."
+    "backup" -> stringResource(R.string.audit_save_backup_app) to "One .zip of your saves, save states, screenshots and settings, in a folder you pick. ROMs and box art aren't in it."
+    "restore" -> stringResource(R.string.audit_save_restore) to "Brings back a Joey64 backup. Files with the same name are replaced; the rest stay."
+    "import" -> stringResource(R.string.audit_save_retroarch) to "Copies RetroArch's N64 saves and save states into Joey64. RetroArch's own files aren't changed."
+    "fzimport" -> stringResource(R.string.audit_save_fz) to "Copies M64Plus FZ's N64 saves and save states into Joey64, from its game data folder or an exported copy. M64Plus FZ's own files aren't changed."
+    "folder" -> stringResource(R.string.audit_save_folder) to "Where your saves, save states, screenshots, the cheats you turn on, save backups, BIOS files and a copy of your settings live. Box art and texture packs stay in Joey64's own storage."
     else -> "Recovery state" to "Saved every few minutes while you play, and offered if Joey64 closes by itself. Off: no crash question."
 }
 

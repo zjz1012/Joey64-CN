@@ -359,4 +359,15 @@
     <string name="detail_cheat_explain">恢复游戏并按住 GameShark 按钮一秒，用于需要按此按钮的代码。</string>
     <string name="detail_stats_size">设置性能信息的文字大小。</string>
     <string name="detail_stats_custom">仅自定义模式</string>
+    <string name="later_save_auto_help">退出游戏时会为当前位置创建自动即时存档，以便继续游玩。关闭后不会生成自动即时存档，游戏自身的存档仍照常保存。</string>
+    <string name="later_lib_sort_help">设置游戏库中封面的排列顺序。</string>
+    <string name="later_about_platform">安卓 N64 模拟器</string>
+    <string name="later_about_failed">检查失败</string>
+    <string name="later_about_failed_help">无法连接 GitHub。请检查网络后重试。</string>
+    <string name="later_video_resolution_help">原生分辨率按 N64 的原始尺寸渲染，最准确也最快。更高分辨率更清晰，但会降低速度。下次启动游戏时生效。</string>
+    <string name="later_stats_mode_help">可选择关闭、简洁（单行）、完整（全部信息）或自定义（指定项目）。游戏内可用性能信息快捷键切换。</string>
+    <string name="later_stats_layout_help">将性能信息排列在画面一侧或角落。</string>
+    <string name="later_stats_graph_help">选择用折线图或柱状图显示帧耗时。</string>
+    <string name="later_stats_pos_help">选择性能信息所在的角落。同一角落的弹窗会移到另一侧。</string>
+    <string name="later_stats_lines_help">选择自定义模式显示的项目。</string>
 </resources>

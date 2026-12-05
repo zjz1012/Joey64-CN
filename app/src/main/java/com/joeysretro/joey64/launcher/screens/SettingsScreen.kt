@@ -400,7 +400,7 @@ private fun AboutTab(updates: UpdateModel, onHints: (List<Hint>) -> Unit, modifi
                 Image(painterResource(R.drawable.rail_logo), contentDescription = null, modifier = Modifier.size(52.dp))
                 Column(Modifier.padding(start = 14.dp)) {
                     Text("Joey64", style = JoeyTheme.type.popupTitle, color = c.text)
-                    Text("N64 for Android", style = JoeyTheme.type.note, color = c.textDim)
+                    Text(stringResource(R.string.later_about_platform), style = JoeyTheme.type.note, color = c.textDim)
                 }
             }
             // A tap leaves nothing focused, and Compose won't focus a row in touch mode: back to
@@ -519,7 +519,7 @@ private fun CheckValue(row: RowState, lastCheck: Long, now: Long, focused: Boole
             Text("Checking", style = JoeyTheme.type.rowValue, color = rowTextColor(c, focused, c.value), modifier = Modifier.padding(start = 6.dp))
         }
         RowState.UpToDate -> Text("Up to date", style = JoeyTheme.type.rowValue, color = rowTextColor(c, focused, c.good))
-        RowState.Failed -> Text("Couldn't check", style = JoeyTheme.type.rowValue, color = rowTextColor(c, focused, c.error))
+        RowState.Failed -> Text(stringResource(R.string.later_about_failed), style = JoeyTheme.type.rowValue, color = rowTextColor(c, focused, c.error))
         RowState.Idle -> Text(checkedAgo(lastCheck, now), style = JoeyTheme.type.rowValue, color = rowTextColor(c, focused, c.value))
     }
 }
@@ -537,11 +537,12 @@ private fun checkedAgo(last: Long, now: Long): String {
     }
 }
 
+@Composable
 private fun checkText(row: RowState, testing: Boolean, installed: String) = when (row) {
     RowState.Checking -> "Asking GitHub for the newest build."
     RowState.UpToDate -> if (testing) "You have the newest build, $installed. Testing builds are on for this device: pre-releases are offered too."
         else "You have the newest public build, $installed. Checked just now."
-    RowState.Failed -> "Couldn't reach GitHub. Check the connection and try again."
+    RowState.Failed -> stringResource(R.string.later_about_failed_help)
     RowState.Idle -> if (testing) "Testing builds are on for this device: pre-releases are offered too."
         else "Also checked when Joey64 starts, and every 15 minutes in the library."
 }
