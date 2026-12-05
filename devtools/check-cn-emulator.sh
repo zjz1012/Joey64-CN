@@ -117,11 +117,11 @@ check_locale() {
     show_page ui-settings
     capture_page "$locale-settings" "$video"
     local previous="$locale-settings" page tab marker
-    while IFS='|' read -r page tab marker; do
+    while IFS='|' read -r page tab marker <&3; do
         tap_text "emulator-diagnostics/$previous.xml" "$tab"
         previous="$locale-settings-$page"
         capture_page "$previous" "$marker"
-    done < <(settings_pages "$locale")
+    done 3< <(settings_pages "$locale")
 
     show_page ra-setup
     if [[ $locale == zh-CN ]]; then
@@ -137,3 +137,9 @@ check_locale() {
 
 check_locale zh-CN '选择 ROM 文件夹' '要将 Joey64 的数据存放在哪里？' '画面' '创建房间' '输入房间码加入' '向房主索取房间码。' '删除'
 check_locale en 'Choose your ROMs folder' 'Where should Joey64 keep your data?' 'Video' 'Host a room' 'Join by code' 'Ask the host for their room code.' 'Delete'
+
+# Catch an accidentally shortened navigation loop even if its first tab passed.
+for locale in zh-CN en; do
+    pages=(emulator-diagnostics/"$locale"-settings-*.xml)
+    test "${#pages[@]}" -eq 8
+done

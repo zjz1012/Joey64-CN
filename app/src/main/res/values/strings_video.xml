@@ -80,4 +80,11 @@
     <string name="picture_state_global_crop">Global is %1$s, trim %2$s.</string>
     <string name="picture_state_global_reset">Y puts it back to global.</string>
     <string name="picture_state_override">Changed for this game. %1$s</string>
+    <string name="video_experimental">Experimental</string>
+    <string name="video_none">None</string>
+    <string name="video_sharpen_strength">%1$s · %2$d%%</string>
+    <plurals name="video_texture_count">
+        <item quantity="one">On · %1$d pack</item>
+        <item quantity="other">On · %1$d packs</item>
+    </plurals>
 </resources>

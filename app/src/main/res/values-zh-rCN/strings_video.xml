@@ -80,4 +80,10 @@
     <string name="picture_state_global_crop">全局设置为「%1$s」，边缘修剪为「%2$s」。</string>
     <string name="picture_state_global_reset">按 Y 恢复全局设置。</string>
     <string name="picture_state_override">此游戏使用单独设置。%1$s</string>
+    <string name="video_experimental">实验性功能</string>
+    <string name="video_none">无</string>
+    <string name="video_sharpen_strength">%1$s · %2$d%%</string>
+    <plurals name="video_texture_count">
+        <item quantity="other">开启 · %1$d 个材质包</item>
+    </plurals>
 </resources>

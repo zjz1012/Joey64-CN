@@ -582,7 +582,7 @@ private data class AboutInfo(val core: String, val coreDetail: String, val coreS
         fun renderer(context: Context): String = when (context.getSharedPreferences("device", Context.MODE_PRIVATE).getString("renderer", null)) {
             "parallel" -> "parallel-RDP · Vulkan"
             "gliden64" -> "GLideN64 · OpenGL ES"
-            else -> "After the first game"
+            else -> context.getString(R.string.about_renderer_after_play)
         }
 
         fun report(context: Context, info: AboutInfo): String = listOf(

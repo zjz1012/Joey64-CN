@@ -63,4 +63,5 @@
         <item quantity="other">%1$s · %2$d more taps to disable testing builds</item>
     </plurals>
     <string name="settings_global_help">These settings are for every game. Pick a game to give it its own.</string>
+    <string name="about_renderer_after_play">After the first game</string>
 </resources>

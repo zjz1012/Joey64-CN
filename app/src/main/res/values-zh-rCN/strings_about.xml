@@ -57,4 +57,5 @@
         <item quantity="other">%1$s · 再点 %2$d 次关闭测试版本</item>
     </plurals>
     <string name="settings_global_help">这些设置适用于所有游戏。选择一款游戏可单独设置。</string>
+    <string name="about_renderer_after_play">首次运行游戏后显示</string>
 </resources>

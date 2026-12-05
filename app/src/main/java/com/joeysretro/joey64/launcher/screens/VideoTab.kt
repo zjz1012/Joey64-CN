@@ -154,15 +154,16 @@ fun VideoTab(target: String?, onHints: (List<Hint>) -> Unit, onControl: (((Contr
     val hardcore = com.joeysretro.joey64.achievements.RaHardcore.on()
     val fpsTitle = if (extras?.pal == true) "50 fps" else "60 fps"
     /** The row's value, and whether it can be changed (greyed: Hardcore, or no code for this game). */
+    @Composable
     fun extraValue(k: ExtraKind): Pair<String, Boolean> {
         val key = if (k == ExtraKind.Widescreen) VideoKey.Widescreen else VideoKey.Fps
         val x = extras
         return when {
             hardcore && k == ExtraKind.Fps -> "Off in Hardcore" to false // widescreen stays in Hardcore (Joey 2026-11-16)
-            target == null -> VideoChoices.label(key, v[key]) to true
+            target == null -> videoChoiceLabel(key, v[key]) to true
             x == null -> "" to false
             x.of(k).isEmpty() -> "None for this game" to false
-            else -> (x.pick(k, v[key])?.label ?: "Off") to true
+            else -> (x.pick(k, v[key])?.label ?: stringResource(R.string.value_off)) to true
         }
     }
 
@@ -351,7 +352,7 @@ fun VideoTab(target: String?, onHints: (List<Hint>) -> Unit, onControl: (((Contr
         focused == "col" -> com.joeysretro.joey64.launcher.components.PanelInfo(title, help, lines = COLOUR_KEYS.map { k ->
             (when (k) { VideoKey.Brightness -> "Brightness"; VideoKey.Contrast -> "Contrast"; VideoKey.Saturation -> "Saturation"; else -> "Gamma" }) to
                 VideoSettings.colourLabel(k, v.int(k)) })
-        focused == "shp" -> com.joeysretro.joey64.launcher.components.PanelInfo(title, help, lines = listOf("Sharpening" to sharpenValue(v)))
+        focused == "shp" -> com.joeysretro.joey64.launcher.components.PanelInfo(title, help, lines = listOf(stringResource(R.string.picture_label_sharpen) to localizedSharpenValue(v)))
         focused == "filt" -> com.joeysretro.joey64.launcher.components.PanelInfo(title, help, lines = listOf("Look" to lookLabel(v, at = true)))
         focused == "tex" -> if (target == null) com.joeysretro.joey64.launcher.components.PanelInfo(texInfo.title, texInfo.help) else texInfo
         focused == "crop" -> com.joeysretro.joey64.launcher.components.PanelInfo(title, help, lines = listOf("Trim the game's border" to VideoChoices.label(VideoKey.Trim, v[VideoKey.Trim]),
@@ -368,7 +369,7 @@ fun VideoTab(target: String?, onHints: (List<Hint>) -> Unit, onControl: (((Contr
                     dot = dot(k), onFocused = { if (it) focused = id }) { if (!panel.enter()) popup = VPopup.Choice(k, row = id) }
             row("res", stringResource(R.string.audit_video_resolution), VideoKey.Resolution)
             row("asp", stringResource(R.string.audit_video_aspect), VideoKey.Aspect)
-            JoeyRow(stringResource(R.string.audit_video_crop), Modifier.initialFocus(startRow == "crop"), value = com.joeysretro.joey64.video.GameCrop.label(gameCode, v), sideways = true,
+            JoeyRow(stringResource(R.string.audit_video_crop), Modifier.initialFocus(startRow == "crop"), value = if (gameCode == null) videoChoiceLabel(VideoKey.Crop, v[VideoKey.Crop]) else com.joeysretro.joey64.video.GameCrop.label(gameCode, v), sideways = true,
                 dot = dot(VideoKey.Crop, VideoKey.Trim), onFocused = { if (it) focused = "crop" }) {
                 if (onPicturePanel != null) onPicturePanel("crop") else popup = VPopup.Crop
             }
@@ -390,24 +391,27 @@ fun VideoTab(target: String?, onHints: (List<Hint>) -> Unit, onControl: (((Contr
                 onFocused = { if (it) focused = "col" }) { popup = VPopup.Colour }
             // Approved RetroArch preset mockup, screen 4: Sharpening is off while a RetroArch preset is used.
             val slangOn = com.joeysretro.joey64.video.Slang.isSlang(v[VideoKey.Shader])
-            JoeyRow(stringResource(R.string.picture_label_sharpen), Modifier.initialFocus(startRow == "shp"), value = if (slangOn) stringResource(R.string.picture_state_preset_off) else sharpenValue(v),
+            JoeyRow(stringResource(R.string.picture_label_sharpen), Modifier.initialFocus(startRow == "shp"), value = if (slangOn) stringResource(R.string.picture_state_preset_off) else localizedSharpenValue(v),
                 enabled = !slangOn, sideways = true, dot = dot(VideoKey.Sharpen, VideoKey.SharpenStrength),
                 onFocused = { if (it) focused = "shp" }) { popup = VPopup.Sharpen }
             val slangFailed = remember(v) { if (slangOn) com.joeysretro.joey64.video.SlangStore(context).failures().keys else emptySet() }
-            JoeyRow(stringResource(R.string.picture_label_shader), Modifier.initialFocus(startRow == "sh"), value = com.joeysretro.joey64.video.Picture.rowLabel(v, slangFailed) + "  ›", sideways = true,
+            val shaderValue = if (v[VideoKey.Shader] == "auto") stringResource(R.string.value_auto) else com.joeysretro.joey64.video.Picture.rowLabel(v, slangFailed)
+            JoeyRow(stringResource(R.string.picture_label_shader), Modifier.initialFocus(startRow == "sh"), value = shaderValue + "  ›", sideways = true,
                 dot = dot(*SHADER_KEYS.toTypedArray()), onFocused = { if (it) focused = "sh" }) {
                 if (onPicturePanel != null) onPicturePanel("sh") else popup = VPopup.Picture(PicPage.Shader)
             }
             JoeyRow(stringResource(if (target == null) R.string.picture_state_textures else R.string.picture_state_texture), Modifier.initialFocus(startRow == "tex"),
-                value = texRowValue(tex, v[VideoKey.TexPack], target != null) + "  ›", sideways = true, dot = dot(VideoKey.TexPack),
+                value = localizedTexRowValue(tex, v[VideoKey.TexPack], target != null) + "  ›", sideways = true, dot = dot(VideoKey.TexPack),
                 experimental = true, onFocused = { if (it) focused = "tex" }) {
                 if (onPicturePanel != null) onPicturePanel("tex") else if (target == null) texAll = true else if (!panel.enter()) texPopup = true
             }
-            JoeyRow(stringResource(R.string.picture_label_sides), Modifier.initialFocus(startRow == "sd"), value = com.joeysretro.joey64.video.Picture.sidesLabel(v, widescreenOn) + "  ›",
+            val sidesValue = if (v[VideoKey.Sides] == "none") stringResource(R.string.video_none) else com.joeysretro.joey64.video.Picture.sidesLabel(v, widescreenOn)
+            JoeyRow(stringResource(R.string.picture_label_sides), Modifier.initialFocus(startRow == "sd"), value = sidesValue + "  ›",
                 sideways = true, dot = dot(*SIDES_KEYS.toTypedArray()), onFocused = { if (it) focused = "sd" }) {
                 if (onPicturePanel != null) onPicturePanel("sd") else popup = VPopup.Picture(PicPage.Sides)
             }
-            JoeyRow(stringResource(R.string.picture_label_overlay), Modifier.initialFocus(startRow == "ov"), value = com.joeysretro.joey64.video.Picture.overlayLabel(v) + "  ›", sideways = true,
+            val overlayValue = if (v[VideoKey.Overlay] == "off" || v[VideoKey.OverlayImage].isEmpty()) stringResource(R.string.value_off) else v[VideoKey.OverlayImage]
+            JoeyRow(stringResource(R.string.picture_label_overlay), Modifier.initialFocus(startRow == "ov"), value = overlayValue + "  ›", sideways = true,
                 dot = dot(*OVERLAY_KEYS.toTypedArray()), onFocused = { if (it) focused = "ov" }) {
                 if (onPicturePanel != null) onPicturePanel("ov") else popup = VPopup.Picture(PicPage.Overlay)
             }
@@ -531,6 +535,21 @@ private sealed class VPopup {
     data class Picture(val page: PicPage) : VPopup()
 }
 
+@Composable
+private fun localizedSharpenValue(v: VideoSettings): String {
+    val setting = v[VideoKey.Sharpen]
+    val label = videoChoiceLabel(VideoKey.Sharpen, setting)
+    return if (setting == "off") label else stringResource(R.string.video_sharpen_strength, label, v.int(VideoKey.SharpenStrength))
+}
+
+@Composable
+private fun localizedTexRowValue(s: TexState, value: String, game: Boolean): String = when {
+    !game && value == "off" -> stringResource(R.string.value_off)
+    !game -> androidx.compose.ui.res.pluralStringResource(R.plurals.video_texture_count, s.index.size, s.index.size)
+    value == "off" -> stringResource(R.string.video_none)
+    else -> texRowValue(s, value, game)
+}
+
 internal fun sharpenValue(v: VideoSettings) = if (v[VideoKey.Sharpen] == "off") "Off"
     else "${VideoChoices.label(VideoKey.Sharpen, v[VideoKey.Sharpen])} · ${v.int(VideoKey.SharpenStrength)}%"
 
@@ -568,7 +587,7 @@ private fun allGamesNote(row: String, all: VideoSettings, gameCode: String? = nu
     "int" -> stringResource(R.string.picture_state_global_value, videoChoiceLabel(VideoKey.Integer, all[VideoKey.Integer]))
     "ori" -> stringResource(R.string.picture_state_global_value, videoChoiceLabel(VideoKey.Orientation, all[VideoKey.Orientation]))
     "cut" -> stringResource(R.string.picture_state_global_value, videoChoiceLabel(VideoKey.Cutout, all[VideoKey.Cutout]))
-    "shp" -> stringResource(R.string.picture_state_global_value, sharpenValue(all))
+    "shp" -> stringResource(R.string.picture_state_global_value, localizedSharpenValue(all))
     "bfi" -> stringResource(R.string.picture_state_global_value, videoChoiceLabel(VideoKey.Bfi, all[VideoKey.Bfi]))
     "sh" -> stringResource(R.string.picture_state_global_value, com.joeysretro.joey64.video.Picture.rowLabel(all))
     "sd" -> stringResource(R.string.picture_state_global_value, com.joeysretro.joey64.video.Picture.sidesLabel(all, false))
