@@ -31,4 +31,8 @@
     <string name="settings_tab_saves_help">Auto save states, Continue on Play, backups, the data folder and importing from RetroArch.</string>
     <string name="settings_tab_video">Video</string>
     <string name="settings_tab_video_help">How the picture looks and which renderer and driver draw it, for every game or one.</string>
+    <string name="library_reading">Reading your games</string>
+    <string name="library_empty">No games here yet</string>
+    <string name="library_continue">Continue</string>
+    <string name="library_delete">Delete it</string>
 </resources>

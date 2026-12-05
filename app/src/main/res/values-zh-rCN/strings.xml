@@ -31,4 +31,8 @@
     <string name="settings_tab_saves_help">管理自动即时存档、启动时继续游戏、备份、数据文件夹及 RetroArch 导入。</string>
     <string name="settings_tab_video">画面</string>
     <string name="settings_tab_video_help">设置画面效果、渲染器和显卡驱动，可应用于所有游戏或单个游戏。</string>
+    <string name="library_reading">正在读取游戏</string>
+    <string name="library_empty">这里还没有游戏</string>
+    <string name="library_continue">继续</string>
+    <string name="library_delete">删除</string>
 </resources>

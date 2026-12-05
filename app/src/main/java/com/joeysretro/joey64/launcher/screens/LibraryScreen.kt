@@ -1,5 +1,6 @@
 package com.joeysretro.joey64.launcher.screens
 
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -209,7 +210,7 @@ fun LibraryScreen(model: LibraryModel, updateAsking: Boolean = false, onFzAgain:
         // New games appear as they're read; the bar says how far it has got.
         reading?.let { r ->
             Column(Modifier.padding(start = JoeyTheme.spacing.margin, top = 12.dp)) {
-                Text("Reading your games", style = JoeyTheme.type.note, color = c.textDim, modifier = Modifier.padding(bottom = 6.dp))
+                Text(stringResource(R.string.library_reading), style = JoeyTheme.type.note, color = c.textDim, modifier = Modifier.padding(bottom = 6.dp))
                 ProgressLine(r, width = 320.dp, centred = false)
             }
         }
@@ -262,7 +263,7 @@ fun LibraryScreen(model: LibraryModel, updateAsking: Boolean = false, onFzAgain:
         }
         // Taking the last game out of a collection from its own options empties the view: the grid
         // stays composed (empty), so the popup it holds stays up and B steps back through it.
-        if (list.isEmpty()) Text("No games here yet", style = JoeyTheme.type.note, color = c.textDim,
+        if (list.isEmpty()) Text(stringResource(R.string.library_empty), style = JoeyTheme.type.note, color = c.textDim,
             modifier = Modifier.padding(start = JoeyTheme.spacing.margin, top = 20.dp))
         // A new view starts at its first game.
         // The hint row says what the focused tile plays (approved mockup 2A, 2026-11-11).
@@ -617,7 +618,7 @@ private fun OfflinePopup(onOk: () -> Unit) {
         Column {
             PopupTitle("Go online to get box art")
             PromptText(AnnotatedString("Joey64 couldn't connect. Box art downloads by itself next time you're online."))
-            JoeyOption("OK", modifier = Modifier.initialFocus(), onClick = onOk)
+            JoeyOption(stringResource(R.string.action_ok), modifier = Modifier.initialFocus(), onClick = onOk)
         }
     }
 }
@@ -754,8 +755,8 @@ private fun RecoveryPopup(offer: LibraryModel.RecoveryOffer, onAnswer: (Boolean?
                 pop()
                 append(" has a recovery state from $ago before it closed. Carry on from there?")
             })
-            JoeyOption("Continue", modifier = Modifier.initialFocus()) { onAnswer(true) }
-            JoeyOption("Delete it") { onAnswer(false) }
+            JoeyOption(stringResource(R.string.library_continue), modifier = Modifier.initialFocus()) { onAnswer(true) }
+            JoeyOption(stringResource(R.string.library_delete)) { onAnswer(false) }
         }
     }
 }
