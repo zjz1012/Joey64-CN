@@ -430,4 +430,20 @@
     <string name="value_always_detail">从自动即时存档继续。</string>
     <string name="value_on_start_detail">启动游戏时，若存档有变化就备份</string>
     <string name="value_daily_detail">每款游戏每天最多备份一次</string>
+    <string name="vid_native">原生（1 倍）</string>
+    <string name="vid_native_help">320 × 240 · N64 原始尺寸，最准确也最快</string>
+    <string name="vid_two_help">640 × 480 · 适合 720p 屏幕</string>
+    <string name="vid_four_help">1280 × 960 · 适合 1080p 屏幕</string>
+    <string name="vid_eight_help">2560 × 1920 · 适合 4K 屏幕，需要高性能设备</string>
+    <string name="vid_slow_gpu">在此设备上，较吃性能的游戏采用 2 倍或更高分辨率时，可能无法全速运行。</string>
+    <string name="vid_landscape">横屏</string>
+    <string name="vid_portrait">竖屏</string>
+    <string name="vid_follow">跟随设备方向</string>
+    <string name="vid_stretch">拉伸至全屏</string>
+    <string name="vid_aspect_auto">通常为 4:3，开启宽屏后为 16:9</string>
+    <string name="vid_aspect_original">N64 原始画面比例</string>
+    <string name="vid_aspect_wide">适用于宽屏金手指和改版游戏</string>
+    <string name="vid_aspect_stretch">将画面横向拉伸以填满屏幕。</string>
+    <string name="vid_portrait_help">适合竖着使用的手机</string>
+    <string name="vid_follow_help">随设备一起旋转。</string>
 </resources>

@@ -432,4 +432,20 @@
     <string name="value_always_detail">Goes on from the auto save state.</string>
     <string name="value_on_start_detail">When a game starts and its save changed</string>
     <string name="value_daily_detail">At most one copy a day per game</string>
+    <string name="vid_native">Native (1x)</string>
+    <string name="vid_native_help">320 × 240 · the N64\'s own size: the most accurate and the fastest</string>
+    <string name="vid_two_help">640 × 480 · best for 720p screens</string>
+    <string name="vid_four_help">1280 × 960 · best for 1080p screens</string>
+    <string name="vid_eight_help">2560 × 1920 · best for 4K screens, strong devices only</string>
+    <string name="vid_slow_gpu">On this device 2x and higher can run below full speed in heavier games.</string>
+    <string name="vid_landscape">Landscape</string>
+    <string name="vid_portrait">Portrait</string>
+    <string name="vid_follow">Follow the device</string>
+    <string name="vid_stretch">Stretch to the screen</string>
+    <string name="vid_aspect_auto">4:3, or 16:9 when Widescreen is on</string>
+    <string name="vid_aspect_original">The N64\'s own shape</string>
+    <string name="vid_aspect_wide">For widescreen cheats and hacks</string>
+    <string name="vid_aspect_stretch">Fills the screen, the picture is pulled wider.</string>
+    <string name="vid_portrait_help">For phones held upright</string>
+    <string name="vid_follow_help">Turns with the device.</string>
 </resources>

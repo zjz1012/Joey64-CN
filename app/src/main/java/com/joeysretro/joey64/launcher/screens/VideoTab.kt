@@ -326,11 +326,11 @@ fun VideoTab(target: String?, onHints: (List<Hint>) -> Unit, onControl: (((Contr
             }
         }
         choiceKey != null -> VideoChoices.of(choiceKey).let { chs ->
-            com.joeysretro.joey64.launcher.components.PanelInfo(title, help, note = if (choiceKey == VideoKey.Resolution) resNote else null,
+            com.joeysretro.joey64.launcher.components.PanelInfo(title, help, note = if (choiceKey == VideoKey.Resolution) videoResolutionNote(resNote) else null,
                 noteAction = sharpLink.takeIf { choiceKey == VideoKey.Resolution }, choices =
                 chs.map { val bad = if (choiceKey == VideoKey.Driver) com.joeysretro.joey64.GpuRules.failedLabel(failedDrivers[it.value]) else null
                     val fastest = if (choiceKey == VideoKey.Driver && it.value == "auto") speedDetail(speedTried) else null
-                    com.joeysretro.joey64.launcher.components.PanelChoice(it.label, bad ?: fastest ?: it.detail, it.value == v[choiceKey], it.experimental, detailWarn = bad != null) }) { i ->
+                    com.joeysretro.joey64.launcher.components.PanelChoice(videoChoiceLabel(choiceKey, it.value), bad ?: fastest ?: videoChoiceDetail(choiceKey, it.value, it.detail), it.value == v[choiceKey], it.experimental, detailWarn = bad != null) }) { i ->
                 set(choiceKey, chs[i].value) }
         }
         focused == "ws" || focused == "fps" -> {
@@ -364,10 +364,10 @@ fun VideoTab(target: String?, onHints: (List<Hint>) -> Unit, onControl: (((Contr
             SectionLabel(stringResource(R.string.audit_video_picture))
             @Composable
             fun row(id: String, label: String, k: VideoKey) =
-                JoeyRow(label, Modifier.initialFocus(startRow == id), value = VideoChoices.label(k, v[k]), sideways = true,
+                JoeyRow(label, Modifier.initialFocus(startRow == id), value = videoChoiceLabel(k, v[k]), sideways = true,
                     dot = dot(k), onFocused = { if (it) focused = id }) { if (!panel.enter()) popup = VPopup.Choice(k, row = id) }
-            row("res", "Resolution", VideoKey.Resolution)
-            row("asp", "Aspect ratio", VideoKey.Aspect)
+            row("res", stringResource(R.string.audit_video_resolution), VideoKey.Resolution)
+            row("asp", stringResource(R.string.audit_video_aspect), VideoKey.Aspect)
             JoeyRow(stringResource(R.string.audit_video_crop), Modifier.initialFocus(startRow == "crop"), value = com.joeysretro.joey64.video.GameCrop.label(gameCode, v), sideways = true,
                 dot = dot(VideoKey.Crop, VideoKey.Trim), onFocused = { if (it) focused = "crop" }) {
                 if (onPicturePanel != null) onPicturePanel("crop") else popup = VPopup.Crop
@@ -378,11 +378,11 @@ fun VideoTab(target: String?, onHints: (List<Hint>) -> Unit, onControl: (((Contr
                 JoeyRow(if (k == ExtraKind.Widescreen) "Widescreen" else fpsTitle, Modifier.initialFocus(startRow == id), value = value,
                     enabled = enabled, sideways = true, dot = dot(key), experimental = true, onFocused = { if (it) focused = id }) { if (!panel.enter()) popup = VPopup.Extra(k) }
             }
-            row("int", "Integer scaling", VideoKey.Integer)
+            row("int", stringResource(R.string.audit_video_integer), VideoKey.Integer)
             // A TV is always landscape and has no camera hole (Android TV mockup 2026-11-09, screen 7).
             if (!remember { com.joeysretro.joey64.launcher.layout.Tv.isTv(context) }) {
-                row("ori", "Screen orientation", VideoKey.Orientation)
-                row("cut", "Fill the camera cutout", VideoKey.Cutout)
+                row("ori", stringResource(R.string.audit_video_orientation), VideoKey.Orientation)
+                row("cut", stringResource(R.string.audit_video_camera), VideoKey.Cutout)
             }
             SectionLabel(stringResource(R.string.audit_video_look))
             val colourDefault = COLOUR_ROW_KEYS.all { v[it] == it.default }
@@ -662,7 +662,7 @@ private fun ChoicePopup(k: VideoKey, current: String, sub: String? = null, noteA
                 if (user && choices.first { it.value.startsWith(com.joeysretro.joey64.video.UserDriver.PREFIX) } == ch)
                     com.joeysretro.joey64.launcher.components.SectionLabel("Added by you")
                 val lands = if (land != null && land != DRV_ADD_ROW && choices.any { it.value == land }) ch.value == land else on && land != DRV_ADD_ROW
-                JoeyRow(ch.label, Modifier.initialFocus(lands), detail = bad ?: (if (user && ch.value == already) "Already added" else null) ?: fastest ?: ch.detail,
+                JoeyRow(videoChoiceLabel(k, ch.value), Modifier.initialFocus(lands), detail = bad ?: (if (user && ch.value == already) "Already added" else null) ?: fastest ?: videoChoiceDetail(k, ch.value, ch.detail),
                     detailWarn = bad != null, experimental = ch.experimental,
                     value = if (user && !on) "added" else null,
                     trailing = if (on) { _ -> PickerTick() } else null) { if (user && onUserDriver != null) onUserDriver(ch.value) else onPick(ch.value) }
@@ -926,3 +926,51 @@ private fun LookPopup(current: String, onDismiss: () -> Unit, onPick: (String) -
 
 /** drvLand for the Add a driver… row (not a driver value). */
 private const val DRV_ADD_ROW = "+add"
+
+@Composable
+private fun videoResolutionNote(value: String?): String? =
+    if (value == com.joeysretro.joey64.video.ResNote.GPU) stringResource(R.string.vid_slow_gpu) else value
+
+@Composable
+private fun videoChoiceLabel(key: VideoKey, value: String): String {
+    val label = VideoChoices.label(key, value)
+    val res = when {
+        key == VideoKey.Resolution && value == "1" -> R.string.vid_native
+        key == VideoKey.Orientation && value == "landscape" -> R.string.vid_landscape
+        key == VideoKey.Orientation && value == "portrait" -> R.string.vid_portrait
+        key == VideoKey.Orientation && value == "auto" -> R.string.vid_follow
+        key == VideoKey.Aspect && value == "stretch" -> R.string.vid_stretch
+        label == "Auto" && value == "auto" -> R.string.value_auto
+        label == "On" && value == "on" -> R.string.value_on
+        label == "Off" && value == "off" -> R.string.value_off
+        else -> return label
+    }
+    return stringResource(res)
+}
+
+@Composable
+private fun videoChoiceDetail(key: VideoKey, value: String, fallback: String?): String? {
+    val res = when (key) {
+        VideoKey.Resolution -> when (value) {
+            "1" -> R.string.vid_native_help
+            "2" -> R.string.vid_two_help
+            "4" -> R.string.vid_four_help
+            "8" -> R.string.vid_eight_help
+            else -> return fallback
+        }
+        VideoKey.Aspect -> when (value) {
+            "auto" -> R.string.vid_aspect_auto
+            "4:3" -> R.string.vid_aspect_original
+            "16:9" -> R.string.vid_aspect_wide
+            "stretch" -> R.string.vid_aspect_stretch
+            else -> return fallback
+        }
+        VideoKey.Orientation -> when (value) {
+            "portrait" -> R.string.vid_portrait_help
+            "auto" -> R.string.vid_follow_help
+            else -> return fallback
+        }
+        else -> return fallback
+    }
+    return stringResource(res)
+}
