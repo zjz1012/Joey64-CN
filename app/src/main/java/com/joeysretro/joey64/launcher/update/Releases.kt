@@ -13,6 +13,7 @@ import org.json.JSONObject
  */
 object Releases {
     private val ASSET = Regex("""Joey64-v?(\d+(?:\.\d+)*)\.apk""", RegexOption.IGNORE_CASE)
+    private val CN_ASSET = Regex("""Joey64-CN-v?(\d+\.\d+\.\d+-cn\.\d+)\.apk""", RegexOption.IGNORE_CASE)
     /** An asset's `digest` (GitHub since 2025; older uploads have none). */
     private val DIGEST = Regex("sha256:([0-9a-fA-F]{64})")
 
@@ -28,15 +29,15 @@ object Releases {
         val testing: Boolean get() = isTesting(version)
     }
 
-    fun isTesting(version: String) = version.split('.').size >= 4
+    fun isTesting(version: String) = '-' !in version && version.split('.').size >= 4
 
     /** The APK in one release object, or null when it has none. */
-    fun parse(release: JSONObject): Release? {
+    fun parse(release: JSONObject, cn: Boolean = false): Release? {
         if (release.optBoolean("draft")) return null
         val assets = release.optJSONArray("assets") ?: return null
         for (i in 0 until assets.length()) {
             val a = assets.optJSONObject(i) ?: continue
-            val v = ASSET.matchEntire(a.optString("name"))?.groupValues?.get(1) ?: continue
+            val v = (if (cn) CN_ASSET else ASSET).matchEntire(a.optString("name"))?.groupValues?.get(1) ?: continue
             val url = a.optString("browser_download_url").ifEmpty { continue }
             return Release(v, ReleaseNotes.plain(release.optString("body")), url, a.optLong("size"),
                 DIGEST.matchEntire(a.optString("digest"))?.groupValues?.get(1)?.lowercase())
@@ -50,9 +51,10 @@ object Releases {
      * with testing builds on, where the newest of them counts, pre-release or not.
      */
     fun newer(json: String, installed: String, testing: Boolean): Release? {
-        val newest = if (!testing) parse(JSONObject(json)) else {
+        val cn = "-cn." in installed
+        val newest = if (!testing) parse(JSONObject(json), cn) else {
             val all = JSONArray(json)
-            (0 until all.length()).mapNotNull { all.optJSONObject(it)?.let(::parse) }
+            (0 until all.length()).mapNotNull { all.optJSONObject(it)?.let { release -> parse(release, cn) } }
                 .maxWithOrNull { a, b -> compare(a.version, b.version) }
         } ?: return null
         return newest.takeIf { compare(it.version, installed) > 0 }
@@ -60,13 +62,15 @@ object Releases {
 
     /** Dotted-number compare: "0.2.10" > "0.2.9", "0.2.0.1" > "0.2.0", "0.3" > "0.2.99". */
     fun compare(a: String, b: String): Int {
-        val pa = a.split('.').map { it.toIntOrNull() ?: 0 }
-        val pb = b.split('.').map { it.toIntOrNull() ?: 0 }
+        val pa = a.substringBefore('-').split('.').map { it.toIntOrNull() ?: 0 }
+        val pb = b.substringBefore('-').split('.').map { it.toIntOrNull() ?: 0 }
         for (i in 0 until maxOf(pa.size, pb.size)) {
             val d = pa.getOrElse(i) { 0 }.compareTo(pb.getOrElse(i) { 0 })
             if (d != 0) return d
         }
-        return 0
+        val cnA = a.substringAfter("-cn.", "").toIntOrNull() ?: 0
+        val cnB = b.substringAfter("-cn.", "").toIntOrNull() ?: 0
+        return cnA.compareTo(cnB)
     }
 
     /** "28 MB", as the popups count. */

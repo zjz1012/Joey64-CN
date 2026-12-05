@@ -94,12 +94,12 @@ android {
     ndkVersion = "27.3.13750724"
 
     defaultConfig {
-        applicationId = "com.joeysretro.joey64"
+        applicationId = "io.github.zjz1012.joey64cn"
         minSdk = 29
         // Android 16 (API 36), Google Play's minimum since 2026-08-31 (Joey64 isn't on Play; kept, Joey 2026-11-16).
         targetSdk = 36
         versionCode = 21
-        versionName = "0.2.12"
+        versionName = "0.2.12-cn.1"
         ndk { abiFilters += "arm64-v8a" }
         // 16 KB page alignment for the host and the driver hooks (devices with 16 KB pages can't load 4 KB-aligned
         // libraries; NDK 27 still links at 4 KB by default). The core and librashader get theirs in their own builds.

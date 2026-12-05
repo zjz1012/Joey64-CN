@@ -11,6 +11,17 @@ class ReleasesTest {
         """{"tag_name":"v$tag","prerelease":$pre,"draft":$draft,"body":"$notes","assets":[""" +
             (if (asset == null) "" else """{"name":"$asset","size":1234,"browser_download_url":"https://example.test/$asset"}""") + "]}"
 
+    @Test fun comparesAndFiltersCnReleases() {
+        assertTrue(Releases.compare("0.2.12-cn.10", "0.2.12-cn.9") > 0)
+        assertTrue(Releases.compare("0.2.13-cn.1", "0.2.12-cn.99") > 0)
+        assertEquals("0.2.12-cn.2", Releases.newer(
+            release("0.2.12-cn.2", "Joey64-CN-0.2.12-cn.2.apk"), "0.2.12-cn.1", testing = false
+        )?.version)
+        assertEquals(null, Releases.newer(
+            release("0.2.13", "Joey64-0.2.13.apk"), "0.2.12-cn.1", testing = false
+        ))
+    }
+
     @Test fun comparesNumbersNotText() {
         assertTrue(Releases.compare("0.2.10", "0.2.9") > 0)
         assertTrue(Releases.compare("0.2.0.1", "0.2.0") > 0)
