@@ -116,5 +116,12 @@ private fun localizedHint(action: String): String = when (action) {
     "Type" -> stringResource(R.string.collection_type)
     "Cancel" -> stringResource(R.string.pause_cancel)
     "Save" -> stringResource(R.string.pause_save_hint)
+    "OK" -> stringResource(R.string.net_room_ok)
+    "Join" -> stringResource(R.string.net_room_join)
+    "Delete" -> stringResource(R.string.net_room_delete)
+    "Host" -> stringResource(R.string.net_room_hint_host)
+    "Move a player" -> stringResource(R.string.net_room_hint_move_player)
+    "Close the room" -> stringResource(R.string.net_room_close)
+    "Leave" -> stringResource(R.string.net_room_hint_leave)
     else -> action
 }

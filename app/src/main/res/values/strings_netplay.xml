@@ -62,4 +62,27 @@
     <string name="net_room_host_device">%1$s · host</string>
     <string name="net_room_waiting_host">Waiting for %1$s to start the game</string>
     <string name="net_room_guest_save">You\'ll play with %1$s\'s save and settings.</string>
+    <string name="net_room_your_copy">Your copy</string>
+    <string name="net_room_file">File</string>
+    <string name="net_room_game_ended">The netplay game ended</string>
+    <string name="net_room_connection_lost">Joey64 lost the connection to the room. The room may have closed, or the Wi-Fi dropped.</string>
+    <string name="net_room_closed_by_host">The host closed the room.</string>
+    <string name="net_room_full_named">Couldn\'t join %1$s\'s room</string>
+    <string name="net_room_full">Couldn\'t join the room</string>
+    <string name="net_room_full_help">The room has no place for you: all its players are taken. If someone left, %1$s can free their place on the room screen, then join again.</string>
+    <string name="net_room_retry">Try again</string>
+    <string name="net_room_unreachable_named">Couldn\'t reach %1$s\'s room</string>
+    <string name="net_room_unreachable">Couldn\'t reach the room</string>
+    <string name="net_room_no_answer">That room didn\'t answer. It may have just closed.</string>
+    <string name="net_room_router_named">The code is right, but %1$s\'s router isn\'t letting players from outside in. On the same Wi-Fi as %1$s, it works.</string>
+    <string name="net_room_router">The code is right, but the host\'s router isn\'t letting players from outside in. On the same Wi-Fi as the host, it works.</string>
+    <string name="net_room_mismatch">Your copy doesn\'t match the host\'s</string>
+    <string name="net_room_mismatch_help">Everyone needs the same copy of %1$s or the games fall out of step.</string>
+    <string name="net_room_both_copies">The host has %1$s; yours is %2$s.</string>
+    <string name="net_room_missing_copy">The host has %1$s, which isn\'t in your library.</string>
+    <string name="net_room_own_copy">Yours is %1$s.</string>
+    <string name="net_room_details">Details</string>
+    <string name="net_room_hint_host">Host</string>
+    <string name="net_room_hint_move_player">Move a player</string>
+    <string name="net_room_hint_leave">Leave</string>
 </resources>

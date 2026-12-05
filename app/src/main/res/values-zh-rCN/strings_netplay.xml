@@ -62,4 +62,27 @@
     <string name="net_room_host_device">%1$s · 房主</string>
     <string name="net_room_waiting_host">正在等待 %1$s 开始游戏</string>
     <string name="net_room_guest_save">你将使用 %1$s 的存档和设置。</string>
+    <string name="net_room_your_copy">你的游戏文件</string>
+    <string name="net_room_file">文件</string>
+    <string name="net_room_game_ended">联机游戏已结束</string>
+    <string name="net_room_connection_lost">Joey64 已与房间断开连接。房间可能已关闭，或 Wi-Fi 已断开。</string>
+    <string name="net_room_closed_by_host">房主已关闭房间。</string>
+    <string name="net_room_full_named">无法加入 %1$s 的房间</string>
+    <string name="net_room_full">无法加入房间</string>
+    <string name="net_room_full_help">房间已满。如果有人已经离开，%1$s 可以在房间界面腾出位置，你再尝试加入。</string>
+    <string name="net_room_retry">重试</string>
+    <string name="net_room_unreachable_named">无法连接 %1$s 的房间</string>
+    <string name="net_room_unreachable">无法连接房间</string>
+    <string name="net_room_no_answer">房间没有响应，可能刚刚关闭。</string>
+    <string name="net_room_router_named">房间码有效，但 %1$s 的路由器不允许外部玩家连接。请连接与 %1$s 相同的 Wi-Fi。</string>
+    <string name="net_room_router">房间码有效，但房主的路由器不允许外部玩家连接。请连接与房主相同的 Wi-Fi。</string>
+    <string name="net_room_mismatch">你的游戏文件与房主的不同</string>
+    <string name="net_room_mismatch_help">所有玩家必须使用相同的 %1$s 游戏文件，否则游戏会失去同步。</string>
+    <string name="net_room_both_copies">房主使用 %1$s，你使用 %2$s。</string>
+    <string name="net_room_missing_copy">房主使用的 %1$s 在你的游戏库中不存在。</string>
+    <string name="net_room_own_copy">你使用的是 %1$s。</string>
+    <string name="net_room_details">详情</string>
+    <string name="net_room_hint_host">创建房间</string>
+    <string name="net_room_hint_move_player">移动玩家</string>
+    <string name="net_room_hint_leave">离开</string>
 </resources>
