@@ -219,6 +219,7 @@ private const val SPEED_RW = "speed_rw"
 private const val SPEED_RW_BACK = "speed_rw_back"
 
 /** The Speed group's panel (emuspeed_mock): its help, which button turns it on, and the choices of a mode row. */
+@Composable
 private fun speedInfo(id: String, h: com.joeysretro.joey64.controls.Hotkeys, game: Boolean, sameForAll: String,
                       set: ((com.joeysretro.joey64.controls.Hotkeys) -> com.joeysretro.joey64.controls.Hotkeys) -> Unit):
     com.joeysretro.joey64.launcher.components.PanelInfo {

@@ -397,10 +397,12 @@ fun PausePopup(screen: PauseScreen, title: String, saveSlotName: String, now: Lo
                 // PopupTitle's layout, with the Casual part brighter as drawn.
                 Column(Modifier.padding(horizontal = JoeyTheme.spacing.rowPadH).padding(bottom = 6.dp)) {
                     Text(stringResource(R.string.pause_restart_prompt), style = JoeyTheme.type.popupTitle, color = JoeyTheme.colors.text)
+                    val restartPrefix = stringResource(R.string.pause_restart_hardcore_prefix, screen.subtitle)
+                    val restartEmphasis = stringResource(R.string.pause_restart_casual_emphasis)
                     Text(buildAnnotatedString {
-                        append(stringResource(R.string.pause_restart_hardcore_prefix, screen.subtitle))
+                        append(restartPrefix)
                         withStyle(SpanStyle(color = JoeyTheme.colors.text, fontWeight = FontWeight.SemiBold)) {
-                            append(stringResource(R.string.pause_restart_casual_emphasis))
+                            append(restartEmphasis)
                         }
                     }, style = JoeyTheme.type.note, color = JoeyTheme.colors.textDim)
                 }
