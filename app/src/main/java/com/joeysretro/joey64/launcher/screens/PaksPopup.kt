@@ -1,5 +1,7 @@
 package com.joeysretro.joey64.launcher.screens
 
+import com.joeysretro.joey64.R
+import androidx.compose.ui.res.stringResource
 import android.content.Context
 import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
@@ -91,7 +93,7 @@ fun PaksPopup(saveName: String, gameTitle: String, onDismiss: () -> Unit) {
     when (val k = card) {
         is PaksCard.Choice -> {
             val setup = shown.players[k.player]
-            ChoicePopup("Player ${k.player + 1} pak", "What's in the back of the controller.", Pak.entries.map {
+            ChoicePopup(stringResource(R.string.pad_player_pak, k.player + 1), stringResource(R.string.pad_pak_help), Pak.entries.map {
                 val noRumble = it == Pak.Rumble && cpOnly
                 Choice(pakValue(it, auto), if (noRumble) NO_RUMBLE else pakDetail(it), it == setup.pak, enabled = !noRumble)
             }, { toList(k.player) }) { i ->
@@ -146,16 +148,16 @@ fun PaksPopup(saveName: String, gameTitle: String, onDismiss: () -> Unit) {
         val landing = LocalFocusLanding.current
         LaunchedEffect(Unit) { landing?.arm() }
         Column {
-            PopupTitle("Paks", "This game's paks. A dot is this game's own; the rest follow Global. Rumble and strength stay in Controls.")
+            PopupTitle(stringResource(R.string.pause_paks), stringResource(R.string.pad_paks_help))
             for (i in 0..3) {
                 val setup = shown.players[i]
                 val none = setup.device == DeviceChoice.None
-                val value = if (none) "None" else {
+                val value = if (none) stringResource(R.string.pad_none) else {
                     val v = if (setup.pak == Pak.Rumble && cpOnly) "Controller Pak · no rumble here" else pakValue(setup.pak, auto, setup)
                     "$v  ›"
                 }
-                JoeyRow("Player ${i + 1}", Modifier.initialFocus(i == back), value = value,
-                    detail = if (none) "No controller" else deviceName(setup.device),
+                JoeyRow(stringResource(R.string.pad_player, i + 1), Modifier.initialFocus(i == back), value = value,
+                    detail = if (none) stringResource(R.string.pad_no_pad) else if (setup.device == DeviceChoice.BuiltIn) stringResource(R.string.pad_builtin) else deviceName(setup.device),
                     enabled = !none, dot = !none && "Pak" in editor.changed(i),
                     onFocused = { if (it) focused = i }) { if (!none) card = PaksCard.Choice(i) }
             }

@@ -1,5 +1,6 @@
 package com.joeysretro.joey64.launcher.screens
 
+import androidx.compose.ui.res.stringResource
 import com.joeysretro.joey64.launcher.components.PopupRows
 import com.joeysretro.joey64.launcher.components.TwoColumns
 import android.view.KeyEvent
@@ -417,7 +418,7 @@ private fun ControlsContent(game: String?, gameTitle: String?, inGame: Boolean, 
             // Hotkeys is the fifth tab, after Player 4 (Joey 2026-11-11): the same for every game and player.
             com.joeysretro.joey64.launcher.components.TabRow(TAB_COUNT, tabNow(), Modifier.padding(top = 6.dp).tabScroll(rememberScrollState()),
                 onFocused = { if (it) focused = "tabs" }, entry = tabsEntry, onPick = { i -> if (i != tabNow()) openTab(i) }) { i, m ->
-                TabChip(when (i) { HOTKEYS_TAB -> "Hotkeys"; CONNECTING_TAB -> "Connecting"; else -> "Player ${i + 1}" }, i == tabNow(), m)
+                TabChip(when (i) { HOTKEYS_TAB -> stringResource(R.string.pad_hotkeys); CONNECTING_TAB -> stringResource(R.string.pad_connecting); else -> stringResource(R.string.pad_player, i + 1) }, i == tabNow(), m)
             }
             if (connectingOpen) {
                 ConnectingPage(store, focused, ctlHints, onHints, connectVer) { focused = it }
@@ -426,11 +427,11 @@ private fun ControlsContent(game: String?, gameTitle: String?, inGame: Boolean, 
             } else {
             // C3: 12 dp apart and 12 under the tabs, so a focused chip's or tab's outline stays off its neighbours.
             Row(Modifier.padding(top = 12.dp, bottom = 2.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                PageChip("Auto map", R.drawable.ic_wand, onFocused = { if (it) focused = "chipAuto" }) { if (!off) popup = Popup.AutoConfirm }
-                PageChip("View controller", R.drawable.ic_eye, onFocused = { if (it) focused = "chipView" }) { popup = Popup.Diagram }
-                PageChip("Profiles", R.drawable.ic_bookmark, onFocused = { if (it) focused = "chipProfiles" }) { if (!off) popup = Popup.Profiles }
+                PageChip(stringResource(R.string.pad_auto_map), R.drawable.ic_wand, onFocused = { if (it) focused = "chipAuto" }) { if (!off) popup = Popup.AutoConfirm }
+                PageChip(stringResource(R.string.pad_view_pad), R.drawable.ic_eye, onFocused = { if (it) focused = "chipView" }) { popup = Popup.Diagram }
+                PageChip(stringResource(R.string.pad_profiles), R.drawable.ic_bookmark, onFocused = { if (it) focused = "chipProfiles" }) { if (!off) popup = Popup.Profiles }
                 // Touch controls are Player 1's (approved mockup 2026-11-09, screen 7).
-                if (player == 0 && remember { com.joeysretro.joey64.launcher.layout.Tv.hasTouch(context) }) PageChip("Touch controls", R.drawable.ic_hand_click, modifier = Modifier.initialFocus(focused == "chipTouch"),
+                if (player == 0 && remember { com.joeysretro.joey64.launcher.layout.Tv.hasTouch(context) }) PageChip(stringResource(R.string.pad_touch), R.drawable.ic_hand_click, modifier = Modifier.initialFocus(focused == "chipTouch"),
                     onFocused = { if (it) focused = "chipTouch" }) { touchOpen = true; focused = com.joeysretro.joey64.touch.TouchSettings.ROW_SHOW }
             }
             // One list with the panel beside it (approved 2026-11-11): the focused row's help, and the choices of
@@ -462,7 +463,7 @@ private fun ControlsContent(game: String?, gameTitle: String?, inGame: Boolean, 
                 SectionLabel("Controller")
                 JoeyRow("Controller", Modifier.initialFocus(focused == "Controller"), value = deviceName(setup.device) + (if (stickless) " · no sticks" else "") + "  ›", sideways = true,
                     onFocused = { if (it) focused = "Controller" }) { popup = Popup.Controller }
-                SectionLabel("Buttons")
+                SectionLabel(stringResource(R.string.pad_buttons))
                 for (b in N64Button.BUTTONS) BindingRow(b, b.label, setup, face, cn, off, b.name in changed, { focused = it }) { onButton(b) }
                 SectionLabel("D-pad and C buttons")
                 for ((key, label, dirs) in listOf(Triple(DPAD, "D-pad", N64Button.DPAD), Triple(CGROUP, "C buttons", N64Button.C))) {
@@ -640,7 +641,7 @@ private fun ControlsContent(game: String?, gameTitle: String?, inGame: Boolean, 
                 edit { editor.set(player, setup.copy(feel = choices[i].second)) }; popup = Popup.StickFeel(p.row)
             }
         }
-        Popup.PakChoice -> ChoicePopup("Player ${player + 1} pak", "What's in the back of the controller.",
+        Popup.PakChoice -> ChoicePopup(stringResource(R.string.pad_player_pak, player + 1), stringResource(R.string.pad_pak_help),
             Pak.entries.map {
                 // Transfer Pak is set for one game: each game needs its own Game Boy game (screen 2).
                 val oneGame = it == Pak.Transfer && target == null
@@ -916,12 +917,22 @@ private fun withHold(setup: PlayerSetup, code: Int?, face: AutoMap.FaceCodes?): 
     return s.copy(cHold = code?.let { PadInput.Key(it) })
 }
 
-internal fun pakValue(p: Pak, auto: Pak?, setup: PlayerSetup? = null) = when {
-    p == Pak.Auto && auto != null -> "Auto · ${auto.label}"
-    // "Transfer Pak · Pokémon Gold (USA)" on the page (approved paks mockup screen 4a).
-    p == Pak.Transfer && setup != null -> "Transfer Pak · " + (setup.gbGame?.let { GameBoyFiles.title(it.name) } ?: "No game")
-    else -> p.label
+@Composable
+internal fun pakValue(p: Pak, auto: Pak?, setup: PlayerSetup? = null): String = when {
+    p == Pak.Auto && auto != null -> stringResource(R.string.pad_auto) + " · " + pakName(auto)
+    p == Pak.Transfer && setup != null -> pakName(p) + " · " +
+        (setup.gbGame?.let { GameBoyFiles.title(it.name) } ?: stringResource(R.string.pad_no_game))
+    else -> pakName(p)
 }
+
+@Composable
+private fun pakName(p: Pak): String = stringResource(when (p) {
+    Pak.Auto -> R.string.pad_auto
+    Pak.Controller -> R.string.pad_controller_pak
+    Pak.Rumble -> R.string.pad_rumble_pak
+    Pak.Transfer -> R.string.pad_transfer_pak
+    Pak.None -> R.string.pad_none
+})
 
 /**
  * Whether Rumble strength can do anything for [setup]'s motor: Android sets the strength only on motors with amplitude
@@ -941,13 +952,14 @@ private fun rumbleStrengthWorks(context: android.content.Context, dev: android.v
 /** A Controller-Pak-only game's greyed Rumble Pak (PakDb.resolve). */
 internal const val NO_RUMBLE ="This game has no Rumble Pak support: it gets the Controller Pak."
 
-internal fun pakDetail(p: Pak) = when (p) {
-    Pak.Auto -> "The Rumble Pak for games that use one, the Transfer Pak for Pokémon Stadium, else the Controller Pak"
-    Pak.Controller -> "For games that save to the pak"
-    Pak.Rumble -> "Vibrates the controller, or this device."
-    Pak.Transfer -> "Reads a Game Boy game, for the Pokémon Stadium games."
-    Pak.None -> "Nothing in the back of the controller"
-}
+@Composable
+internal fun pakDetail(p: Pak): String = stringResource(when (p) {
+    Pak.Auto -> R.string.pad_auto_detail
+    Pak.Controller -> R.string.pad_controller_detail
+    Pak.Rumble -> R.string.pad_rumble_detail
+    Pak.Transfer -> R.string.pad_transfer_detail
+    Pak.None -> R.string.pad_none_detail
+})
 
 private fun clearRow(editor: ControlsEditor, p: Int, row: String) {
     val s = editor.shown.players[p]
