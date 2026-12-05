@@ -1,5 +1,7 @@
 package com.joeysretro.joey64.onscreen
 
+import androidx.annotation.StringRes
+import com.joeysretro.joey64.R
 import com.joeysretro.joey64.launcher.ingame.InGamePopup.Kind as K
 import android.content.Context
 import com.joeysretro.joey64.JLog
@@ -9,39 +11,39 @@ import org.json.JSONObject
 import java.io.File
 
 /** Settings › On screen › Stats (approved Stats overlay mockup, 2026-11-07: scratchpad build_stats.py). */
-enum class StatsMode(val label: String, val detail: String) {
-    Off("Off", "Nothing over the game"),
-    Simple("Simple", "FPS and speed, one line"),
-    Full("Full", "Speed, frame times, load, battery, heat, RAM, device"),
-    Custom("Custom", "The lines you pick");
+enum class StatsMode(val label: String, @StringRes val labelRes: Int, val detail: String, @StringRes val detailRes: Int?) {
+    Off("Off", R.string.value_off, "Nothing over the game", R.string.value_off_detail),
+    Simple("Simple", R.string.value_simple, "FPS and speed, one line", R.string.value_simple_detail),
+    Full("Full", R.string.value_full, "Speed, frame times, load, battery, heat, RAM, device", R.string.value_full_detail),
+    Custom("Custom", R.string.value_custom, "The lines you pick", R.string.value_custom_detail);
 
     /** The hotkey's step: Off, Simple, Full, Custom, then Off again. */
     val next: StatsMode get() = entries[(ordinal + 1) % entries.size]
 }
 
-enum class StatsCorner(val label: String, val spot: PopupSpot) {
-    TopRight("Top right", PopupSpot.TopRight), TopLeft("Top left", PopupSpot.TopLeft),
-    BottomRight("Bottom right", PopupSpot.BottomRight), BottomLeft("Bottom left", PopupSpot.BottomLeft);
+enum class StatsCorner(val label: String, @StringRes val labelRes: Int, val spot: PopupSpot) {
+    TopRight("Top right", R.string.value_tr, PopupSpot.TopRight), TopLeft("Top left", R.string.value_tl, PopupSpot.TopLeft),
+    BottomRight("Bottom right", R.string.value_br, PopupSpot.BottomRight), BottomLeft("Bottom left", R.string.value_bl, PopupSpot.BottomLeft);
 
     val top get() = this == TopRight || this == TopLeft
     val left get() = this == TopLeft || this == BottomLeft
 }
 
 /** Text size in sp: the mockup's 11, 13 and 15 px at its 870 px screen. */
-enum class StatsSize(val label: String, val sp: Float) { Small("Small", 11f), Medium("Medium", 13f), Large("Large", 15f) }
+enum class StatsSize(val label: String, @StringRes val labelRes: Int, val sp: Float) { Small("Small", R.string.value_small, 11f), Medium("Medium", R.string.value_medium, 13f), Large("Large", R.string.value_large, 15f) }
 
 /**
  * Layout (approved stats mockup 2, 2026-11-10: scratchpad build_stats2.py): Auto puts the stats down the black bar
  * beside the picture when it is wide enough, else in the corner.
  */
-enum class StatsLayout(val label: String, val detail: String) {
-    Auto("Auto", "Down the side when the picture leaves room, else in the corner"),
-    Side("Down the side", "One stat a line"),
-    Corner("In the corner", "Several stats a line"),
+enum class StatsLayout(val label: String, @StringRes val labelRes: Int, val detail: String, @StringRes val detailRes: Int?) {
+    Auto("Auto", R.string.value_auto, "Down the side when the picture leaves room, else in the corner", R.string.value_auto_detail),
+    Side("Down the side", R.string.value_side, "One stat a line", R.string.value_side_detail),
+    Corner("In the corner", R.string.value_corner, "Several stats a line", R.string.value_corner_detail),
 }
 
 /** Graph (approved stats mockup 2): the frame times as a line (default) or bars. */
-enum class StatsGraph(val label: String) { Line("Line"), Bars("Bars") }
+enum class StatsGraph(val label: String, @StringRes val labelRes: Int) { Line("Line", R.string.value_line), Bars("Bars", R.string.value_bars) }
 
 /** The eleven lines of What it shows (Full is all eleven). Game settings: approved stats mockup 2, 2026-11-10. */
 enum class StatsLine(val label: String) {

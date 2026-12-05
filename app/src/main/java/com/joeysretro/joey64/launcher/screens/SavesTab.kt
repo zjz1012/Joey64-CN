@@ -159,11 +159,11 @@ fun SavesTab(onHints: (List<Hint>) -> Unit, onImport: () -> Unit, modifier: Modi
                 sideways = true, onFocused = { if (it) focused = key }) { if (!busy) open() }
         run {
             SectionLabel(stringResource(R.string.audit_save_quit_section))
-            row("quit", stringResource(R.string.audit_save_auto_quit), if (o.saveOnQuit) "On" else "Off") { set(o.copy(saveOnQuit = !o.saveOnQuit)) }
-            row("cont", stringResource(R.string.audit_save_continue), o.continueOnPlay.label + "  ›") { if (!panel.enter()) popup = "cont" }
+            row("quit", stringResource(R.string.audit_save_auto_quit), stringResource(if (o.saveOnQuit) R.string.value_on else R.string.value_off)) { set(o.copy(saveOnQuit = !o.saveOnQuit)) }
+            row("cont", stringResource(R.string.audit_save_continue), stringResource(o.continueOnPlay.labelRes) + "  ›") { if (!panel.enter()) popup = "cont" }
             row("keep", stringResource(R.string.audit_save_keep), "${o.quitSaves}  ›") { if (!panel.enter()) popup = "keep" }
             SectionLabel(stringResource(R.string.audit_save_backups))
-            row("bk", stringResource(R.string.audit_save_backup), o.backups.label + "  ›") { popup = "bk" }
+            row("bk", stringResource(R.string.audit_save_backup), stringResource(o.backups.labelRes) + "  ›") { popup = "bk" }
             SectionLabel(stringResource(R.string.audit_save_data))
             row("backup", stringResource(R.string.audit_save_backup_app), "›") { popup = "backup" }
             row("restore", stringResource(R.string.audit_save_restore), "›") { openZip.launch(arrayOf("application/zip", "application/octet-stream")) }
@@ -177,7 +177,7 @@ fun SavesTab(onHints: (List<Hint>) -> Unit, onImport: () -> Unit, modifier: Modi
 
     val close = { popup = null }
     when (popup) {
-        "cont" -> ChoiceList(stringResource(R.string.audit_save_continue), ContinueOnPlay.entries.map { Triple(it.label, it.detail, it == o.continueOnPlay) }, close,
+        "cont" -> ChoiceList(stringResource(R.string.audit_save_continue), ContinueOnPlay.entries.map { Triple(stringResource(it.labelRes), it.detailRes?.let { id -> stringResource(id) }, it == o.continueOnPlay) }, close,
             sub = "When a game has an auto save state, Play:") { set(o.copy(continueOnPlay = ContinueOnPlay.entries[it])); popup = null }
         "keep" -> ChoiceList(stringResource(R.string.audit_save_keep), SavesOptions.QUIT_SAVES.map { Triple("$it", if (it == 1) "Each quit replaces the last." else null, it == o.quitSaves) }, close,
             sub = "Each quit keeps the ones before, newest first. Continue loads the newest.") { set(o.copy(quitSaves = SavesOptions.QUIT_SAVES[it])); popup = null }
@@ -275,7 +275,7 @@ private fun BackupsPopup(o: SavesOptions, fromKeep: Boolean, onDismiss: () -> Un
     JoeyDialog(onDismiss = onDismiss, hints = listOf(Hint("A", "Select"), Hint("B", "Close")), width = 470.dp) {
         Column {
             PopupTitle(stringResource(R.string.audit_save_backup), "Copies of each game's in-game save into backups/.")
-            for (w in BackupWhen.entries) JoeyRow(w.label, Modifier.initialFocus(!fromKeep && w == o.backups), detail = w.detail.ifEmpty { null },
+            for (w in BackupWhen.entries) JoeyRow(stringResource(w.labelRes), Modifier.initialFocus(!fromKeep && w == o.backups), detail = w.detailRes?.let { stringResource(it) },
                 trailing = if (w == o.backups) { _ -> PickerTick() } else null) { onPick(w) }
             PopupDivider()
             JoeyRow("Copies to keep", Modifier.initialFocus(fromKeep), value = "${o.backupsKeep}  ›", detail = "Per game, oldest removed first", onClick = onKeep)
