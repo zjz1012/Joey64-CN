@@ -275,7 +275,7 @@ fun PausePopup(screen: PauseScreen, title: String, saveSlotName: String, now: Lo
     }
     if (screen is PauseScreen.Achievements) {
         com.joeysretro.joey64.launcher.screens.InGameAchievements(title, screen.focusId, focusBoard = screen.board,
-            backLabel = if (screen.toGame) "Back to the game" else "Back to pause menu") { actions.closeAchievements() }
+            backLabel = if (screen.toGame) stringResource(R.string.pause_back_game) else stringResource(R.string.pause_back_pause)) { actions.closeAchievements() }
         return
     }
     if (screen is PauseScreen.Disconnected) { DisconnectedPopup(screen, actions); return }
@@ -289,12 +289,11 @@ fun PausePopup(screen: PauseScreen, title: String, saveSlotName: String, now: Lo
     if (screen is PauseScreen.GpuTry || screen is PauseScreen.GpuNone) { GpuTrialPopup(screen, actions); return }
     if (screen is PauseScreen.HardcoreOn) {
         // Takes the menu's place (one card at a time); Cancel and B go back to the menu's Hardcore row.
-        JoeyDialog(onDismiss = { actions.hardcoreOn(false) }, hints = listOf(Hint("A", "Select"), Hint("B", "Cancel")), width = 470.dp) {
+        JoeyDialog(onDismiss = { actions.hardcoreOn(false) }, hints = listOf(Hint("A", stringResource(R.string.audio_select)), Hint("B", stringResource(R.string.pause_cancel))), width = 470.dp) {
             Column {
-                PopupTitle("Turn on Hardcore?", "${com.joeysretro.joey64.launcher.components.gameName(title)} restarts from the start. " +
-                    "Anything not saved in the game is lost. Your save states stay.")
-                com.joeysretro.joey64.launcher.components.JoeyRow("Cancel", Modifier.initialFocus(), detail = "Keep playing in Casual.") { actions.hardcoreOn(false) }
-                com.joeysretro.joey64.launcher.components.JoeyRow("Restart in Hardcore") { actions.hardcoreOn(true) }
+                PopupTitle(stringResource(R.string.pause_hardcore_confirm), stringResource(R.string.pause_hardcore_confirm_detail, com.joeysretro.joey64.launcher.components.gameName(title)))
+                com.joeysretro.joey64.launcher.components.JoeyRow(stringResource(R.string.pause_cancel), Modifier.initialFocus(), detail = stringResource(R.string.pause_casual_keep)) { actions.hardcoreOn(false) }
+                com.joeysretro.joey64.launcher.components.JoeyRow(stringResource(R.string.pause_hardcore_restart)) { actions.hardcoreOn(true) }
             }
         }
         return
@@ -305,7 +304,7 @@ fun PausePopup(screen: PauseScreen, title: String, saveSlotName: String, now: Lo
         return
     }
     if (screen is PauseScreen.NoSpace) {
-        JoeyDialog(onDismiss = { actions.closeNoSpace() }, hints = listOf(Hint("A", "OK"), Hint("B", "Back to game")), width = 470.dp) {
+        JoeyDialog(onDismiss = { actions.closeNoSpace() }, hints = listOf(Hint("A", stringResource(R.string.action_ok)), Hint("B", stringResource(R.string.pause_back_to_game))), width = 470.dp) {
             Column {
                 PopupTitle(com.joeysretro.joey64.saves.NoSpace.TITLE, screen.text)
                 JoeyOption(stringResource(R.string.action_ok), Modifier.initialFocus()) { actions.closeNoSpace() }
@@ -319,11 +318,11 @@ fun PausePopup(screen: PauseScreen, title: String, saveSlotName: String, now: Lo
     // The slot the picker's focus is on: Auto while saving has no A (it's dimmed, quitting writes it).
     var pickerAt by androidx.compose.runtime.remember(picker) { androidx.compose.runtime.mutableIntStateOf(picker?.focus ?: -1) }
     val hints = when {
-        restart != null -> listOf(Hint("A", "Select"), Hint("B", "Later"))
-        picker == null -> listOf(Hint("A", "Select"), Hint("B", "Resume"))
-        pickerAt == PauseScreen.Picker.UNDO_ROW -> listOf(Hint("A", "Undo"), Hint("B", "Back"))
-        picker.save && com.joeysretro.joey64.states.StateSlots.isAuto(pickerAt) -> listOf(Hint("D-pad", "Move"), Hint("B", "Back"))
-        else -> listOf(Hint("A", if (picker.save) "Save" else "Load"), Hint("D-pad", "Move"), Hint("B", "Back"))
+        restart != null -> listOf(Hint("A", stringResource(R.string.audio_select)), Hint("B", stringResource(R.string.pause_later)))
+        picker == null -> listOf(Hint("A", stringResource(R.string.audio_select)), Hint("B", stringResource(R.string.pause_resume)))
+        pickerAt == PauseScreen.Picker.UNDO_ROW -> listOf(Hint("A", stringResource(R.string.pause_undo)), Hint("B", stringResource(R.string.audio_back)))
+        picker.save && com.joeysretro.joey64.states.StateSlots.isAuto(pickerAt) -> listOf(Hint("D-pad", stringResource(R.string.pause_move)), Hint("B", stringResource(R.string.audio_back)))
+        else -> listOf(Hint("A", if (picker.save) stringResource(R.string.pause_save) else stringResource(R.string.pause_load)), Hint("D-pad", stringResource(R.string.pause_move)), Hint("B", stringResource(R.string.audio_back)))
     }
     JoeyDialog(
         onDismiss = { if (restart != null) actions.restartLater() else actions.resume() },
@@ -333,7 +332,7 @@ fun PausePopup(screen: PauseScreen, title: String, saveSlotName: String, now: Lo
         width = when { restart != null -> 470.dp; picker == null -> 300.dp; picker.slots.size > 12 -> 564.dp; else -> 454.dp },
         wrap = screen is PauseScreen.Menu,
         // Hardcore on: the hint row says why Load state and Cheats are locked (approved 2026-11-04).
-        hintEnd = if (screen is PauseScreen.Menu && hardcore == true) "Loading a state is off while Hardcore is on. Saving still works." else null,
+        hintEnd = if (screen is PauseScreen.Menu && hardcore == true) stringResource(R.string.pause_hardcore_locked) else null,
     ) {
         val landing = LocalFocusLanding.current
         LaunchedEffect(screen) { landing?.arm() }
@@ -343,7 +342,7 @@ fun PausePopup(screen: PauseScreen, title: String, saveSlotName: String, now: Lo
                 else Row(verticalAlignment = Alignment.Top) {
                     // The play's mode at the title's right (approved 2026-11-04; part B mockup 2026-11-16, screens 2 and 6).
                     Column(Modifier.weight(1f)) { PopupTitle(com.joeysretro.joey64.launcher.components.gameName(title)) }
-                    Text(if (hardcore) "Hardcore" else "Casual", style = JoeyTheme.type.note,
+                    Text(if (hardcore) stringResource(R.string.pause_hardcore) else stringResource(R.string.pause_casual), style = JoeyTheme.type.note,
                         color = if (hardcore) JoeyTheme.colors.gold else JoeyTheme.colors.textDim,
                         modifier = Modifier.padding(end = JoeyTheme.spacing.rowPadH, top = 6.dp))
                 }
@@ -362,7 +361,7 @@ fun PausePopup(screen: PauseScreen, title: String, saveSlotName: String, now: Lo
                     NetBlockedRow(stringResource(R.string.pause_load))
                 } else {
                 JoeyOption(stringResource(R.string.pause_save), Modifier.initialFocus(screen.from == MenuRow.Save), value = "$saveSlotName  ▸") { actions.openSave() }
-                if (hardcore == true) com.joeysretro.joey64.launcher.components.JoeyRow("Load state", Modifier.initialFocus(screen.from == MenuRow.Load),
+                if (hardcore == true) com.joeysretro.joey64.launcher.components.JoeyRow(stringResource(R.string.pause_load), Modifier.initialFocus(screen.from == MenuRow.Load),
                     value = "›", enabled = false, lock = true) {}
                 else JoeyOption(stringResource(R.string.pause_load), Modifier.initialFocus(screen.from == MenuRow.Load), value = "›") { actions.openLoad() }
                 }
@@ -374,12 +373,12 @@ fun PausePopup(screen: PauseScreen, title: String, saveSlotName: String, now: Lo
                 JoeyOption(stringResource(R.string.pause_paks), Modifier.initialFocus(screen.from == MenuRow.Paks),
                     value = androidx.compose.runtime.remember(screen) { actions.paksLabel } + "  ›") { actions.openPaks() }
                 if (room) NetBlockedRow(stringResource(R.string.pause_cheats))
-                else if (hardcore == true) com.joeysretro.joey64.launcher.components.JoeyRow("Cheats", Modifier.initialFocus(screen.from == MenuRow.Cheats),
+                else if (hardcore == true) com.joeysretro.joey64.launcher.components.JoeyRow(stringResource(R.string.pause_cheats), Modifier.initialFocus(screen.from == MenuRow.Cheats),
                     value = "›", enabled = false, lock = true) {}
                 else JoeyOption(stringResource(R.string.pause_cheats), Modifier.initialFocus(screen.from == MenuRow.Cheats), value = "›") { actions.openCheats() }
                 // NEW in part B (option A): this play's Hardcore, only when it can be picked and outside a netplay room.
                 if (hardcore != null) JoeyOption(stringResource(R.string.pause_hardcore), Modifier.initialFocus(screen.from == MenuRow.Hardcore),
-                    value = if (hardcore) "On  ›" else "Off  ›") { actions.hardcoreRow() }
+                    value = stringResource(if (hardcore) R.string.audio_choice_on else R.string.audio_choice_off) + "  ›") { actions.hardcoreRow() }
                 // Only when RetroAchievements knows the game (signed in, and it has a set).
                 val hasSet = androidx.compose.runtime.remember(screen) { com.joeysretro.joey64.achievements.RaBridge.gameInfo() != "null" ||
                     com.joeysretro.joey64.achievements.RaBridge.debugCache != null }
@@ -399,21 +398,21 @@ fun PausePopup(screen: PauseScreen, title: String, saveSlotName: String, now: Lo
                 Column(Modifier.padding(horizontal = JoeyTheme.spacing.rowPadH).padding(bottom = 6.dp)) {
                     Text(stringResource(R.string.pause_restart_prompt), style = JoeyTheme.type.popupTitle, color = JoeyTheme.colors.text)
                     Text(buildAnnotatedString {
-                        append(screen.subtitle + " Hardcore can't go on from where you are: ")
+                        append(stringResource(R.string.pause_restart_hardcore_prefix, screen.subtitle))
                         withStyle(SpanStyle(color = JoeyTheme.colors.text, fontWeight = FontWeight.SemiBold)) {
-                            append("restarting here plays the rest in Casual.")
+                            append(stringResource(R.string.pause_restart_casual_emphasis))
                         }
                     }, style = JoeyTheme.type.note, color = JoeyTheme.colors.textDim)
                 }
-                com.joeysretro.joey64.launcher.components.JoeyRow("Later", Modifier.initialFocus(),
-                    detail = "Stay in Hardcore · the new settings start next time") { actions.restartLater() }
-                com.joeysretro.joey64.launcher.components.JoeyRow("Restart in Casual",
-                    detail = "Keeps where you are · unlocks count as softcore for this play") { actions.restartNow() }
+                com.joeysretro.joey64.launcher.components.JoeyRow(stringResource(R.string.pause_later), Modifier.initialFocus(),
+                    detail = stringResource(R.string.pause_restart_later_hardcore)) { actions.restartLater() }
+                com.joeysretro.joey64.launcher.components.JoeyRow(stringResource(R.string.pause_restart_casual),
+                    detail = stringResource(R.string.pause_restart_casual_detail)) { actions.restartNow() }
             } else Column {
-                PopupTitle("Restart to use the new settings?", screen.subtitle)
-                com.joeysretro.joey64.launcher.components.JoeyRow("Restart now", Modifier.initialFocus(),
-                    detail = "Keeps where you are, then starts again from there.") { actions.restartNow() }
-                com.joeysretro.joey64.launcher.components.JoeyRow("Later", detail = "Keep playing as it is.") { actions.restartLater() }
+                PopupTitle(stringResource(R.string.pause_restart_prompt), screen.subtitle)
+                com.joeysretro.joey64.launcher.components.JoeyRow(stringResource(R.string.pause_restart_now), Modifier.initialFocus(),
+                    detail = stringResource(R.string.pause_restart_keep)) { actions.restartNow() }
+                com.joeysretro.joey64.launcher.components.JoeyRow(stringResource(R.string.pause_later), detail = stringResource(R.string.pause_keep_playing)) { actions.restartLater() }
             }
             is PauseScreen.Paks, is PauseScreen.Cheats, is PauseScreen.Achievements, is PauseScreen.GameSettings, PauseScreen.SignIn,
             is PauseScreen.Disconnected, is PauseScreen.NewPad, is PauseScreen.NoSpace, is PauseScreen.NetPaused, is PauseScreen.NetOutOfStep, is PauseScreen.NetLeft,

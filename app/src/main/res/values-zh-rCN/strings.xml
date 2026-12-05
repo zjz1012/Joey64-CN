@@ -142,4 +142,27 @@
     <string name="appearance_light">浅色</string>
     <string name="appearance_system">跟随系统</string>
     <string name="appearance_match_theme">跟随主题</string>
+    <string name="pause_back_game">返回游戏</string>
+    <string name="pause_back_pause">返回暂停菜单</string>
+    <string name="pause_hardcore_confirm">开启硬核模式？</string>
+    <string name="pause_cancel">取消</string>
+    <string name="pause_casual_keep">继续使用普通模式游玩。</string>
+    <string name="pause_hardcore_restart">以硬核模式重启</string>
+    <string name="pause_back_to_game">返回游戏</string>
+    <string name="pause_later">稍后</string>
+    <string name="pause_undo">撤销</string>
+    <string name="pause_move">移动</string>
+    <string name="pause_save">保存</string>
+    <string name="pause_load">读取</string>
+    <string name="pause_hardcore_locked">硬核模式下不能读取即时存档，仍可保存。</string>
+    <string name="pause_casual">普通模式</string>
+    <string name="pause_restart_casual">以普通模式重启</string>
+    <string name="pause_restart_now">立即重启</string>
+    <string name="pause_restart_keep">保存当前进度，然后从该位置重新开始。</string>
+    <string name="pause_keep_playing">按当前设置继续游玩。</string>
+    <string name="pause_restart_later_hardcore">继续使用硬核模式 · 新设置下次生效</string>
+    <string name="pause_restart_casual_detail">保留当前进度 · 本次解锁按普通模式计入</string>
+    <string name="pause_restart_casual_emphasis">此时重启会以普通模式继续。</string>
+    <string name="pause_restart_hardcore_prefix">%1$s 硬核模式无法从当前位置继续：</string>
+    <string name="pause_hardcore_confirm_detail">%1$s 将从头启动。游戏内未保存的进度会丢失，已有即时存档会保留。</string>
 </resources>

@@ -143,4 +143,27 @@
     <string name="appearance_light">Light</string>
     <string name="appearance_system">Match system</string>
     <string name="appearance_match_theme">Match theme</string>
+    <string name="pause_back_game">Back to the game</string>
+    <string name="pause_back_pause">Back to pause menu</string>
+    <string name="pause_hardcore_confirm">Turn on Hardcore?</string>
+    <string name="pause_cancel">Cancel</string>
+    <string name="pause_casual_keep">Keep playing in Casual.</string>
+    <string name="pause_hardcore_restart">Restart in Hardcore</string>
+    <string name="pause_back_to_game">Back to game</string>
+    <string name="pause_later">Later</string>
+    <string name="pause_undo">Undo</string>
+    <string name="pause_move">Move</string>
+    <string name="pause_save">Save</string>
+    <string name="pause_load">Load</string>
+    <string name="pause_hardcore_locked">Loading a state is off while Hardcore is on. Saving still works.</string>
+    <string name="pause_casual">Casual</string>
+    <string name="pause_restart_casual">Restart in Casual</string>
+    <string name="pause_restart_now">Restart now</string>
+    <string name="pause_restart_keep">Keeps where you are, then starts again from there.</string>
+    <string name="pause_keep_playing">Keep playing as it is.</string>
+    <string name="pause_restart_later_hardcore">Stay in Hardcore · the new settings start next time</string>
+    <string name="pause_restart_casual_detail">Keeps where you are · unlocks count as softcore for this play</string>
+    <string name="pause_restart_casual_emphasis">restarting here plays the rest in Casual.</string>
+    <string name="pause_restart_hardcore_prefix">%1$s Hardcore can\'t go on from where you are:\u0020</string>
+    <string name="pause_hardcore_confirm_detail">%1$s restarts from the start. Anything not saved in the game is lost. Your save states stay.</string>
 </resources>
