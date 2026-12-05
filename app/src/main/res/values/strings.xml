@@ -70,4 +70,20 @@
     <string name="library_start_help">Pick where to start. Your in-game save is the same whichever you pick.</string>
     <string name="library_older_states">OLDER AUTO SAVE STATES</string>
     <string name="library_state_slots">SAVE STATE SLOTS</string>
+    <string name="collection_chosen">Chosen</string>
+    <string name="collection_new">New collection</string>
+    <string name="collection_show">Show</string>
+    <string name="collection_options">Options</string>
+    <string name="collection_close">Close</string>
+    <string name="collection_collections">Collections</string>
+    <string name="collection_new_more">New collection…</string>
+    <string name="collection_filters">Filters</string>
+    <string name="collection_rename_collection">Rename collection</string>
+    <string name="collection_select">Select</string>
+    <string name="collection_rename">Rename</string>
+    <string name="collection_delete">Delete</string>
+    <string name="collection_delete_hint">Deleting keeps the games.</string>
+    <string name="collection_add">Add to collection</string>
+    <string name="collection_type">Type</string>
+    <string name="collection_name">Name</string>
 </resources>

@@ -70,4 +70,20 @@
     <string name="library_start_help">选择从哪里继续。任何选项都不会影响游戏内存档。</string>
     <string name="library_older_states">较早的自动即时存档</string>
     <string name="library_state_slots">即时存档槽位</string>
+    <string name="collection_chosen">已选中</string>
+    <string name="collection_new">新建合集</string>
+    <string name="collection_show">显示</string>
+    <string name="collection_options">选项</string>
+    <string name="collection_close">关闭</string>
+    <string name="collection_collections">合集</string>
+    <string name="collection_new_more">新建合集…</string>
+    <string name="collection_filters">筛选</string>
+    <string name="collection_rename_collection">重命名合集</string>
+    <string name="collection_select">选择</string>
+    <string name="collection_rename">重命名</string>
+    <string name="collection_delete">删除</string>
+    <string name="collection_delete_hint">删除合集会保留其中的游戏。</string>
+    <string name="collection_add">添加到合集</string>
+    <string name="collection_type">输入</string>
+    <string name="collection_name">名称</string>
 </resources>
