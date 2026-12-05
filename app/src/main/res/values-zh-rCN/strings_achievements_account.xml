@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ra_username">用户名</string>
+    <string name="ra_password">密码</string>
+    <string name="ra_wrong">用户名或密码错误。</string>
+    <string name="ra_signing_in">正在登录…</string>
+    <string name="ra_signin_key">Joey64 只保存 RetroAchievements 的登录密钥。</string>
+    <string name="ra_setup_intro">可在游戏库查看每款游戏的成就，并在游玩时解锁。</string>
+    <string name="ra_skip">跳过</string>
+    <string name="ra_setup_later">也可以稍后在「设置 › RetroAchievements」登录。</string>
+</resources>

@@ -53,4 +53,5 @@
     <string name="save_flow_backup_unchanged">Already backed up</string>
     <string name="save_flow_backup_same">Same as the backup from %1$s</string>
     <string name="save_flow_restore_note">Today\'s save is backed up first.</string>
+    <string name="saves_recovery">Recovery state</string>
 </resources>

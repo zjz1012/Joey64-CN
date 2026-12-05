@@ -143,18 +143,18 @@ fun OnScreenTab(onHints: (List<Hint>) -> Unit, onControl: (((Control) -> Boolean
             JoeyRow(stringResource(R.string.audit_display_what), value = if (custom) "${o.custom.size} of ${StatsLine.entries.size}  ›" else stringResource(R.string.detail_stats_custom),
                 enabled = custom, sideways = true, onFocused = { if (it) focused = "what" }) { popup = "what" }
             SectionLabel(stringResource(R.string.audit_display_popups))
-            toggle("st", "Save states", o.popStates) { set(o.copy(popStates = !o.popStates)) }
-            toggle("sh", "Screenshots", o.popScreenshots) { set(o.copy(popScreenshots = !o.popScreenshots)) }
-            toggle("rs", "Reset", o.popReset) { set(o.copy(popReset = !o.popReset)) }
-            toggle("hk", "Hotkey changes", o.popHotkeys) { set(o.copy(popHotkeys = !o.popHotkeys)) }
-            toggle("sp", "Speed", o.popSpeed) { set(o.copy(popSpeed = !o.popSpeed)) }
-            toggle("pc", "Controller connected", o.popPads) { set(o.copy(popPads = !o.popPads)) }
-            toggle("su", "Start-up notes", o.popStartup) { set(o.copy(popStartup = !o.popStartup)) }
-            toggle("gd", "GPU driver notes", o.popGpu) { set(o.copy(popGpu = !o.popGpu)) }
-            toggle("ach", "Achievement unlocks", r.popUnlocks) { setRa { it.copy(popUnlocks = !it.popUnlocks) } }
-            toggle("pr", "Achievement progress", r.popProgress) { setRa { it.copy(popProgress = !it.popProgress) } }
-            toggle("gm", "Game start banner", r.popSummary) { setRa { it.copy(popSummary = !it.popSummary) } }
-            JoeyRow("Always shown", value = "${com.joeysretro.joey64.onscreen.PopSwitch.always.size} kinds", sideways = true,
+            toggle("st", stringResource(R.string.display_save_states), o.popStates) { set(o.copy(popStates = !o.popStates)) }
+            toggle("sh", stringResource(R.string.display_screenshots), o.popScreenshots) { set(o.copy(popScreenshots = !o.popScreenshots)) }
+            toggle("rs", stringResource(R.string.display_reset), o.popReset) { set(o.copy(popReset = !o.popReset)) }
+            toggle("hk", stringResource(R.string.display_hotkeys), o.popHotkeys) { set(o.copy(popHotkeys = !o.popHotkeys)) }
+            toggle("sp", stringResource(R.string.display_speed), o.popSpeed) { set(o.copy(popSpeed = !o.popSpeed)) }
+            toggle("pc", stringResource(R.string.display_connected), o.popPads) { set(o.copy(popPads = !o.popPads)) }
+            toggle("su", stringResource(R.string.display_startup), o.popStartup) { set(o.copy(popStartup = !o.popStartup)) }
+            toggle("gd", stringResource(R.string.display_driver), o.popGpu) { set(o.copy(popGpu = !o.popGpu)) }
+            toggle("ach", stringResource(R.string.display_unlocks), r.popUnlocks) { setRa { it.copy(popUnlocks = !it.popUnlocks) } }
+            toggle("pr", stringResource(R.string.display_progress), r.popProgress) { setRa { it.copy(popProgress = !it.popProgress) } }
+            toggle("gm", stringResource(R.string.display_game_banner), r.popSummary) { setRa { it.copy(popSummary = !it.popSummary) } }
+            JoeyRow(stringResource(R.string.display_always), value = "${com.joeysretro.joey64.onscreen.PopSwitch.always.size} kinds", sideways = true,
                 onFocused = { if (it) focused = "always" }) { }
         }
     }

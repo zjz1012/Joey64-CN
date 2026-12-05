@@ -209,29 +209,29 @@ fun LibraryTab(library: LibraryModel, onHints: (List<Hint>) -> Unit, modifier: M
             SectionLabel(stringResource(R.string.audit_lib_show))
             row("sort", "Sort by", s.sortBy.label + "  ›") { popup = LibPopup.Sort }
             row("regions", "Regions", LibraryArrange.regionsLabel(s.regions) + "  ›") { backFromBetas = false; popup = LibPopup.Regions }
-            row("hidden", "Hidden games", (if (hidden.isEmpty()) "None" else gamesWord(hidden.size)) + "  ›") { popup = LibPopup.Hidden }
+            row("hidden", stringResource(R.string.lib_hidden), (if (hidden.isEmpty()) "None" else gamesWord(hidden.size)) + "  ›") { popup = LibPopup.Hidden }
             SectionLabel(stringResource(R.string.audit_lib_covers))
             row("size", "Cover size", s.coverSize.label + "  ›") { if (!panel.enter()) popup = LibPopup.Size }
             row("names", "Names", s.names.label + "  ›") { if (!panel.enter()) popup = LibPopup.Names }
             row("style", "Name style", s.nameStyle.label + "  ›", enabled = s.names != NamesMode.Off) { if (!panel.enter()) popup = LibPopup.Style }
             // Not greyed with Names Off (code audit 4, E1-M2): it also names games in popups, page headers and Search.
-            row("tidy", "Tidy names", if (s.tidyNames) "On" else "Off") { set { setTidyNames(!s.tidyNames) } }
+            row("tidy", stringResource(R.string.lib_tidy), if (s.tidyNames) "On" else "Off") { set { setTidyNames(!s.tidyNames) } }
             SectionLabel(stringResource(R.string.audit_lib_games))
             row("folders", "ROM folders", (if (folders.size == 1) "1 folder" else "${folders.size} folders") + "  ›") { popup = LibPopup.Folders }
             row("look", "Look for new games", s.lookFor.label + "  ›") { if (!panel.enter()) popup = LibPopup.Look }
             val r = reading
-            row("now", "Look now", when { r != null -> "Reading ${r.done} of ${r.total}"; looking -> "Looking…"; else -> lookResult }) {
+            row("now", stringResource(R.string.lib_look_now), when { r != null -> "Reading ${r.done} of ${r.total}"; looking -> "Looking…"; else -> lookResult }) {
                 library.lookNow(folders.map { it.toUri() })
             }
             SectionLabel("BIOS")
             val biosLabel = biosHave?.let { BiosImport.label(it) }
-            row("bios", "64DD BIOS", when { biosLooking -> "Looking…"; biosLabel != null -> "$biosLabel ✓"; biosHave == null -> null; else -> "Not set ›" }) {
+            row("bios", "64DD BIOS", when { biosLooking -> "Looking…"; biosLabel != null -> "$biosLabel ✓"; biosHave == null -> null; else -> stringResource(R.string.lib_not_set) }) {
                 if (!biosLooking) biosPicker.launch(null)
             }
-            SectionLabel("Downloads")
-            row("art", "Download box art", if (s.downloadBoxArt) "On" else "Off") { set { setDownloadBoxArt(!s.downloadBoxArt) } }
-            row("artq", "Box art quality", if (s.boxArtLow) "Low" else "High") { set { setBoxArtLow(!s.boxArtLow) } }
-            row("cheats", "Download cheats", if (s.downloadCheats) "On" else "Off") { set { setDownloadCheats(!s.downloadCheats) } }
+            SectionLabel(stringResource(R.string.lib_downloads))
+            row("art", stringResource(R.string.lib_art_download), if (s.downloadBoxArt) "On" else "Off") { set { setDownloadBoxArt(!s.downloadBoxArt) } }
+            row("artq", stringResource(R.string.lib_art_quality), if (s.boxArtLow) "Low" else "High") { set { setBoxArtLow(!s.boxArtLow) } }
+            row("cheats", stringResource(R.string.lib_cheat_download), if (s.downloadCheats) "On" else "Off") { set { setDownloadCheats(!s.downloadCheats) } }
         }
     }
 

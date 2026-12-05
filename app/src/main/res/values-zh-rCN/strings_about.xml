@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="about_ask">询问是否提供即时存档</string>
+    <string name="about_license">许可证</string>
+    <string name="about_free">Joey64 是自由软件</string>
+    <string name="about_gpl">GPL 3.0 或更高版本 ›</string>
+    <string name="about_source">源代码</string>
+    <string name="about_credits">鸣谢</string>
+    <string name="about_oss">开源许可证</string>
+    <string name="about_art">游戏封面</string>
+    <string name="about_games">游戏列表</string>
+    <string name="about_cheats">金手指</string>
+    <string name="about_controllers">手柄</string>
+    <string name="about_copied">已复制</string>
+    <string name="about_renderer_help">绘制游戏画面的渲染器，在游戏启动时选定。</string>
+    <string name="about_reports_help">关闭时不发送。开启后会发送游戏运行情况、缺少封面的游戏和崩溃信息，帮助改进 Joey64。</string>
+    <string name="about_ask_help">开启后，如果刚玩的游戏需要即时存档，Joey64 可能会询问是否发送。关闭后不再询问。</string>
+    <string name="about_license_help">依据 GNU 通用公共许可证 3.0 或更高版本，你可以使用、分享和修改本软件。选择此项可阅读许可证。</string>
+    <string name="about_oss_help">查看 Joey64 使用的项目及其各自的许可证。</string>
+    <string name="about_art_help">每款游戏的封面只从 ScreenScraper（screenscraper.fr）下载一次。没有专属封面的改版游戏会使用原版封面。</string>
+    <string name="about_games_help">游戏名称来自 libretro-database 收录的 No-Intro 列表。</string>
+    <string name="about_cheats_help">金手指来自 Project64、Rosalie\'s Mupen GUI、M64Plus FZ（retroben 的代码）和 libretro-database，各自适用其许可证。</string>
+    <string name="about_controls_help">自动映射使用 SDL_GameControllerDB 和 RetroArch 的手柄自动配置数据。</string>
+    <string name="about_logs_help">将 Joey64 最近的运行日志压缩为 ZIP 并打开 Android 分享面板，可随问题报告发送。</string>
+    <string name="about_copy_help">复制版本、核心、渲染器和设备信息，便于报告问题。</string>
+    <string name="about_checking">正在检查</string>
+    <string name="about_current">已是最新版本</string>
+    <string name="about_never_checked">尚未检查</string>
+    <string name="about_just_checked">刚刚检查</string>
+    <string name="about_contacting">正在从 GitHub 查询最新版本。</string>
+    <string name="about_testing_help">此设备已开启测试版本，也会接收预发布版本。</string>
+    <string name="about_check_schedule">Joey64 启动时也会检查更新，停留在游戏库时每 15 分钟检查一次。</string>
+    <string name="about_github">GitHub 上的 Joey64 ›</string>
+    <string name="about_new">%1$s 的更新内容</string>
+    <string name="about_core_help">此版本使用的模拟器核心：%1$s。</string>
+    <string name="about_source_help">此版本的源代码：%1$s。模拟器核心源代码：%2$s。</string>
+    <string name="about_current_test">当前已是最新版本 %1$s。此设备已开启测试版本，也会接收预发布版本。</string>
+    <string name="about_current_public">刚刚检查过，当前已是最新公开版本 %1$s。</string>
+    <string name="about_testing_status">%1$s · 已开启测试版本</string>
+    <string name="about_more">%1$s ›</string>
+    <plurals name="about_log_sessions">
+        <item quantity="other">%1$d 次运行 ›</item>
+    </plurals>
+    <plurals name="about_checked_minutes">
+        <item quantity="other">%1$d 分钟前检查</item>
+    </plurals>
+    <plurals name="about_checked_hours">
+        <item quantity="other">%1$d 小时前检查</item>
+    </plurals>
+    <plurals name="about_checked_days">
+        <item quantity="other">%1$d 天前检查</item>
+    </plurals>
+    <plurals name="about_enable_testing">
+        <item quantity="other">%1$s · 再点 %2$d 次开启测试版本</item>
+    </plurals>
+    <plurals name="about_disable_testing">
+        <item quantity="other">%1$s · 再点 %2$d 次关闭测试版本</item>
+    </plurals>
+    <string name="settings_global_help">这些设置适用于所有游戏。选择一款游戏可单独设置。</string>
+</resources>

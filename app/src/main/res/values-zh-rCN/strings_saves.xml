@@ -53,4 +53,5 @@
     <string name="save_flow_backup_unchanged">已有相同备份</string>
     <string name="save_flow_backup_same">与 %1$s 创建的备份相同。</string>
     <string name="save_flow_restore_note">恢复前会先备份当前存档。</string>
+    <string name="saves_recovery">恢复用即时存档</string>
 </resources>

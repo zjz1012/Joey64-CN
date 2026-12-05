@@ -170,8 +170,8 @@ fun SavesTab(onHints: (List<Hint>) -> Unit, onImport: () -> Unit, modifier: Modi
             row("import", stringResource(R.string.audit_save_retroarch), "›") { onImport() }
             row("fzimport", stringResource(R.string.audit_save_fz), "›") { onFzImport() }
             row("folder", stringResource(R.string.audit_save_folder), folderLabel(context, folderTree) + "  ›") { popup = "folder" }
-            SectionLabel("Advanced")
-            row("rec", "Recovery state", recoveryLabel(o.recoveryMinutes) + "  ›") { if (!panel.enter()) popup = "rec" }
+            SectionLabel(stringResource(R.string.audio_advanced))
+            row("rec", stringResource(R.string.saves_recovery), recoveryLabel(o.recoveryMinutes) + "  ›") { if (!panel.enter()) popup = "rec" }
         }
     }
 

@@ -166,7 +166,7 @@ private fun SignInPopup(onDismiss: () -> Unit) {
     LaunchedEffect(state) {
         if (state == RaBridge.SignInState.Wrong) { password = ""; passwordFocus.requestFocus() }
     }
-    // "Signing in…" is drawn only once the keyboard is down: the keyboard's Done signs in with it still up (TV audit
+    // stringResource(R.string.ra_signing_in) is drawn only once the keyboard is down: the keyboard's Done signs in with it still up (TV audit
     // 2026-11-29: the request ran then, failed in the runCatching, and nothing was focused).
     LaunchedEffect(state, keyboardUp) {
         if (state == RaBridge.SignInState.Busy && !keyboardUp) { androidx.compose.runtime.withFrameNanos { }; runCatching { busyFocus.requestFocus() } }
@@ -187,18 +187,18 @@ private fun SignInPopup(onDismiss: () -> Unit) {
         Column {
             PopupTitle(stringResource(R.string.more_ra_signin))
           Column(Modifier.padding(horizontal = JoeyTheme.spacing.rowPadH)) {
-            FieldLabel("Username")
+            FieldLabel(stringResource(R.string.ra_username))
             if (busy) StaticField(user)
             else ControllerTextField(user, { user = it; RaBridge.clearSignInError() }, placeholder = "",
                 modifier = (if (user.isEmpty()) Modifier.initialFocus() else Modifier).onFocusChanged { if (it.hasFocus) focus = "user" })
-            FieldLabel("Password")
+            FieldLabel(stringResource(R.string.ra_password))
             if (busy) StaticField("•".repeat(password.length))
             else ControllerTextField(password, { password = it; RaBridge.clearSignInError() }, placeholder = "", isPassword = true,
                 onSubmit = ::submit,
                 modifier = Modifier.focusRequester(passwordFocus).then(if (user.isNotEmpty()) Modifier.initialFocus() else Modifier)
                     .onFocusChanged { if (it.hasFocus) focus = "password" })
             val problem = when (val s = state) {
-                RaBridge.SignInState.Wrong -> "Wrong username or password"
+                RaBridge.SignInState.Wrong -> stringResource(R.string.ra_wrong)
                 is RaBridge.SignInState.Failed -> s.message
                 else -> null
             }
@@ -215,11 +215,11 @@ private fun SignInPopup(onDismiss: () -> Unit) {
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         CircularProgressIndicator(Modifier.size(14.dp), color = c.onButtonPrimary, strokeWidth = 2.dp)
-                        Text("Signing in…", style = JoeyTheme.type.button, color = c.onButtonPrimary, modifier = Modifier.padding(start = 8.dp))
+                        Text(stringResource(R.string.ra_signing_in), style = JoeyTheme.type.button, color = c.onButtonPrimary, modifier = Modifier.padding(start = 8.dp))
                     }
                     else JoeyButton(stringResource(R.string.more_ra_signin_button), primary = true, modifier = Modifier.onFocusChanged { if (it.hasFocus) focus = "button" }, onClick = ::submit)
                 }
-                if (busy || problem != null) Text("Joey64 keeps a sign-in key from RetroAchievements, not your password.",
+                if (busy || problem != null) Text(stringResource(R.string.ra_signin_key),
                     style = JoeyTheme.type.small, color = c.textDim, modifier = Modifier.padding(start = 2.dp, top = 10.dp))
             }
           }
@@ -269,20 +269,20 @@ fun RaSetupStep(debugOnly: Boolean = false, onDone: () -> Unit) {
 
     com.joeysretro.joey64.launcher.components.SetupPage {
         com.joeysretro.joey64.launcher.components.SetupHeading(stringResource(R.string.more_ra_signin))
-        com.joeysretro.joey64.launcher.components.SetupBody("See each game's achievements in the library before you play it, and earn them as you play.")
+        com.joeysretro.joey64.launcher.components.SetupBody(stringResource(R.string.ra_setup_intro))
         Column(Modifier.padding(top = 14.dp).widthIn(max = 360.dp).fillMaxWidth()) {
-            FieldLabel("Username")
+            FieldLabel(stringResource(R.string.ra_username))
             if (busy) StaticField(user)
-            else ControllerTextField(user, { user = it; fakeWrong = false; RaBridge.clearSignInError() }, placeholder = "Username",
+            else ControllerTextField(user, { user = it; fakeWrong = false; RaBridge.clearSignInError() }, placeholder = stringResource(R.string.ra_username),
                 modifier = Modifier.initialFocus())
-            FieldLabel("Password")
+            FieldLabel(stringResource(R.string.ra_password))
             if (busy) StaticField("•".repeat(password.length))
-            else ControllerTextField(password, { password = it; fakeWrong = false; RaBridge.clearSignInError() }, placeholder = "Password",
+            else ControllerTextField(password, { password = it; fakeWrong = false; RaBridge.clearSignInError() }, placeholder = stringResource(R.string.ra_password),
                 isPassword = true, onSubmit = ::submit, modifier = Modifier.focusRequester(passwordFocus))
             val problem = when (val s = state) {
-                RaBridge.SignInState.Wrong -> "Wrong username or password."
+                RaBridge.SignInState.Wrong -> stringResource(R.string.ra_wrong)
                 is RaBridge.SignInState.Failed -> s.message
-                else -> if (fakeWrong) "Wrong username or password." else null
+                else -> if (fakeWrong) stringResource(R.string.ra_wrong) else null
             }
             if (problem != null) Text(problem, style = JoeyTheme.type.note, color = c.error, textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth().padding(top = 6.dp))
@@ -296,12 +296,12 @@ fun RaSetupStep(debugOnly: Boolean = false, onDone: () -> Unit) {
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     CircularProgressIndicator(Modifier.size(14.dp), color = c.onButtonPrimary, strokeWidth = 2.dp)
-                    Text("Signing in…", style = JoeyTheme.type.button, color = c.onButtonPrimary, modifier = Modifier.padding(start = 8.dp))
+                    Text(stringResource(R.string.ra_signing_in), style = JoeyTheme.type.button, color = c.onButtonPrimary, modifier = Modifier.padding(start = 8.dp))
                 }
                 else JoeyButton(stringResource(R.string.more_ra_signin_button), primary = true, onClick = ::submit)
-                JoeyButton("Skip", primary = false, onClick = ::skip)
+                JoeyButton(stringResource(R.string.ra_skip), primary = false, onClick = ::skip)
             }
-            com.joeysretro.joey64.launcher.components.SetupSmall("You can do this later in Settings › RetroAchievements.")
+            com.joeysretro.joey64.launcher.components.SetupSmall(stringResource(R.string.ra_setup_later))
         }
     }
 }

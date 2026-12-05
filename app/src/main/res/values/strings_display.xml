@@ -15,4 +15,16 @@
     <string name="later_stats_graph_help">The frame times graph: a line, or bars.</string>
     <string name="later_stats_pos_help">The corner the stats sit in. Pop-ups in the same corner move to the other side.</string>
     <string name="later_stats_lines_help">The lines Custom shows.</string>
+    <string name="display_save_states">Save states</string>
+    <string name="display_screenshots">Screenshots</string>
+    <string name="display_reset">Reset</string>
+    <string name="display_hotkeys">Hotkey changes</string>
+    <string name="display_speed">Speed</string>
+    <string name="display_connected">Controller connected</string>
+    <string name="display_startup">Start-up notes</string>
+    <string name="display_driver">GPU driver notes</string>
+    <string name="display_unlocks">Achievement unlocks</string>
+    <string name="display_progress">Achievement progress</string>
+    <string name="display_game_banner">Game start banner</string>
+    <string name="display_always">Always shown</string>
 </resources>

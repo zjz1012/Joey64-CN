@@ -186,7 +186,7 @@ fun EmulationTab(target: String?, onHints: (List<Hint>) -> Unit, onControl: (((C
         speedRow(SPEED_RW_BACK, stringResource(R.string.emulation_rewind_depth), com.joeysretro.joey64.controls.Hotkeys.rewindSecondsLabel(h.rewindSeconds).let { if (game) stringResource(R.string.emulation_same) else "$it  ›" })
         // Thermal fallback moved here from Advanced: it only changes the fast-forward speed (emuspeed_mock screen 4).
         row(EmuKey.Thermal, stringResource(R.string.emulation_thermal), if (game) stringResource(R.string.emulation_same) else emuValue(EmuKey.Thermal, e[EmuKey.Thermal]))
-        SectionLabel("Advanced")
+        SectionLabel(stringResource(R.string.audio_advanced))
         row(EmuKey.RunAhead, stringResource(R.string.emulation_run_ahead))
         row(EmuKey.FrameSkip, stringResource(R.string.emulation_frame_skip))
         if (hardcore) row(EmuKey.Overclock, stringResource(R.string.emulation_overclock), stringResource(R.string.emulation_hardcore_normal)) else row(EmuKey.Overclock, stringResource(R.string.emulation_overclock))

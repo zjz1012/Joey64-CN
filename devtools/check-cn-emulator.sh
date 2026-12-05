@@ -79,6 +79,32 @@ show_page() {
     adb shell am broadcast -a com.joeysretro.joey64.SHOW -p "$package_name" --es what "$1"
 }
 
+settings_pages() {
+    if [[ $1 == zh-CN ]]; then
+        cat <<'EOF'
+video|画面|分辨率
+emulation|模拟|主机
+audio|声音|音量
+display|屏幕显示|性能信息
+saves|存档|退出和启动游戏时
+library|游戏库|排序方式
+achievements|RetroAchievements|登录 RetroAchievements
+about|关于|Joey64 是自由软件
+EOF
+    else
+        cat <<'EOF'
+video|Video|Resolution
+emulation|Emulation|Console
+audio|Audio|Volume
+display|On screen|Stats overlay
+saves|Saves|When you quit and play
+library|Library|Sort by
+achievements|RetroAchievements|Sign in to RetroAchievements
+about|About|Joey64 is free software
+EOF
+    fi
+}
+
 check_locale() {
     local locale=$1 welcome=$2 data=$3 video=$4 host=$5 join=$6 prompt=$7 delete=$8
     adb shell am force-stop "$package_name"
@@ -90,6 +116,19 @@ check_locale() {
     capture_page "$locale-data" "$data"
     show_page ui-settings
     capture_page "$locale-settings" "$video"
+    local previous="$locale-settings" page tab marker
+    while IFS='|' read -r page tab marker; do
+        tap_text "emulator-diagnostics/$previous.xml" "$tab"
+        previous="$locale-settings-$page"
+        capture_page "$previous" "$marker"
+    done < <(settings_pages "$locale")
+
+    show_page ra-setup
+    if [[ $locale == zh-CN ]]; then
+        capture_page "$locale-ra-setup" '用户名' '密码' '跳过'
+    else
+        capture_page "$locale-ra-setup" 'Username' 'Password' 'Skip'
+    fi
     show_page ui-netplay
     capture_page "$locale-netplay" "$host" "$join"
     tap_text "emulator-diagnostics/$locale-netplay.xml" "$join"

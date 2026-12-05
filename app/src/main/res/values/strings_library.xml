@@ -78,4 +78,12 @@
     <string name="audit_lib_rom">ROM folders</string>
     <string name="audit_lib_new">Look for new games</string>
     <string name="audit_lib_fav_first">Favourites first</string>
+    <string name="lib_hidden">Hidden games</string>
+    <string name="lib_tidy">Tidy names</string>
+    <string name="lib_downloads">Downloads</string>
+    <string name="lib_art_download">Download box art</string>
+    <string name="lib_art_quality">Box art quality</string>
+    <string name="lib_cheat_download">Download cheats</string>
+    <string name="lib_look_now">Look now</string>
+    <string name="lib_not_set">Not set ›</string>
 </resources>

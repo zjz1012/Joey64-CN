@@ -124,5 +124,7 @@ private fun localizedHint(action: String): String = when (action) {
     "Close the room" -> stringResource(R.string.net_room_close)
     "Leave" -> stringResource(R.string.net_room_hint_leave)
     "Menu" -> stringResource(R.string.net_game_menu)
+    "Sign in" -> stringResource(R.string.more_ra_signin_button)
+    "Skip" -> stringResource(R.string.ra_skip)
     else -> action
 }

@@ -15,4 +15,16 @@
     <string name="later_stats_graph_help">选择用折线图或柱状图显示帧耗时。</string>
     <string name="later_stats_pos_help">选择性能信息所在的角落。同一角落的弹窗会移到另一侧。</string>
     <string name="later_stats_lines_help">选择自定义模式显示的项目。</string>
+    <string name="display_save_states">即时存档</string>
+    <string name="display_screenshots">截图</string>
+    <string name="display_reset">重启游戏</string>
+    <string name="display_hotkeys">快捷键状态变化</string>
+    <string name="display_speed">游戏速度</string>
+    <string name="display_connected">手柄已连接</string>
+    <string name="display_startup">启动提示</string>
+    <string name="display_driver">显卡驱动提示</string>
+    <string name="display_unlocks">成就解锁</string>
+    <string name="display_progress">成就进度</string>
+    <string name="display_game_banner">游戏启动横幅</string>
+    <string name="display_always">始终显示</string>
 </resources>

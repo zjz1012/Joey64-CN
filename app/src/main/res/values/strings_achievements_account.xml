@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ra_username">Username</string>
+    <string name="ra_password">Password</string>
+    <string name="ra_wrong">Wrong username or password.</string>
+    <string name="ra_signing_in">Signing in…</string>
+    <string name="ra_signin_key">Joey64 keeps a sign-in key from RetroAchievements, not your password.</string>
+    <string name="ra_setup_intro">See each game\'s achievements in the library before you play it, and earn them as you play.</string>
+    <string name="ra_skip">Skip</string>
+    <string name="ra_setup_later">You can do this later in Settings › RetroAchievements.</string>
+</resources>
