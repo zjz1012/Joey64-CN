@@ -652,7 +652,7 @@ private fun ControlsContent(game: String?, gameTitle: String?, inGame: Boolean, 
             onChoice = { row -> popup = Popup.FeelChoice(row) })
         is Popup.FeelChoice -> {
             val choices = feelChoices(setup.feel, p.row)
-            ChoicePopup(feelLabel(p.row), null, choices.map { it.first }, { popup = Popup.StickFeel(p.row) }) { i ->
+            ChoicePopup(feelLabelLocalized(p.row), null, choices.map { it.first }, { popup = Popup.StickFeel(p.row) }) { i ->
                 edit { editor.set(player, setup.copy(feel = choices[i].second)) }; popup = Popup.StickFeel(p.row)
             }
         }

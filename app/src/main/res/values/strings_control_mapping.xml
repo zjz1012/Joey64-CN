@@ -62,4 +62,17 @@
     <string name="extra_macro_time">Time</string>
     <string name="extra_profile_help">Buttons, stick, Stick feel, tap to hold and macros.</string>
     <string name="extra_profile_load">Load</string>
+    <string name="feel_linear">Linear</string>
+    <string name="feel_precise">Precise</string>
+    <string name="feel_quick">Quick</string>
+    <string name="feel_linear_help">The game gets what you tilt.</string>
+    <string name="feel_precise_help">Small tilts move less: easier to walk and aim.</string>
+    <string name="feel_quick_help">Small tilts move more: less tilt to run.</string>
+    <string name="feel_invert_ud">Up/down</string>
+    <string name="feel_invert_lr">Left/right</string>
+    <string name="feel_invert_both">Both</string>
+    <string name="feel_invert_ud_help">Push up to go down, as flight games\' option.</string>
+    <string name="feel_round">Round, as your stick</string>
+    <string name="feel_diagonals">Diagonals reach as far as on an N64 stick.</string>
+    <string name="feel_swapped">Up/down and left/right swapped</string>
 </resources>

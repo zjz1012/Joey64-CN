@@ -82,13 +82,18 @@ private fun feelText(row: String) = when (row) {
 }
 
 /** The choices of a row that opens a popup (Response curve, Octagon gate, Invert, Swap). */
+@Composable
 internal fun feelChoices(f: StickFeel, row: String): List<Pair<Choice, StickFeel>> = when (row) {
-    StickFeel.CURVE -> StickCurve.entries.map { Choice(it.label, it.detail, it == f.curve) to f.copy(curve = it) }
+    StickFeel.CURVE -> StickCurve.entries.map { Choice(curveLabel(it), stringResource(when (it) {
+        StickCurve.Linear -> R.string.feel_linear_help
+        StickCurve.Precise -> R.string.feel_precise_help
+        StickCurve.Quick -> R.string.feel_quick_help
+    }), it == f.curve) to f.copy(curve = it) }
     StickFeel.GATE -> listOf(
-        Choice("Off", "Round, as your stick", !f.gate) to f.copy(gate = false),
-        Choice("On", "Diagonals reach as far as on an N64 stick.", f.gate) to f.copy(gate = true))
-    StickFeel.INVERT -> StickInvert.entries.map { Choice(it.label, it.detail, it == f.invert) to f.copy(invert = it) }
-    else -> listOf(Choice("Off", null, !f.swap) to f.copy(swap = false), Choice("On", "Up/down and left/right swapped", f.swap) to f.copy(swap = true))
+        Choice(stringResource(R.string.value_off), stringResource(R.string.feel_round), !f.gate) to f.copy(gate = false),
+        Choice(stringResource(R.string.value_on), stringResource(R.string.feel_diagonals), f.gate) to f.copy(gate = true))
+    StickFeel.INVERT -> StickInvert.entries.map { Choice(invertLabel(it), if (it == StickInvert.UpDown) stringResource(R.string.feel_invert_ud_help) else null, it == f.invert) to f.copy(invert = it) }
+    else -> listOf(Choice(stringResource(R.string.value_off), null, !f.swap) to f.copy(swap = false), Choice(stringResource(R.string.value_on), stringResource(R.string.feel_swapped), f.swap) to f.copy(swap = true))
 }
 
 private val STEP_ROWS = setOf(StickFeel.RANGE, StickFeel.ANTI, StickFeel.TRIGGER)
@@ -115,10 +120,10 @@ fun StickFeelPopup(player: Int, setup: PlayerSetup, changed: Set<String>, allGam
             com.joeysretro.joey64.launcher.components.TwoColumns(Modifier.weight(1f, fill = false), gap = 18.dp, left = {
                     @Composable
                     fun step(k: String, steps: List<Int>, cur: Int, set: (Int) -> StickFeel) =
-                        StepRow(feelLabelLocalized(k), feelValue(f, k), steps, cur, row == k, first = startRow == k, dot = k in changed,
+                        StepRow(feelLabelLocalized(k), feelValueLocalized(f, k), steps, cur, row == k, first = startRow == k, dot = k in changed,
                             onFocused = { if (it) row = k }) { onSet(set(it)) }
                     @Composable
-                    fun pick(k: String) = JoeyRow(feelLabelLocalized(k), Modifier.initialFocus(startRow == k), value = feelValue(f, k) + "  ›",
+                    fun pick(k: String) = JoeyRow(feelLabelLocalized(k), Modifier.initialFocus(startRow == k), value = feelValueLocalized(f, k) + "  ›",
                         sideways = true, dot = k in changed, onFocused = { if (it) row = k }) { onChoice(k) }
                     step(StickFeel.RANGE, StickFeel.RANGE_STEPS, f.range) { f.copy(range = it) }
                     pick(StickFeel.CURVE)
@@ -134,7 +139,7 @@ fun StickFeelPopup(player: Int, setup: PlayerSetup, changed: Set<String>, allGam
             }
             PopupDivider()
             DescriptionLine(feelLabelLocalized(row), if (row in changed && allGames != null)
-                stringResource(R.string.feel_override, feelValue(allGames, row)) else feelText(row))
+                stringResource(R.string.feel_override, feelValueLocalized(allGames, row)) else feelText(row))
         }
     }
 }
@@ -190,4 +195,28 @@ internal fun feelLabelLocalized(row: String) = stringResource(when (row) {
     StickFeel.SWAP -> R.string.feel_swap
     StickFeel.ANTI -> R.string.feel_anti
     else -> R.string.feel_trigger
+})
+
+@Composable
+private fun feelValueLocalized(f: StickFeel, row: String): String = when (row) {
+    StickFeel.CURVE -> curveLabel(f.curve)
+    StickFeel.INVERT -> invertLabel(f.invert)
+    StickFeel.GATE -> stringResource(if (f.gate) R.string.value_on else R.string.value_off)
+    StickFeel.SWAP -> stringResource(if (f.swap) R.string.value_on else R.string.value_off)
+    else -> feelValue(f, row)
+}
+
+@Composable
+private fun curveLabel(curve: StickCurve) = stringResource(when (curve) {
+    StickCurve.Linear -> R.string.feel_linear
+    StickCurve.Precise -> R.string.feel_precise
+    StickCurve.Quick -> R.string.feel_quick
+})
+
+@Composable
+private fun invertLabel(invert: StickInvert) = stringResource(when (invert) {
+    StickInvert.Off -> R.string.value_off
+    StickInvert.UpDown -> R.string.feel_invert_ud
+    StickInvert.LeftRight -> R.string.feel_invert_lr
+    StickInvert.Both -> R.string.feel_invert_both
 })

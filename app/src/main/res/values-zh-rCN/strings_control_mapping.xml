@@ -62,4 +62,17 @@
     <string name="extra_macro_time">持续时间</string>
     <string name="extra_profile_help">保存按键、摇杆、摇杆手感、点按保持和宏。</string>
     <string name="extra_profile_load">加载</string>
+    <string name="feel_linear">线性</string>
+    <string name="feel_precise">精细</string>
+    <string name="feel_quick">快速</string>
+    <string name="feel_linear_help">输出与摇杆偏移量成正比。</string>
+    <string name="feel_precise_help">轻推时输出较小，便于慢走和瞄准。</string>
+    <string name="feel_quick_help">轻推时输出较大，更容易达到跑步速度。</string>
+    <string name="feel_invert_ud">上下反转</string>
+    <string name="feel_invert_lr">左右反转</string>
+    <string name="feel_invert_both">双轴反转</string>
+    <string name="feel_invert_ud_help">向上推时输出向下，适用于飞行游戏。</string>
+    <string name="feel_round">圆形限位，与手柄摇杆一致</string>
+    <string name="feel_diagonals">斜向输出可达到原装 N64 摇杆的幅度。</string>
+    <string name="feel_swapped">交换纵轴和横轴。</string>
 </resources>
