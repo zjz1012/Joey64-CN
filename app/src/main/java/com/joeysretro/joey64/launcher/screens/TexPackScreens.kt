@@ -538,7 +538,7 @@ fun TexNotifyAsk(p: TexPack, onShow: () -> Unit, onNotNow: () -> Unit) {
             val size = TexPacks.sizeLabel(p.size)
             val what = when {
                 p.copies -> stringResource(R.string.tex_process_copy, size)
-                p.takenOut -> stringResource(R.string.tex_process_extract, p.archive, size)
+                p.takenOut -> stringResource(R.string.tex_process_extract, p.archive.orEmpty(), size)
                 p.htc -> stringResource(R.string.tex_process_htc, size)
                 else -> stringResource(R.string.tex_process_png, size)
             }
