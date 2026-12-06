@@ -45,4 +45,18 @@
     <string name="tex_copying">Copying %1$s</string>
     <string name="tex_extracting">Taking out %1$s</string>
     <string name="tex_converting">Converting %1$s</string>
+    <string name="tex_add_n">Add %1$d packs from %2$s?</string>
+    <string name="tex_add_single">Add %1$d pack from %2$s?</string>
+    <string name="tex_free_space">Needs %1$s, %2$s free. Free up space.</string>
+    <string name="tex_free_or_smaller">Needs %1$s, %2$s free. Free up space, or add the smaller ones.</string>
+    <string name="tex_copied_from_file">Copied into Joey64\'s storage: %1$s, %2$s free. The original file can be deleted once copying finishes.</string>
+    <string name="tex_copied_from_folder">Copied into Joey64\'s storage: %1$s, %2$s free. The original folder can be deleted once copying finishes.</string>
+    <string name="tex_no_fit">%1$s · doesn\'t fit</string>
+    <string name="tex_left_out">Left out: %1$s</string>
+    <string name="tex_start_again">Used when the game starts again. Leaving Game settings asks whether to restart.</string>
+    <string name="tex_process_copy">The pack (%1$s) is copied into Joey64\'s storage once.</string>
+    <string name="tex_process_extract">The pack in %1$s (%2$s) is extracted into Joey64\'s storage once.</string>
+    <string name="tex_process_htc">An HTC pack (%1$s) is converted into one pack file in Joey64\'s storage.</string>
+    <string name="tex_process_png">A folder of PNGs (%1$s) is converted into one pack file in Joey64\'s storage.</string>
+    <string name="tex_process_background">This takes a while and continues after you leave Joey64. It pauses during play. Joey64 can show progress in notifications.</string>
 </resources>

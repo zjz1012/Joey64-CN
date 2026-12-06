@@ -359,21 +359,28 @@ fun TexAddPopup(s: TexState, look: TexPackStore.Look, onAdd: (List<TexPack>) -> 
             if (n == 0) {
                 PopupTitle(stringResource(R.string.tex_empty, look.name), stringResource(R.string.tex_add_types))
             } else {
-                val they = if (n == 1) "It's" else "They're"
-                Text("Add $n ${if (n == 1) "pack" else "packs"} from ${look.name}?", style = JoeyTheme.type.popupTitle, color = c.text, modifier = pad)
-                Text(if (short) "Needs ${TexPacks.sizeLabel(need)}, ${TexPacks.sizeLabel(look.free)} free. Free up space" + (if (n > 1 && fit.isNotEmpty()) ", or add the smaller ones." else ".")
-                    else "$they copied into Joey64's storage: ${TexPacks.sizeLabel(look.packs.sumOf { it.size })}, ${TexPacks.sizeLabel(look.free)} free. " +
-                        "The ${if (look.file) "file" else "folder"} isn't changed, and it can be deleted once ${they.lowercase()} in.",
+                Text(stringResource(if (n == 1) R.string.tex_add_single else R.string.tex_add_n, n, look.name),
+                    style = JoeyTheme.type.popupTitle, color = c.text, modifier = pad)
+                val free = TexPacks.sizeLabel(look.free)
+                val message = if (short) {
+                    stringResource(if (n > 1 && fit.isNotEmpty()) R.string.tex_free_or_smaller else R.string.tex_free_space,
+                        TexPacks.sizeLabel(need), free)
+                } else {
+                    stringResource(if (look.file) R.string.tex_copied_from_file else R.string.tex_copied_from_folder,
+                        TexPacks.sizeLabel(look.packs.sumOf { it.size }), free)
+                }
+                Text(message,
                     style = JoeyTheme.type.note, color = if (short) c.warn else c.textDim, modifier = pad.padding(bottom = 6.dp))
             }
             for ((i, p) in look.packs.withIndex()) {
                 val fits = i in fit
                 val game = s.gameFor(p)
-                JoeyRow(p.shown, detail = addLine(p) + if (fits) "" else " · doesn't fit", enabled = fits,
+                val detail = addLine(p)
+                JoeyRow(p.shown, detail = if (fits) detail else stringResource(R.string.tex_no_fit, detail), enabled = fits,
                     trailing = { _ -> Text(game?.let(::shortGame) ?: stringResource(R.string.tex_missing_game), style = JoeyTheme.type.small,
                         color = if (game != null && fits) c.accent else c.textDim, maxLines = 1, overflow = TextOverflow.Ellipsis) }) {}
             }
-            if (look.leftOut.isNotEmpty()) Text("Left out: " + look.leftOut.joinToString(" · ") { "${it.first} (${it.second})" },
+            if (look.leftOut.isNotEmpty()) Text(stringResource(R.string.tex_left_out, look.leftOut.joinToString(" · ") { "${it.first} (${it.second})" }),
                 style = JoeyTheme.type.note, color = c.warn, modifier = pad.padding(vertical = 6.dp))
             val adding = look.packs.filterIndexed { i, _ -> i in fit }
             if (adding.isNotEmpty()) JoeyRow(when {
@@ -513,7 +520,7 @@ internal fun TexPanel(saveName: String, onDone: () -> Unit) {
                 JoeyRow(ch.label, Modifier.initialFocus(ch.on), detail = ch.detail,
                     trailing = if (ch.on) { _ -> PickerTick() } else null) { info.onPick?.invoke(i) }
             }
-            Text("Used when the game starts again. Leaving Game settings asks \"Restart to use the new settings?\" as other start-up rows do.",
+            Text(stringResource(R.string.tex_start_again),
                 style = JoeyTheme.type.note, color = c.textDim, modifier = Modifier.padding(horizontal = JoeyTheme.spacing.rowPadH, vertical = 8.dp))
         }
     }
@@ -528,15 +535,19 @@ fun TexNotifyAsk(p: TexPack, onShow: () -> Unit, onNotNow: () -> Unit) {
     JoeyDialog(onDismiss = onNotNow, hints = listOf(Hint("A", "Select"), Hint("B", stringResource(R.string.tex_later))), width = 520.dp) {
         Column {
             // What happens, by the pack's kind (queue 5t: a pack in a .zip or .7z is taken out; 5ab's .htc read as a PNG folder here).
+            val size = TexPacks.sizeLabel(p.size)
             val what = when {
-                p.copies -> "The pack (${TexPacks.sizeLabel(p.size)}) is copied into Joey64's storage, "
-                p.takenOut -> "The pack in ${p.archive} (${TexPacks.sizeLabel(p.size)}) is taken out into Joey64's storage, "
-                p.htc -> "An HTC pack (${TexPacks.sizeLabel(p.size)}) is made into one pack file in Joey64's storage, "
-                else -> "A folder of PNGs (${TexPacks.sizeLabel(p.size)}) is made into one pack file in Joey64's storage, "
+                p.copies -> stringResource(R.string.tex_process_copy, size)
+                p.takenOut -> stringResource(R.string.tex_process_extract, p.archive, size)
+                p.htc -> stringResource(R.string.tex_process_htc, size)
+                else -> stringResource(R.string.tex_process_png, size)
             }
-            PopupTitle(if (p.copies) stringResource(R.string.tex_copying, p.shown) else if (p.takenOut) stringResource(R.string.tex_extracting, p.shown) else stringResource(R.string.tex_converting, p.shown), what +
-                "once. It takes a while and keeps going after you leave Joey64. It stops while you play and goes on after. " +
-                "Joey64 can show how it's going in your notifications.")
+            val title = when {
+                p.copies -> stringResource(R.string.tex_copying, p.shown)
+                p.takenOut -> stringResource(R.string.tex_extracting, p.shown)
+                else -> stringResource(R.string.tex_converting, p.shown)
+            }
+            PopupTitle(title, what + " " + stringResource(R.string.tex_process_background))
             JoeyRow(stringResource(R.string.tex_notify), Modifier.initialFocus(true), detail = stringResource(R.string.tex_notify_help)) { onShow() }
             JoeyRow(stringResource(R.string.tex_later), detail = if (p.takenOut || p.copies) stringResource(R.string.tex_notify_background) else stringResource(R.string.tex_notify_background_convert)) { onNotNow() }
         }
