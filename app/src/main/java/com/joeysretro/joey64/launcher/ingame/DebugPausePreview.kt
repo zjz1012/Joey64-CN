@@ -1,6 +1,12 @@
 package com.joeysretro.joey64.launcher.ingame
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import com.joeysretro.joey64.R
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -40,4 +46,19 @@ internal fun DebugPausePreview(close: () -> Unit) {
         override fun pick(save: Boolean, slot: Int) { backToMenu(if (save) MenuRow.Save else MenuRow.Load) }
     }
     PausePopup(screen, "Joey64", 1, 0, actions)
+}
+
+@Composable
+internal fun DebugMutePreview() {
+    if (!BuildConfig.DEBUG) return
+    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        InGamePopupCard(InGamePopup(
+            key = "mute",
+            kind = InGamePopup.Kind.Mute,
+            label = stringResource(R.string.audio_mute),
+            name = stringResource(R.string.play_ui_sound_off),
+            line = stringResource(R.string.play_ui_mute_help),
+            muted = true,
+        ))
+    }
 }

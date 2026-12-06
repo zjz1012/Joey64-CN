@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="picture_ui_advanced_title">Shader, advanced</string>
+    <string name="picture_ui_add_shader">Add a shader</string>
+    <string name="picture_ui_shader_limit">Up to four</string>
+    <string name="picture_ui_shader_scale">Shader scale</string>
+    <string name="picture_ui_scale_help">The size the shaders draw at</string>
+    <string name="picture_ui_own_scale">Its own</string>
+    <string name="picture_ui_save_preset">Save as preset</string>
+    <string name="picture_ui_place">Place the game</string>
+    <string name="picture_ui_place_help">Your own image or a RetroArch overlay</string>
+    <string name="picture_ui_image">Your own image</string>
+    <string name="picture_ui_image_help">A PNG you pick</string>
+    <string name="picture_ui_video_settings">Game settings › Video</string>
+    <string name="picture_ui_preset_help">%1$s with your settings. Any game can pick it.</string>
+    <string name="picture_ui_sides_shape">%1$s · None at this shape: Widescreen or Stretch fills the screen</string>
+    <string name="picture_ui_opacity">Opacity</string>
+    <string name="picture_ui_overlay_off">No image over the game.</string>
+    <string name="picture_ui_overlay_image">A PNG drawn over the game and its shader, such as a screen-glass, grid or scanline picture.</string>
+    <string name="picture_ui_opacity_help">0% hides the image, 100% shows it fully.</string>
+</resources>

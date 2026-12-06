@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="picture_ui_advanced_title">着色器高级设置</string>
+    <string name="picture_ui_add_shader">添加着色器</string>
+    <string name="picture_ui_shader_limit">最多四个</string>
+    <string name="picture_ui_shader_scale">着色器渲染比例</string>
+    <string name="picture_ui_scale_help">设置着色器处理画面的分辨率</string>
+    <string name="picture_ui_own_scale">使用预设比例</string>
+    <string name="picture_ui_save_preset">另存为预设</string>
+    <string name="picture_ui_place">调整游戏画面位置</string>
+    <string name="picture_ui_place_help">使用自定义图片或 RetroArch 叠加层</string>
+    <string name="picture_ui_image">自定义图片</string>
+    <string name="picture_ui_image_help">选择一张 PNG 图片</string>
+    <string name="picture_ui_video_settings">游戏设置 › 画面</string>
+    <string name="picture_ui_preset_help">将带有自定义设置的 %1$s 保存为预设，所有游戏均可选用。</string>
+    <string name="picture_ui_sides_shape">%1$s · 当前画面无侧边区域。宽屏或拉伸会填满屏幕。</string>
+    <string name="picture_ui_opacity">不透明度</string>
+    <string name="picture_ui_overlay_off">游戏画面上不显示叠加图片。</string>
+    <string name="picture_ui_overlay_image">在游戏和着色器上方绘制 PNG 图片，可用来模拟屏幕玻璃、网格或扫描线。</string>
+    <string name="picture_ui_opacity_help">0% 完全隐藏图片，100% 完整显示图片。</string>
+</resources>

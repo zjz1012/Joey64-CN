@@ -154,6 +154,15 @@ check_locale() {
             fi
             adb shell input keyevent KEYCODE_BACK
             capture_page "$previous" "$marker"
+            if [[ $locale == zh-CN ]]; then
+                tap_text "emulator-diagnostics/$previous.xml" '叠加层'
+                capture_page "$locale-overlay" '自定义图片' '不透明度'
+            else
+                tap_text "emulator-diagnostics/$previous.xml" 'Overlay'
+                capture_page "$locale-overlay" 'Your own image' 'Opacity'
+            fi
+            adb shell input keyevent KEYCODE_BACK
+            capture_page "$previous" "$marker"
         fi
     done 3< <(settings_pages "$locale")
 
@@ -216,6 +225,12 @@ check_locale() {
         tap_text "emulator-diagnostics/$locale-hotkeys.xml" 'Save state'
         capture_page "$locale-hotkey-save" 'Saves to the current slot.'
         adb shell input keyevent KEYCODE_BACK
+    fi
+    show_page ui-play-notice
+    if [[ $locale == zh-CN ]]; then
+        capture_page "$locale-mute-notice" '声音已关闭' '再按一次可恢复声音。'
+    else
+        capture_page "$locale-mute-notice" 'Sound off' 'Stays off until you press it again.'
     fi
     show_page ui-pause
     if [[ $locale == zh-CN ]]; then
