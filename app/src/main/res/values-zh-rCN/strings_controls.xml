@@ -74,4 +74,26 @@
     <string name="ctl_view_help">查看手柄示意图和各按键对应的操作。</string>
     <string name="ctl_profiles_help">将此玩家的按键保存为命名配置，或读取已有配置。</string>
     <string name="ctl_touch_help">在屏幕上显示玩家 1 的操作按键。</string>
+    <string name="control_groups">方向键与 C 键</string>
+    <string name="control_analog">摇杆</string>
+    <string name="control_extras">附加功能</string>
+    <string name="control_no_stick">无摇杆</string>
+    <string name="control_split">分别映射</string>
+    <string name="control_moves_stick">控制摇杆</string>
+    <string name="control_full">仅支持全强度</string>
+    <string name="control_pick_title">玩家 %1$d 的手柄</string>
+    <string name="control_pick_help">选择玩家 %1$d 使用的按键和摇杆设备。</string>
+    <string name="control_no_player">玩家 %1$d 未连接手柄。</string>
+    <string name="control_device_detail">使用本机的按键和摇杆</string>
+    <string name="control_connected">已连接</string>
+    <string name="control_disconnected">未连接</string>
+    <string name="control_stick_left">左摇杆</string>
+    <string name="control_stick_right">右摇杆</string>
+    <string name="control_stick_dpad">方向键 · 数字输入</string>
+    <string name="control_stick_both">左摇杆和方向键</string>
+    <string name="control_rumble_device">本机</string>
+    <string name="control_unbound">未设置</string>
+    <plurals name="control_macro_count">
+        <item quantity="other">%1$d 个宏</item>
+    </plurals>
 </resources>

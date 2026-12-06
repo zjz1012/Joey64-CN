@@ -74,4 +74,27 @@
     <string name="ctl_view_help">A picture of the controller with what each button does.</string>
     <string name="ctl_profiles_help">Save this player\'s buttons under a name, or load a saved one.</string>
     <string name="ctl_touch_help">Player 1\'s buttons on the screen.</string>
+    <string name="control_groups">D-pad and C buttons</string>
+    <string name="control_analog">Analog stick</string>
+    <string name="control_extras">Extras</string>
+    <string name="control_no_stick">No stick</string>
+    <string name="control_split">Split</string>
+    <string name="control_moves_stick">Moves the stick</string>
+    <string name="control_full">Full only</string>
+    <string name="control_pick_title">Player %1$d controller</string>
+    <string name="control_pick_help">The buttons and sticks Player %1$d plays with.</string>
+    <string name="control_no_player">Player %1$d isn\'t plugged in.</string>
+    <string name="control_device_detail">This device\'s own buttons and sticks</string>
+    <string name="control_connected">Connected</string>
+    <string name="control_disconnected">Not connected</string>
+    <string name="control_stick_left">Left stick</string>
+    <string name="control_stick_right">Right stick</string>
+    <string name="control_stick_dpad">D-pad · digital</string>
+    <string name="control_stick_both">Left stick and D-pad</string>
+    <string name="control_rumble_device">This device</string>
+    <string name="control_unbound">Not set</string>
+    <plurals name="control_macro_count">
+        <item quantity="one">%1$d macro</item>
+        <item quantity="other">%1$d macros</item>
+    </plurals>
 </resources>

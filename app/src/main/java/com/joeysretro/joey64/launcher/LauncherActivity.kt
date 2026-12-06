@@ -264,7 +264,7 @@ class LauncherActivity : ComponentActivity() {
                     else if (what == "net-room") model.debugRoom()
                     else if (what == "net-joining") com.joeysretro.joey64.netplay.PlayTogether.debugJoining()
                     else if (what.startsWith("net-")) model.debugNetEnded(what)
-                    else if (what.startsWith("update")) updates.debugShow(what) else model.debugSetupPage(what.takeIf { it == "first-run" || it == "data" || it == "import" || it == "ra-setup" || it == "ui-settings" || it == "ui-netplay" })
+                    else if (what.startsWith("update")) updates.debugShow(what) else model.debugSetupPage(what.takeIf { it == "first-run" || it == "data" || it == "import" || it == "ra-setup" || it == "ui-settings" || it == "ui-netplay" || it == "ui-controls" })
                 }
             }
             val showFilter = android.content.IntentFilter("com.joeysretro.joey64.SHOW")
@@ -454,6 +454,7 @@ private fun LauncherApp(model: LibraryModel, importModel: ImportModel, fzModel: 
                             val debugPage by model.debugSetup.collectAsStateWithLifecycle()
                             when {
                                 debugPage == "ui-settings" -> SettingsScreen(updates, model, onHints = { settingsHints = it }) { model.debugSetupPage(null) }
+                                debugPage == "ui-controls" -> ControlsScreen(onHints = { settingsHints = it }) { model.debugSetupPage(null) }
                                 debugPage == "ui-netplay" -> com.joeysretro.joey64.launcher.screens.NetplayScreen(model, onHints = { settingsHints = it }) { model.debugSetupPage(null) }
                                 debugPage == "first-run" -> FirstRunScreen(model) { model.debugSetupPage(null) }
                                 debugPage == "data" -> com.joeysretro.joey64.launcher.screens.DataFolderStep(debugOnly = true) { model.debugSetupPage(null) }

@@ -130,6 +130,17 @@ check_locale() {
         esac
     done 3< <(settings_pages "$locale")
 
+    show_page ui-controls
+    if [[ $locale == zh-CN ]]; then
+        capture_page "$locale-controls" '方向键与 C 键' '摇杆'
+        adb shell input keyevent KEYCODE_DPAD_CENTER
+        capture_page "$locale-controller-picker" '玩家 1 的手柄' '玩家 1 未连接手柄。'
+    else
+        capture_page "$locale-controls" 'D-pad and C buttons' 'Analog stick'
+        adb shell input keyevent KEYCODE_DPAD_CENTER
+        capture_page "$locale-controller-picker" 'Player 1 controller'
+    fi
+    adb shell input keyevent KEYCODE_BACK
     show_page ra-setup
     if [[ $locale == zh-CN ]]; then
         capture_page "$locale-ra-setup" '用户名' '密码' '跳过'
