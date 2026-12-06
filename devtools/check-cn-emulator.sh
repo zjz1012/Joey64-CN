@@ -203,11 +203,11 @@ check_locale() {
     fi
     show_page ui-pause
     if [[ $locale == zh-CN ]]; then
-        capture_page "$locale-pause-menu" '继续游戏' '即时存档' '退出到游戏库'
+        capture_page "$locale-pause-menu" '继续游戏' '即时存档' '退出到游戏库' '全局设置' '手柄记忆卡'
         tap_text "emulator-diagnostics/$locale-pause-menu.xml" '即时存档'
         capture_page "$locale-pause-save" '即时存档' '空'
     else
-        capture_page "$locale-pause-menu" 'Resume' 'Save state' 'Quit to library'
+        capture_page "$locale-pause-menu" 'Resume' 'Save state' 'Quit to library' 'Global' 'Controller Pak'
         tap_text "emulator-diagnostics/$locale-pause-menu.xml" 'Save state'
         capture_page "$locale-pause-save" 'Save state' 'Empty'
     fi

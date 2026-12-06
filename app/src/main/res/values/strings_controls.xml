@@ -139,4 +139,8 @@
     <string name="control_hint_done">Done</string>
     <string name="control_hint_add">Add</string>
     <string name="control_hint_pick">Pick</string>
+    <string name="game_settings_change_count">%1$d changed</string>
+    <string name="pak_summary_controller">Controller</string>
+    <string name="pak_summary_rumble">Rumble</string>
+    <string name="pak_summary_transfer">Transfer</string>
 </resources>

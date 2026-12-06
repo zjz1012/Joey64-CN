@@ -40,6 +40,12 @@ data class GameSummary(val changes: List<GameChange>) {
     val label get() = if (total == 0) SAME else "$total changed"
     fun partLabel(p: GamePart) = if (count(p) == 0) SAME else "${count(p)} changed"
 
+    fun displayLabel(context: Context, part: GamePart? = null): String {
+        val count = part?.let(::count) ?: total
+        return if (count == 0) context.getString(com.joeysretro.joey64.R.string.ui_global)
+        else context.getString(com.joeysretro.joey64.R.string.game_settings_change_count, count)
+    }
+
     /** Joey 2026-11-13: "Global" (was "Same as All games"). */
     companion object { const val SAME = "Global" }
 }

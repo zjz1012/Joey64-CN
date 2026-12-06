@@ -49,7 +49,7 @@ internal fun paksLabel(context: Context, saveName: String): String {
     val set = ControlsStore(context).forGame(saveName)
     val md5 = pakFacts(context, saveName).md5
     val rumble = PakDb.load(context); val cpOnly = PakDb.loadControllerOnly(context); val transfer = PakDb.loadTransferAuto(context)
-    return PakSummary.label(set.players.map { p -> if (p.device == DeviceChoice.None) null else PakDb.resolve(p.pak, rumble, transfer, cpOnly, md5) })
+    return PakSummary.displayLabel(context, set.players.map { p -> if (p.device == DeviceChoice.None) null else PakDb.resolve(p.pak, rumble, transfer, cpOnly, md5) })
 }
 
 private sealed interface PaksCard {

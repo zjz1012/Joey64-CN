@@ -138,4 +138,8 @@
     <string name="control_hint_done">完成</string>
     <string name="control_hint_add">添加</string>
     <string name="control_hint_pick">选择</string>
+    <string name="game_settings_change_count">已更改 %1$d 项</string>
+    <string name="pak_summary_controller">记忆卡</string>
+    <string name="pak_summary_rumble">振动卡</string>
+    <string name="pak_summary_transfer">传输卡</string>
 </resources>

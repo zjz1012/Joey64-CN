@@ -2910,7 +2910,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback2 {
             if (menuOpen) overlay?.screen = com.joeysretro.joey64.launcher.ingame.PauseScreen.Menu(com.joeysretro.joey64.launcher.ingame.MenuRow.GameSettings)
         }
         override val gameSettingsLabel: String get() = states?.let {
-            com.joeysretro.joey64.launcher.gamesettings.GameSettingsModel(this@MainActivity).summary(it.saveName).label
+            com.joeysretro.joey64.launcher.gamesettings.GameSettingsModel(this@MainActivity).summary(it.saveName).displayLabel(this@MainActivity)
         } ?: ""
         override fun restartNow() = restartForSettings()
         override fun restartLater() = closeMenu()
@@ -2953,7 +2953,7 @@ class MainActivity : Activity(), SurfaceHolder.Callback2 {
             if (menuOpen) overlay?.screen = com.joeysretro.joey64.launcher.ingame.PauseScreen.Menu(com.joeysretro.joey64.launcher.ingame.MenuRow.Paks)
         }
         // What each player's pak is now (reloadControls keeps [paks] resolved), null for a player with no controller.
-        override val paksLabel: String get() = com.joeysretro.joey64.controls.PakSummary.label(
+        override val paksLabel: String get() = com.joeysretro.joey64.controls.PakSummary.displayLabel(this@MainActivity,
             controls.players.mapIndexed { i, p -> if (p.device == DeviceChoice.None) null else paks[i] })
         override fun backToMenu(from: com.joeysretro.joey64.launcher.ingame.MenuRow) {
             overlay?.screen = com.joeysretro.joey64.launcher.ingame.PauseScreen.Menu(from)
