@@ -112,4 +112,26 @@
     <string name="connect_move_help">Two can play: the device and the controller.</string>
     <string name="connect_off">Turn off</string>
     <string name="connect_off_help">Only the controller plays · no stray presses on the device</string>
+    <string name="transfer_game">Game Boy game</string>
+    <string name="transfer_save">Game Boy save</string>
+    <string name="transfer_new_save">New save</string>
+    <string name="transfer_game_folder">Choose your Game Boy folder</string>
+    <string name="transfer_save_folder">Choose your saves folder</string>
+    <string name="transfer_game_folder_help">Your gb or gbc folder, or the ROMs folder that holds them</string>
+    <string name="transfer_save_folder_help">Where your Game Boy saves are, like RetroArch\'s saves folder</string>
+    <string name="transfer_no_game">No game in the Transfer Pak</string>
+    <string name="transfer_blank">A blank save for this game</string>
+    <string name="transfer_folders">Game Boy folders</string>
+    <string name="transfer_folder_help">Where Joey64 looks for Game Boy games and saves.</string>
+    <string name="transfer_keep">Keep it</string>
+    <string name="transfer_remove">Remove</string>
+    <string name="transfer_add_folder">Add a folder</string>
+    <string name="transfer_choose_file">Choose a file</string>
+    <string name="transfer_searching">Looking…</string>
+    <string name="transfer_remove_help">Joey64 stops looking there for Game Boy games and saves. Nothing in it is deleted.</string>
+    <string name="transfer_setup_help">Joey64 looks in your ROMs folder\'s gb and gbc folders. It plays a copy of the save in its own folder, so the original isn\'t changed. Takes effect when the game next starts.</string>
+    <string name="transfer_pick">Pick the Game Boy game and its save for %1$s.</string>
+    <string name="transfer_remove_named">Remove %1$s?</string>
+    <string name="transfer_wrong_game">%1$s isn\'t a Game Boy game.</string>
+    <string name="transfer_wrong_save">%1$s isn\'t a Game Boy save.</string>
 </resources>

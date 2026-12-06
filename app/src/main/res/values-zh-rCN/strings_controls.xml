@@ -111,4 +111,26 @@
     <string name="connect_move_help">内置按键和外接手柄可以各控制一名玩家。</string>
     <string name="connect_off">关闭</string>
     <string name="connect_off_help">只使用外接手柄，避免误触内置按键。</string>
+    <string name="transfer_game">Game Boy 游戏</string>
+    <string name="transfer_save">Game Boy 存档</string>
+    <string name="transfer_new_save">新建存档</string>
+    <string name="transfer_game_folder">选择 Game Boy 游戏文件夹</string>
+    <string name="transfer_save_folder">选择存档文件夹</string>
+    <string name="transfer_game_folder_help">选择 gb、gbc 或包含它们的 ROM 文件夹</string>
+    <string name="transfer_save_folder_help">选择 Game Boy 存档所在的文件夹，例如 RetroArch 的存档文件夹</string>
+    <string name="transfer_no_game">传输卡中未插入游戏</string>
+    <string name="transfer_blank">为这款游戏创建空白存档</string>
+    <string name="transfer_folders">Game Boy 文件夹</string>
+    <string name="transfer_folder_help">Joey64 会在这些文件夹查找 Game Boy 游戏和存档。</string>
+    <string name="transfer_keep">保留</string>
+    <string name="transfer_remove">移除</string>
+    <string name="transfer_add_folder">添加文件夹</string>
+    <string name="transfer_choose_file">选择文件</string>
+    <string name="transfer_searching">正在查找…</string>
+    <string name="transfer_remove_help">Joey64 将停止在此文件夹查找 Game Boy 游戏和存档，文件会保留。</string>
+    <string name="transfer_setup_help">Joey64 会在 ROM 文件夹下的 gb 和 gbc 子文件夹中查找游戏，并在应用目录中使用存档副本。原存档会保留，下次启动游戏时生效。</string>
+    <string name="transfer_pick">选择在 %1$s 中使用的 Game Boy 游戏和存档。</string>
+    <string name="transfer_remove_named">移除 %1$s？</string>
+    <string name="transfer_wrong_game">%1$s 不是 Game Boy 游戏。</string>
+    <string name="transfer_wrong_save">%1$s 不是 Game Boy 存档。</string>
 </resources>
