@@ -829,16 +829,17 @@ private fun BindingRow(b: N64Button, label: String, setup: PlayerSetup, face: Au
  * A button row's panel (approved multimap mockup A1/A2): what presses it, each one A to change and X to remove, then
  * Add a button (greyed at [PlayerSetup.MAX_INPUTS]). ▶ goes in, landing on Add a button.
  */
+@Composable
 private fun inputsInfo(b: N64Button, setup: PlayerSetup, face: AutoMap.FaceCodes?, cn: Map<PadInput, N64Button>?, title: String, help: String,
                        onSlot: (Int) -> Unit): com.joeysretro.joey64.launcher.components.PanelInfo {
     val ins = setup.inputs(b)
     val full = ins.size >= PlayerSetup.MAX_INPUTS
-    val head = "Presses the N64's ${buttonName(b)}"
+    val head = stringResource(R.string.bind_title, buttonName(b))
     val choices = ins.mapIndexed { i, x -> com.joeysretro.joey64.launcher.components.PanelChoice(InputNames.of(x, face, cn), section = if (i == 0) head else null) } +
-        com.joeysretro.joey64.launcher.components.PanelChoice("+ Add a button",
-            if (full) "Up to ${PlayerSetup.MAX_INPUTS} on one button" else "Another button that presses ${buttonName(b)} too",
+        com.joeysretro.joey64.launcher.components.PanelChoice(stringResource(R.string.bind_add),
+            if (full) stringResource(R.string.bind_limit, PlayerSetup.MAX_INPUTS) else stringResource(R.string.bind_also, buttonName(b)),
             enabled = !full, section = if (ins.isEmpty()) head else null)
-    return com.joeysretro.joey64.launcher.components.PanelInfo(title, help, choices, enterLabel = "Add more", landAt = ins.size,
+    return com.joeysretro.joey64.launcher.components.PanelInfo(title, help, choices, enterLabel = stringResource(R.string.bind_more), landAt = ins.size,
         insideHints = { i ->
             if (i in ins.indices) listOfNotNull(Hint("A", "Change"), if (ins.size > 1) Hint("X", "Remove") else null, Hint("◀", "Back"))
             else listOf(Hint("A", "Add"), Hint("◀", "Back"))
@@ -857,12 +858,12 @@ private fun InputsPopup(b: N64Button, setup: PlayerSetup, face: AutoMap.FaceCode
             else listOf(Hint("A", "Add"), Hint("B", "Back")),
         onPadButton = { code -> if (code == KeyEvent.KEYCODE_BUTTON_X && focused in ins.indices && ins.size > 1) onRemove(focused) }) {
         Column(Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState())) {
-            PopupTitle(buttonName(b), "What presses the N64's ${buttonName(b)}")
+            PopupTitle(buttonName(b), stringResource(R.string.bind_title, buttonName(b)))
             ins.forEachIndexed { i, x ->
                 JoeyRow(InputNames.of(x, face, cn), Modifier.initialFocus(full && i == 0), onFocused = { if (it) focused = i }) { onPick(i) }
             }
-            JoeyRow("+ Add a button", Modifier.initialFocus(!full), enabled = !full,
-                detail = if (full) "Up to ${PlayerSetup.MAX_INPUTS} on one button" else "Another button that presses ${buttonName(b)} too",
+            JoeyRow(stringResource(R.string.bind_add), Modifier.initialFocus(!full), enabled = !full,
+                detail = if (full) stringResource(R.string.bind_limit, PlayerSetup.MAX_INPUTS) else stringResource(R.string.bind_also, buttonName(b)),
                 onFocused = { if (it) focused = -1 }) { onPick(ADD) }
         }
     }
@@ -1513,27 +1514,27 @@ private fun RemapPopup(target: Target, setup: PlayerSetup, editor: ControlsEdito
             val names = ins.map { InputNames.of(it, face, cn) }
             when (val slot = target.slot) {
                 // Add a button (approved multimap mockup 3): "Adds it: A and R2 stay".
-                ADD -> Triple(name, "Press another button.", when (names.size) {
-                    0 -> "Stays not set if you don't press anything."
-                    1 -> "Adds it: ${names[0]} stays."
-                    else -> "Adds it: ${names.dropLast(1).joinToString(", ")} and ${names.last()} stay."
+                ADD -> Triple(name, stringResource(R.string.bind_press_another), when (names.size) {
+                    0 -> stringResource(R.string.bind_keep_unset)
+                    1 -> stringResource(R.string.bind_add_one, names[0])
+                    else -> stringResource(R.string.bind_add_many, names.dropLast(1).joinToString(", "), names.last())
                 })
-                null -> Triple(name, "Press a button.", if (ins.isEmpty()) "Stays not set if you don't press anything."
-                    else "Keeps ${InputNames.list(ins, face, cn)} if you don't press anything.")
-                else -> Triple(name, "Press a button.", "Keeps ${names.getOrElse(slot) { InputNames.NOT_SET }} if you don't press anything.")
+                null -> Triple(name, stringResource(R.string.bind_press), if (ins.isEmpty()) stringResource(R.string.bind_keep_unset)
+                    else stringResource(R.string.bind_keep, InputNames.list(ins, face, cn)))
+                else -> Triple(name, stringResource(R.string.bind_press), stringResource(R.string.bind_keep, names.getOrElse(slot) { stringResource(R.string.control_unbound) }))
             }
         }
-        Target.CHold -> Triple("Hold for C buttons", "Press the button to hold for the C buttons.",
-            setup.cHold?.let { "Keeps ${InputNames.key(it.code, null)} if you don't press anything." } ?: "Stays None if you don't press anything.")
-        Target.HotkeyButton -> Triple("Hotkey button", "Press the button to hold for hotkeys.",
-            "Keeps ${hotkeyKey(h.button)} if you don't press anything. The game won't see the button you pick, so choose one it doesn't need.")
+        Target.CHold -> Triple(stringResource(R.string.ctl_hold), stringResource(R.string.bind_press_hold),
+            setup.cHold?.let { stringResource(R.string.bind_keep, InputNames.key(it.code, null)) } ?: stringResource(R.string.bind_keep_none))
+        Target.HotkeyButton -> Triple(stringResource(R.string.bind_hotkey), stringResource(R.string.bind_press_hotkey),
+            stringResource(R.string.bind_reserved, hotkeyKey(h.button)))
         is Target.Hotkey -> {
             val now = h.keys[target.action]
-            Triple(target.action.label, if (h.isAlone(target.action)) "Press a button." else "Press the button to use with ${hotkeyKey(h.button)}.",
-                if (now == null) "Stays not set if you don't press anything." else "Keeps ${hotkeyKey(now)} if you don't press anything.")
+            Triple(target.action.label, if (h.isAlone(target.action)) stringResource(R.string.bind_press) else stringResource(R.string.bind_press_with, hotkeyKey(h.button)),
+                if (now == null) stringResource(R.string.bind_keep_unset) else stringResource(R.string.bind_keep, hotkeyKey(now)))
         }
     }
-    JoeyDialog(onDismiss = { finish(null, null) }, hints = listOf(Hint("", "Any button you press is used, even B")), dismissible = false, width = 380.dp) {
+    JoeyDialog(onDismiss = { finish(null, null) }, hints = listOf(Hint("", stringResource(R.string.bind_any))), dismissible = false, width = 380.dp) {
         CaptureInput(active = !done, keysOnly = target !is Target.Button) { input, _ ->
             val code = (input as? PadInput.Key)?.code
             // A hotkey on the hotkey button's own key can't be pressed ("L3 + L3"): that press isn't taken.

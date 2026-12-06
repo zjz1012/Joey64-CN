@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="bind_add">＋ 添加按键</string>
+    <string name="bind_title">映射到 N64 的 %1$s 键</string>
+    <string name="bind_limit">每个 N64 按键最多可绑定 %1$d 个输入</string>
+    <string name="bind_also">添加另一个映射到 %1$s 的按键</string>
+    <string name="bind_more">添加更多</string>
+    <string name="bind_press">请按下一个按键。</string>
+    <string name="bind_press_another">请按下另一个按键。</string>
+    <string name="bind_press_hold">请按下用于切换 C 键的按键。</string>
+    <string name="bind_press_hotkey">请按下用于触发快捷键的修饰键。</string>
+    <string name="bind_press_with">请按下要与 %1$s 搭配使用的按键。</string>
+    <string name="bind_keep">未按键时保留 %1$s。</string>
+    <string name="bind_keep_unset">未按键时保持未设置。</string>
+    <string name="bind_keep_none">未按键时保持为无。</string>
+    <string name="bind_add_one">追加按键，保留 %1$s。</string>
+    <string name="bind_add_many">追加按键，保留 %1$s 和 %2$s。</string>
+    <string name="bind_any">按下的任何按键都会被绑定，包括 B 键</string>
+    <string name="bind_reserved">未按键时保留 %1$s。所选按键不会传给游戏，请选择游戏用不到的键。</string>
+    <string name="bind_hotkey">快捷键修饰键</string>
+    <string name="feel_title">玩家 %1$d 的摇杆手感</string>
+    <string name="feel_range">摇杆行程</string>
+    <string name="feel_curve">响应曲线</string>
+    <string name="feel_gate">八角限位</string>
+    <string name="feel_invert">反转方向</string>
+    <string name="feel_swap">交换纵轴和横轴</string>
+    <string name="feel_anti">反死区</string>
+    <string name="feel_trigger">扳机触发阈值</string>
+    <string name="feel_range_help">设置摇杆推到底时的输出。100% 等同于原装 N64 摇杆，各方向最大值为 80。调高更容易达到全速，调低可更精细地控制。</string>
+    <string name="feel_curve_help">设置摇杆偏移量与游戏内移动幅度之间的关系。</string>
+    <string name="feel_gate_help">斜向推到底时，输出与 N64 摇杆相同，为 (70, 70)。圆形限位的输出为 (57, 57)。</string>
+    <string name="feel_invert_help">反转摇杆方向，适用于飞行控制或安装方向相反的摇杆。</string>
+    <string name="feel_swap_help">适用于把上下方向报告成左右方向的摇杆。</string>
+    <string name="feel_anti_help">让摇杆轻推时的输出直接越过游戏自身的死区。0% 表示关闭。</string>
+    <string name="feel_trigger_help">设置 L2 或 R2 按下多少才触发。默认 50%，即按至一半。</string>
+    <string name="feel_try">推动摇杆进行预览。</string>
+    <string name="feel_dpad">方向键会将摇杆推至最大行程。</string>
+    <string name="feel_legend">○ 摇杆输入  ● 游戏收到的输出</string>
+    <string name="feel_output">N64 摇杆输出 %1$d、%2$d，最大值 80</string>
+    <string name="feel_override">此游戏使用自定义设置。全局值为 %1$s。</string>
+</resources>

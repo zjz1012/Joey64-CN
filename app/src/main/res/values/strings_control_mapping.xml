@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="bind_add">+ Add a button</string>
+    <string name="bind_title">Presses the N64\'s %1$s</string>
+    <string name="bind_limit">Up to %1$d on one button</string>
+    <string name="bind_also">Another button that presses %1$s too</string>
+    <string name="bind_more">Add more</string>
+    <string name="bind_press">Press a button.</string>
+    <string name="bind_press_another">Press another button.</string>
+    <string name="bind_press_hold">Press the button to hold for the C buttons.</string>
+    <string name="bind_press_hotkey">Press the button to hold for hotkeys.</string>
+    <string name="bind_press_with">Press the button to use with %1$s.</string>
+    <string name="bind_keep">Keeps %1$s if you don\'t press anything.</string>
+    <string name="bind_keep_unset">Stays not set if you don\'t press anything.</string>
+    <string name="bind_keep_none">Stays None if you don\'t press anything.</string>
+    <string name="bind_add_one">Adds it: %1$s stays.</string>
+    <string name="bind_add_many">Adds it: %1$s and %2$s stay.</string>
+    <string name="bind_any">Any button you press is used, even B</string>
+    <string name="bind_reserved">Keeps %1$s if you don\'t press anything. The game won\'t see the button you pick, so choose one it doesn\'t need.</string>
+    <string name="bind_hotkey">Hotkey button</string>
+    <string name="feel_title">Player %1$d stick feel</string>
+    <string name="feel_range">Range</string>
+    <string name="feel_curve">Response curve</string>
+    <string name="feel_gate">Octagon gate</string>
+    <string name="feel_invert">Invert</string>
+    <string name="feel_swap">Swap up/down and left/right</string>
+    <string name="feel_anti">Anti-dead zone</string>
+    <string name="feel_trigger">Trigger threshold</string>
+    <string name="feel_range_help">How far the N64 stick goes at full tilt. 100% is a real N64 stick (80 each way). Higher makes full speed easier to reach; lower gives finer control.</string>
+    <string name="feel_curve_help">How the tilt turns into movement.</string>
+    <string name="feel_gate_help">Full diagonals reach as far as on an N64 stick (70, 70) instead of a round stick\'s (57, 57).</string>
+    <string name="feel_invert_help">Turns the stick around, for flight controls or a stick mounted the other way.</string>
+    <string name="feel_swap_help">For sticks that report up/down as left/right.</string>
+    <string name="feel_anti_help">For games that ignore small tilts: starts the stick past the game\'s own dead zone. 0% is off.</string>
+    <string name="feel_trigger_help">How far L2 or R2 goes down before it counts. 50% is halfway, as before.</string>
+    <string name="feel_try">Move the stick to try it.</string>
+    <string name="feel_dpad">The D-pad moves the stick at full tilt.</string>
+    <string name="feel_legend">○ your stick  ● what the game gets</string>
+    <string name="feel_output">N64 stick %1$d, %2$d of 80</string>
+    <string name="feel_override">Changed for this game. Global is %1$s.</string>
+</resources>

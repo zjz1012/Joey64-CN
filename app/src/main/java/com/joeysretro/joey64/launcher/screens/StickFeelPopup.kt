@@ -13,6 +13,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
+import androidx.compose.ui.res.stringResource
+import com.joeysretro.joey64.R
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -68,14 +70,15 @@ fun feelLabel(row: String) = when (row) {
     else -> "Trigger threshold"
 }
 
+@Composable
 private fun feelText(row: String) = when (row) {
-    StickFeel.RANGE -> "How far the N64 stick goes at full tilt. 100% is a real N64 stick (80 each way). Higher makes full speed easier to reach; lower gives finer control."
-    StickFeel.CURVE -> "How the tilt turns into movement."
-    StickFeel.GATE -> "Full diagonals reach as far as on an N64 stick (70, 70) instead of a round stick's (57, 57)."
-    StickFeel.INVERT -> "Turns the stick around, for flight controls or a stick mounted the other way."
-    StickFeel.SWAP -> "For sticks that report up/down as left/right."
-    StickFeel.ANTI -> "For games that ignore small tilts: starts the stick past the game's own dead zone. 0% is off."
-    else -> "How far L2 or R2 goes down before it counts. 50% is halfway, as before."
+    StickFeel.RANGE -> stringResource(R.string.feel_range_help)
+    StickFeel.CURVE -> stringResource(R.string.feel_curve_help)
+    StickFeel.GATE -> stringResource(R.string.feel_gate_help)
+    StickFeel.INVERT -> stringResource(R.string.feel_invert_help)
+    StickFeel.SWAP -> stringResource(R.string.feel_swap_help)
+    StickFeel.ANTI -> stringResource(R.string.feel_anti_help)
+    else -> stringResource(R.string.feel_trigger_help)
 }
 
 /** The choices of a row that opens a popup (Response curve, Octagon gate, Invert, Swap). */
@@ -108,21 +111,21 @@ fun StickFeelPopup(player: Int, setup: PlayerSetup, changed: Set<String>, allGam
         onPadButton = { code -> if (code == KeyEvent.KEYCODE_BUTTON_Y) onReset(row) }) {
         Column {
             StickWatch { axes = it } // the dialog's own window
-            PopupTitle("Player ${player + 1} stick feel")
+            PopupTitle(stringResource(R.string.feel_title, player + 1))
             com.joeysretro.joey64.launcher.components.TwoColumns(Modifier.weight(1f, fill = false), gap = 18.dp, left = {
                     @Composable
                     fun step(k: String, steps: List<Int>, cur: Int, set: (Int) -> StickFeel) =
-                        StepRow(feelLabel(k), feelValue(f, k), steps, cur, row == k, first = startRow == k, dot = k in changed,
+                        StepRow(feelLabelLocalized(k), feelValue(f, k), steps, cur, row == k, first = startRow == k, dot = k in changed,
                             onFocused = { if (it) row = k }) { onSet(set(it)) }
                     @Composable
-                    fun pick(k: String) = JoeyRow(feelLabel(k), Modifier.initialFocus(startRow == k), value = feelValue(f, k) + "  ›",
+                    fun pick(k: String) = JoeyRow(feelLabelLocalized(k), Modifier.initialFocus(startRow == k), value = feelValue(f, k) + "  ›",
                         sideways = true, dot = k in changed, onFocused = { if (it) row = k }) { onChoice(k) }
                     step(StickFeel.RANGE, StickFeel.RANGE_STEPS, f.range) { f.copy(range = it) }
                     pick(StickFeel.CURVE)
                     pick(StickFeel.GATE)
                     pick(StickFeel.INVERT)
                     pick(StickFeel.SWAP)
-                    SectionLabel("Advanced")
+                    SectionLabel(stringResource(R.string.audio_advanced))
                     step(StickFeel.ANTI, StickFeel.ANTI_STEPS, f.antiDeadZone) { f.copy(antiDeadZone = it) }
                     step(StickFeel.TRIGGER, StickFeel.TRIGGER_STEPS, f.triggerThreshold) { f.copy(triggerThreshold = it) }
             }) {
@@ -130,8 +133,8 @@ fun StickFeelPopup(player: Int, setup: PlayerSetup, changed: Set<String>, allGam
                 StickPreview(setup, axes, Modifier.width(228.dp).align(Alignment.CenterHorizontally))
             }
             PopupDivider()
-            DescriptionLine(feelLabel(row), if (row in changed && allGames != null)
-                "Changed for this game. Global is ${feelValue(allGames, row)}." else feelText(row))
+            DescriptionLine(feelLabelLocalized(row), if (row in changed && allGames != null)
+                stringResource(R.string.feel_override, feelValue(allGames, row)) else feelText(row))
         }
     }
 }
@@ -146,7 +149,7 @@ private fun StickPreview(setup: PlayerSetup, axes: FloatArray, modifier: Modifie
     val (ox, oy) = if (setup.stick == StickSource.DPad) 0f to 0f else setup.feel.apply(rx, ry, setup.deadZone)
     Column(modifier.background(c.page, RoundedCornerShape(10.dp)).border(1.dp, c.separator, RoundedCornerShape(10.dp)).padding(8.dp),
         horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(if (setup.stick == StickSource.DPad) "The D-pad moves the stick at full tilt." else "Move the stick to try it.",
+        Text(if (setup.stick == StickSource.DPad) stringResource(R.string.feel_dpad) else stringResource(R.string.feel_try),
             style = JoeyTheme.type.small, color = c.textDim, textAlign = TextAlign.Center)
         Canvas(Modifier.size(180.dp).padding(top = 4.dp)) {
             val mid = Offset(size.width / 2, size.height / 2)
@@ -172,8 +175,19 @@ private fun StickPreview(setup: PlayerSetup, axes: FloatArray, modifier: Modifie
             if (setup.stick != StickSource.DPad) drawCircle(c.textDim, 6.dp.toPx(), at(rx, ry), style = Stroke(2.dp.toPx()))
             drawCircle(c.gold, 6.dp.toPx(), at(ox, oy))
         }
-        Text("N64 stick ${(ox * 80).roundToInt()}, ${(-oy * 80).roundToInt()} of 80", style = JoeyTheme.type.small, color = c.text,
+        Text(stringResource(R.string.feel_output, (ox * 80).roundToInt(), (-oy * 80).roundToInt()), style = JoeyTheme.type.small, color = c.text,
             modifier = Modifier.padding(top = 4.dp))
-        Text("○ your stick  ● what the game gets", style = JoeyTheme.type.small, color = c.textDim)
+        Text(stringResource(R.string.feel_legend), style = JoeyTheme.type.small, color = c.textDim)
     }
 }
+
+@Composable
+internal fun feelLabelLocalized(row: String) = stringResource(when (row) {
+    StickFeel.RANGE -> R.string.feel_range
+    StickFeel.CURVE -> R.string.feel_curve
+    StickFeel.GATE -> R.string.feel_gate
+    StickFeel.INVERT -> R.string.feel_invert
+    StickFeel.SWAP -> R.string.feel_swap
+    StickFeel.ANTI -> R.string.feel_anti
+    else -> R.string.feel_trigger
+})
