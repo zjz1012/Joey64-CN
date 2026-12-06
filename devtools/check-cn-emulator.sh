@@ -141,6 +141,15 @@ check_locale() {
         capture_page "$locale-controller-picker" 'Player 1 controller'
     fi
     adb shell input keyevent KEYCODE_BACK
+    if [[ $locale == zh-CN ]]; then
+        capture_page "$locale-controls" '方向键与 C 键'
+        tap_text "emulator-diagnostics/$locale-controls.xml" '连接手柄'
+        capture_page "$locale-controls-connecting" '手柄连接时' '每次询问' '移至下一个空闲玩家'
+    else
+        capture_page "$locale-controls" 'D-pad and C buttons'
+        tap_text "emulator-diagnostics/$locale-controls.xml" 'Connecting'
+        capture_page "$locale-controls-connecting" 'When a controller connects' 'Ask every time' 'Move to the next free player'
+    fi
     show_page ra-setup
     if [[ $locale == zh-CN ]]; then
         capture_page "$locale-ra-setup" '用户名' '密码' '跳过'

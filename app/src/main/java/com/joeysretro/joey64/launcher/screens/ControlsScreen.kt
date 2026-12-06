@@ -770,8 +770,6 @@ private const val TAG = "Joey64Controls"
 private val EXTRA_ROWS = setOf("Tap", "Turbo", "Macros")
 
 /** The Macros row's value: "None", "1 macro", "2 macros". */
-private fun macrosValue(n: Int) = when (n) { 0 -> "None"; 1 -> "1 macro"; else -> "$n macros" }
-
 /** The player page's panel title and help for the focused row (approved list + panel, 2026-11-11). */
 @Composable
 private fun controlsRowHelp(row: String, setup: PlayerSetup, face: AutoMap.FaceCodes?, cn: Map<PadInput, N64Button>?, off: Boolean, stickless: Boolean = false,
@@ -1042,21 +1040,36 @@ private fun ConnectingPage(store: ControlsStore, focused: String, hints: List<Hi
     var c by remember(version) { mutableStateOf(store.connecting()) }
     fun set(n: com.joeysretro.joey64.controls.ConnectSettings) { c = n; store.saveConnecting(n) }
     val panel = com.joeysretro.joey64.launcher.components.rememberListPanel()
+    val askChoices = com.joeysretro.joey64.controls.AskWhen.entries.map { option ->
+        val (label, detail) = when (option) {
+            com.joeysretro.joey64.controls.AskWhen.Once -> R.string.connect_once to R.string.connect_once_help
+            com.joeysretro.joey64.controls.AskWhen.Every -> R.string.connect_every to R.string.connect_every_help
+            com.joeysretro.joey64.controls.AskWhen.Never -> R.string.connect_never to R.string.connect_never_help
+        }
+        com.joeysretro.joey64.launcher.components.PanelChoice(stringResource(label), stringResource(detail), option == c.ask)
+    }
+    val builtInChoices = com.joeysretro.joey64.controls.BuiltInTaken.entries.map { option ->
+        val (label, detail) = when (option) {
+            com.joeysretro.joey64.controls.BuiltInTaken.Move -> R.string.connect_move to R.string.connect_move_help
+            com.joeysretro.joey64.controls.BuiltInTaken.Off -> R.string.connect_off to R.string.connect_off_help
+        }
+        com.joeysretro.joey64.launcher.components.PanelChoice(stringResource(label), stringResource(detail), option == c.builtIn)
+    }
     val info = when (focused) {
-        "cnAsk" -> com.joeysretro.joey64.launcher.components.PanelInfo("When a controller connects", com.joeysretro.joey64.controls.ConnectSettings.ASK_HELP,
-            com.joeysretro.joey64.controls.AskWhen.entries.map { com.joeysretro.joey64.launcher.components.PanelChoice(it.label, it.detail, it == c.ask) }) { i ->
+        "cnAsk" -> com.joeysretro.joey64.launcher.components.PanelInfo(stringResource(R.string.connect_when), stringResource(R.string.connect_ask_help),
+            askChoices) { i ->
             set(c.copy(ask = com.joeysretro.joey64.controls.AskWhen.entries[i])) }
-        "cnBuiltIn" -> com.joeysretro.joey64.launcher.components.PanelInfo("Built-in controls", com.joeysretro.joey64.controls.ConnectSettings.BUILT_IN_HELP,
-            com.joeysretro.joey64.controls.BuiltInTaken.entries.map { com.joeysretro.joey64.launcher.components.PanelChoice(it.label, it.detail, it == c.builtIn) }) { i ->
+        "cnBuiltIn" -> com.joeysretro.joey64.launcher.components.PanelInfo(stringResource(R.string.pad_builtin), stringResource(R.string.connect_builtin_help),
+            builtInChoices) { i ->
             set(c.copy(builtIn = com.joeysretro.joey64.controls.BuiltInTaken.entries[i])) }
-        "tabs" -> com.joeysretro.joey64.launcher.components.PanelInfo("Players", TABS_HELP)
-        else -> com.joeysretro.joey64.launcher.components.PanelInfo("Connecting", com.joeysretro.joey64.controls.ConnectSettings.TAB_HELP)
+        "tabs" -> com.joeysretro.joey64.launcher.components.PanelInfo(stringResource(R.string.ctl_players), stringResource(R.string.ctl_tabs_help))
+        else -> com.joeysretro.joey64.launcher.components.PanelInfo(stringResource(R.string.pad_connecting), stringResource(R.string.connect_tab_help))
     }
     com.joeysretro.joey64.launcher.components.ListPanel(panel, info, hints, onHints, Modifier.fillMaxSize()) {
-        SectionLabel("Controllers")
-        JoeyRow("When a controller connects", Modifier.initialFocus(), value = c.ask.label + "  ›", sideways = true,
+        SectionLabel(stringResource(R.string.connect_group))
+        JoeyRow(stringResource(R.string.connect_when), Modifier.initialFocus(), value = askChoices[c.ask.ordinal].label + "  ›", sideways = true,
             onFocused = { if (it) onFocused("cnAsk") }) { panel.enter() }
-        JoeyRow("Built-in controls", value = c.builtIn.label + "  ›", sideways = true,
+        JoeyRow(stringResource(R.string.pad_builtin), value = builtInChoices[c.builtIn.ordinal].label + "  ›", sideways = true,
             onFocused = { if (it) onFocused("cnBuiltIn") }) { panel.enter() }
     }
 }

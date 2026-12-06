@@ -97,4 +97,19 @@
         <item quantity="one">%1$d macro</item>
         <item quantity="other">%1$d macros</item>
     </plurals>
+    <string name="connect_when">When a controller connects</string>
+    <string name="connect_group">Controllers</string>
+    <string name="connect_ask_help">Whether Joey64 asks which player a controller is.</string>
+    <string name="connect_builtin_help">When a controller takes the built-in controls\' player.</string>
+    <string name="connect_tab_help">What happens when a controller connects, on this device for every game.</string>
+    <string name="connect_once">Ask once</string>
+    <string name="connect_once_help">The first time a controller connects; then it keeps its player.</string>
+    <string name="connect_every">Ask every time</string>
+    <string name="connect_every_help">Every time one connects, its last player focused.</string>
+    <string name="connect_never">Don\'t ask</string>
+    <string name="connect_never_help">New ones take the first free player, known ones their own.</string>
+    <string name="connect_move">Move to the next free player</string>
+    <string name="connect_move_help">Two can play: the device and the controller.</string>
+    <string name="connect_off">Turn off</string>
+    <string name="connect_off_help">Only the controller plays · no stray presses on the device</string>
 </resources>

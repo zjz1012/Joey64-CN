@@ -96,4 +96,19 @@
     <plurals name="control_macro_count">
         <item quantity="other">%1$d 个宏</item>
     </plurals>
+    <string name="connect_when">手柄连接时</string>
+    <string name="connect_group">手柄</string>
+    <string name="connect_ask_help">设置 Joey64 是否询问手柄对应的玩家。</string>
+    <string name="connect_builtin_help">设置新手柄占用内置按键原有玩家编号时的处理方式。</string>
+    <string name="connect_tab_help">设置手柄连接后的行为，适用于本机的所有游戏。</string>
+    <string name="connect_once">仅首次询问</string>
+    <string name="connect_once_help">首次连接时询问，之后沿用该玩家编号。</string>
+    <string name="connect_every">每次询问</string>
+    <string name="connect_every_help">每次连接都询问，默认选中上次使用的玩家。</string>
+    <string name="connect_never">不询问</string>
+    <string name="connect_never_help">新手柄分配给第一个空闲玩家，已用过的手柄沿用原编号。</string>
+    <string name="connect_move">移至下一个空闲玩家</string>
+    <string name="connect_move_help">内置按键和外接手柄可以各控制一名玩家。</string>
+    <string name="connect_off">关闭</string>
+    <string name="connect_off_help">只使用外接手柄，避免误触内置按键。</string>
 </resources>
