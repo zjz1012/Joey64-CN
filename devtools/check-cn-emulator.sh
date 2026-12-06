@@ -141,6 +141,14 @@ check_locale() {
         fi
     done 3< <(settings_pages "$locale")
 
+    tap_text "emulator-diagnostics/$previous.xml" 'RetroAchievements'
+    adb shell am broadcast -a com.joeysretro.joey64.RA_FAKE -p "$package_name" --ez on true
+    if [[ $locale == zh-CN ]]; then
+        capture_page "$locale-ra-account" '离线解锁' '退出登录' '硬核模式'
+    else
+        capture_page "$locale-ra-account" 'Offline unlocks' 'Sign out' 'Hardcore'
+    fi
+    adb shell am broadcast -a com.joeysretro.joey64.RA_FAKE -p "$package_name" --ez on false
     show_page ui-controls
     if [[ $locale == zh-CN ]]; then
         capture_page "$locale-controls" '方向键与 C 键' '摇杆'
