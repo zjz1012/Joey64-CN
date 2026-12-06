@@ -276,7 +276,7 @@ private fun GamePage(game: GameRef, summary: GameSummary, inGame: Boolean, focus
         run {
             SectionLabel(stringResource(R.string.audit_game_this))
             for (p in GamePart.entries) {
-                JoeyRow(p.displayName(), Modifier.initialFocus(focused == p.name), value = summary.displayLabel(context, p) + "  ›", sideways = true,
+                JoeyRow(p.displayName(), Modifier.initialFocus(focused == p.name), value = summary.displayLabel(LocalContext.current, p) + "  ›", sideways = true,
                     onFocused = { if (it) onFocused(p.name) }) { onOpen(p, null) }
             }
             SectionLabel(stringResource(R.string.audit_game_all))
