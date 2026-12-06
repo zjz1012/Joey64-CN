@@ -128,6 +128,17 @@ check_locale() {
             zh-CN/library) capture_page "$previous" "$marker" '所有地区' '0 个文件夹' ;;
             *) capture_page "$previous" "$marker" ;;
         esac
+        if [[ $page == video ]]; then
+            if [[ $locale == zh-CN ]]; then
+                tap_text "emulator-diagnostics/$previous.xml" '材质包管理'
+                capture_page "$locale-texture-packs" '从文件夹添加材质包' '添加材质包文件'
+            else
+                tap_text "emulator-diagnostics/$previous.xml" 'Texture packs'
+                capture_page "$locale-texture-packs" 'Add packs from a folder' 'Add a pack file'
+            fi
+            adb shell input keyevent KEYCODE_BACK
+            capture_page "$previous" "$marker"
+        fi
     done 3< <(settings_pages "$locale")
 
     show_page ui-controls

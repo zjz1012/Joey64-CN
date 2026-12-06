@@ -19,6 +19,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
+import androidx.compose.ui.res.stringResource
+import com.joeysretro.joey64.R
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -214,10 +216,10 @@ private fun TexConvBar(s: TexState, p: TexPack) {
                     else if (cur.step == 1) "Copying the PNGs · ${gb(cur.done)} of ${gb(cur.total)}"
                     else "Making the pack file · ${"%,d".format(cur.done)} of ${"%,d".format(cur.total)} textures",
                     style = JoeyTheme.type.small, color = c.textDim, modifier = pad)
-                if (cur.playing != null) Text("Waiting: you're playing ${cur.playing}", style = JoeyTheme.type.small, color = c.accent, modifier = pad)
-                else Text("Stops while you play, then goes on.", style = JoeyTheme.type.small, color = c.textDim, modifier = pad)
+                if (cur.playing != null) Text(stringResource(R.string.tex_waiting, cur.playing), style = JoeyTheme.type.small, color = c.accent, modifier = pad)
+                else Text(stringResource(R.string.tex_preview_resume), style = JoeyTheme.type.small, color = c.textDim, modifier = pad)
             }
-            room != null -> Text("Needs ${TexPacks.sizeLabel(room.first)}, ${TexPacks.sizeLabel(room.second)} free. Goes on by itself once there's room.",
+            room != null -> Text(stringResource(R.string.tex_short_space, TexPacks.sizeLabel(room.first), TexPacks.sizeLabel(room.second)),
                 style = JoeyTheme.type.small, color = c.warn, modifier = pad)
             failed != null -> Text(failedLine(failed), style = JoeyTheme.type.small, color = c.warn, modifier = pad)
             else -> Text((if (p.copies) "Copying" else if (p.takenOut) "Taking it out" else "Converting") + " · waits its turn. Stops while you play, then goes on", style = JoeyTheme.type.small, color = c.textDim, modifier = pad)
@@ -236,22 +238,22 @@ private fun gb(bytes: Long): String = if (bytes >= 1L shl 30) String.format(java
  * Add packs from a folder, Add a pack file, then YOUR PACKS with the total and each pack: its game, and its size or how far
  * it is. A on a pack opens card 3.
  */
+@Composable
 fun texAllPanel(s: TexState, value: String, onSet: (String) -> Unit, onPack: (TexPack, Int) -> Unit, onAdd: (Int) -> Unit,
                 onAddFile: (Int) -> Unit, landAt: Int? = null): PanelInfo {
     val choices = ArrayList<PanelChoice>()
-    choices.add(PanelChoice("On", "Every game with a pack uses it.", on = value != "off"))
-    choices.add(PanelChoice("Off", "Every game uses its own textures.", on = value == "off"))
-    choices.add(PanelChoice("Add packs from a folder", "Every pack in it is copied into Joey64. The folder isn't kept or changed."))
-    choices.add(PanelChoice("Add a pack file", "A .zip, .7z, .hts or .htc, copied into Joey64. The file isn't kept or changed."))
+    choices.add(PanelChoice(stringResource(R.string.value_on), stringResource(R.string.tex_enabled), on = value != "off"))
+    choices.add(PanelChoice(stringResource(R.string.value_off), stringResource(R.string.tex_disabled), on = value == "off"))
+    choices.add(PanelChoice(stringResource(R.string.tex_add_folder), stringResource(R.string.tex_add_folder_help)))
+    choices.add(PanelChoice(stringResource(R.string.tex_add_file), stringResource(R.string.tex_add_file_help)))
     val packs = s.index.sortedWith(compareBy({ it.shown.lowercase() }, { it.file.lowercase() }))
     val total = packs.sumOf { texStored(s, it) }
     for ((i, p) in packs.withIndex()) {
-        val game = s.gameFor(p)?.let(::shortGame) ?: "No game in your library"
+        val game = s.gameFor(p)?.let(::shortGame) ?: stringResource(R.string.tex_missing_game)
         choices.add(PanelChoice(p.shown, "$game · ${texConvShort(s, p) ?: TexPacks.sizeLabel(texStored(s, p))}",
-            section = if (i == 0) "Your packs · ${TexPacks.sizeLabel(total)}" else null, value = "›"))
+            section = if (i == 0) stringResource(R.string.tex_owned, TexPacks.sizeLabel(total)) else null, value = "›"))
     }
-    return PanelInfo("Texture packs", "Experimental: some packs don't show right yet. HD textures made for one game, drawn in place of its own. Joey64 copies GLideN64 packs (.hts, .htc, " +
-        "or a folder of PNGs) into its own storage and finds each game's by its name. parallel-RDP only. Applies when the game next starts.", choices,
+    return PanelInfo(stringResource(R.string.tex_title), stringResource(R.string.tex_global_help), choices,
         landAt = landAt?.coerceAtMost(choices.lastIndex)) { i: Int ->
         when (i) {
             0 -> onSet("on")
@@ -271,25 +273,26 @@ fun texRowValue(s: TexState, value: String, game: Boolean): String = when {
 }
 
 /** The one-game panel (screen 3): the pictures, Auto · its pack (and each pack when there's more than one), None, then the pack's details. */
+@Composable
 fun texGamePanel(context: Context, s: TexState, value: String, target: String, onSet: (String) -> Unit): PanelInfo {
     val mine = s.forGame()
     val auto = TexPacks.pick(s.index, s.packName, "on")
     val inUse = TexPacks.pick(s.index, s.packName, value)
     val opts = ArrayList<Pair<String, PanelChoice>>()
-    opts.add("on" to PanelChoice(if (auto != null) "Auto · ${auto.shown}" else "Auto", if (auto != null) "The pack made for this game" else "No pack for this game in your packs",
+    opts.add("on" to PanelChoice(if (auto != null) stringResource(R.string.tex_named_auto, auto.shown) else stringResource(R.string.value_auto), if (auto != null) stringResource(R.string.tex_auto_help) else stringResource(R.string.tex_missing_pack),
         on = value == "on" || (value.startsWith(TexPacks.PICK) && inUse == auto && mine.size < 2)))
     if (mine.size > 1) for (p in mine) opts.add(TexPacks.PICK + p.id to PanelChoice(p.shown, texPackLine(s, p),
         on = value.startsWith(TexPacks.PICK) && inUse == p))
-    opts.add("off" to PanelChoice("None", "The game's own textures", on = value == "off"))
+    opts.add("off" to PanelChoice(stringResource(R.string.pad_none), stringResource(R.string.tex_native), on = value == "off"))
     val lines = inUse?.let { p ->
-        listOf("File" to fileLine(s, p),
-            "Made for" to (if (s.packName != null) "${p.packName} · this game's name" else p.packName),
-            "Added from" to addedFrom(s, p))
+        listOf(stringResource(R.string.tex_file) to fileLine(s, p),
+            stringResource(R.string.tex_made_for) to (if (s.packName != null) stringResource(R.string.tex_named_game, p.packName) else p.packName),
+            stringResource(R.string.tex_source) to addedFrom(s, p))
     } ?: emptyList()
     val top: (@Composable () -> Unit)? = if (inUse == null) null else { { TexPictures(context, target, inUse) } }
     val bottom: (@Composable () -> Unit)? = if (inUse == null || !s.converting(inUse)) null else { { TexConvBar(s, inUse) } }
-    return PanelInfo("Texture pack", if (mine.isEmpty()) "No pack for this game in your packs. Add one in Global." else
-        "Experimental: some packs don't show right yet. HD textures made for this game. Applies when the game next starts.", opts.map { it.second }, lines, onPick = { i -> onSet(opts[i].first) }, top = top, bottom = bottom)
+    return PanelInfo(stringResource(R.string.tex_single), if (mine.isEmpty()) stringResource(R.string.tex_add_global) else
+        stringResource(R.string.tex_game_help), opts.map { it.second }, lines, onPick = { i -> onSet(opts[i].first) }, top = top, bottom = bottom)
 }
 
 /** Screen 3's two pictures: the game's newest screenshot and the frame kept with its pack, or the line before there are any. */
@@ -310,7 +313,7 @@ private fun TexPictures(context: Context, target: String, p: TexPack) {
     }
     val (own, pack) = pics ?: return
     if (pack == null) {
-        Text("Pictures after you play with it", style = JoeyTheme.type.note, color = c.textDim,
+        Text(stringResource(R.string.tex_preview_later), style = JoeyTheme.type.note, color = c.textDim,
             modifier = Modifier.padding(horizontal = JoeyTheme.spacing.rowPadH).padding(bottom = 6.dp))
         return
     }
@@ -319,7 +322,7 @@ private fun TexPictures(context: Context, target: String, p: TexPack) {
             Column(Modifier.weight(1f)) {
                 if (img != null) Image(img, contentDescription = label, contentScale = ContentScale.Crop,
                     modifier = Modifier.fillMaxWidth().aspectRatio(4f / 3f).clip(RoundedCornerShape(6.dp)))
-                else Text("No screenshot yet", style = JoeyTheme.type.small, color = c.textDim, modifier = Modifier.fillMaxWidth().aspectRatio(4f / 3f))
+                else Text(stringResource(R.string.tex_no_shot), style = JoeyTheme.type.small, color = c.textDim, modifier = Modifier.fillMaxWidth().aspectRatio(4f / 3f))
                 Text(label, style = JoeyTheme.type.small, color = c.textDim, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
@@ -350,11 +353,11 @@ fun TexAddPopup(s: TexState, look: TexPackStore.Look, onAdd: (List<TexPack>) -> 
     val short = need > look.free
     val fit = if (short) TexPacks.fits(look.needs, look.free) else look.packs.indices.toSet()
     val pad = Modifier.padding(horizontal = JoeyTheme.spacing.rowPadH)
-    val no = if (look.old) "Not now" else "Cancel"
+    val no = if (look.old) stringResource(R.string.tex_later) else stringResource(R.string.net_room_cancel)
     JoeyDialog(onDismiss = onCancel, hints = listOf(Hint("A", "Select"), Hint("B", no)), width = 640.dp) {
         Column {
             if (n == 0) {
-                PopupTitle("No texture packs in ${look.name}", "Joey64 adds GLideN64 packs: a .hts, a .htc, a folder of PNGs, or one in a .zip or .7z.")
+                PopupTitle(stringResource(R.string.tex_empty, look.name), stringResource(R.string.tex_add_types))
             } else {
                 val they = if (n == 1) "It's" else "They're"
                 Text("Add $n ${if (n == 1) "pack" else "packs"} from ${look.name}?", style = JoeyTheme.type.popupTitle, color = c.text, modifier = pad)
@@ -367,18 +370,18 @@ fun TexAddPopup(s: TexState, look: TexPackStore.Look, onAdd: (List<TexPack>) -> 
                 val fits = i in fit
                 val game = s.gameFor(p)
                 JoeyRow(p.shown, detail = addLine(p) + if (fits) "" else " · doesn't fit", enabled = fits,
-                    trailing = { _ -> Text(game?.let(::shortGame) ?: "No game in your library", style = JoeyTheme.type.small,
+                    trailing = { _ -> Text(game?.let(::shortGame) ?: stringResource(R.string.tex_missing_game), style = JoeyTheme.type.small,
                         color = if (game != null && fits) c.accent else c.textDim, maxLines = 1, overflow = TextOverflow.Ellipsis) }) {}
             }
             if (look.leftOut.isNotEmpty()) Text("Left out: " + look.leftOut.joinToString(" · ") { "${it.first} (${it.second})" },
                 style = JoeyTheme.type.note, color = c.warn, modifier = pad.padding(vertical = 6.dp))
             val adding = look.packs.filterIndexed { i, _ -> i in fit }
             if (adding.isNotEmpty()) JoeyRow(when {
-                !short -> "Add them"
-                adding.size == 1 -> "Add the one that fits"
-                else -> "Add the ${adding.size} that fit"
+                !short -> stringResource(R.string.tex_add_all)
+                adding.size == 1 -> stringResource(R.string.tex_add_one)
+                else -> stringResource(R.string.tex_fits, adding.size)
             }, Modifier.initialFocus(true)) { onAdd(adding) }
-            JoeyRow(if (n == 0) "OK" else no, Modifier.initialFocus(adding.isEmpty())) { onCancel() }
+            JoeyRow(if (n == 0) stringResource(R.string.net_room_ok) else no, Modifier.initialFocus(adding.isEmpty())) { onCancel() }
         }
     }
 }
@@ -393,14 +396,14 @@ fun TexPackPopup(s: TexState, p: TexPack, onDismiss: () -> Unit, onRemove: () ->
     val game = s.gameFor(p) ?: p.packName
     JoeyDialog(onDismiss = onDismiss, hints = listOf(Hint("A", "Select"), Hint("B", "Back")), width = 560.dp) {
         Column {
-            PopupTitle(p.shown, if (p.converts) "For $game · $size in Joey64's storage · added from ${addedFrom(s, p)}"
-                else "For $game · $size · read from ${addedFrom(s, p)}")
+            PopupTitle(p.shown, if (p.converts) stringResource(R.string.tex_saved, game, size, addedFrom(s, p))
+                else stringResource(R.string.tex_read_from, game, size, addedFrom(s, p)))
             if (s.converting(p)) TexConvBar(s, p)
             // Cancel first and focused, B the same (approved texcancel mockup 2026-11-29, "Approve as drawn"; TV audit).
-            JoeyRow("Cancel", Modifier.initialFocus(true)) { onDismiss() }
-            JoeyRow("Remove this pack", detail = if (p.converts)
-                "Deletes Joey64's copy and frees $size. ${p.source} isn't touched, wherever it is."
-                else "Games stop using it. ${p.file} isn't touched, wherever it is.") { onRemove() }
+            JoeyRow(stringResource(R.string.net_room_cancel), Modifier.initialFocus(true)) { onDismiss() }
+            JoeyRow(stringResource(R.string.tex_remove), detail = if (p.converts)
+                stringResource(R.string.tex_remove_copy, size, p.source)
+                else stringResource(R.string.tex_remove_ref, p.file)) { onRemove() }
         }
     }
 }
@@ -505,7 +508,7 @@ internal fun TexPanel(saveName: String, onDone: () -> Unit) {
     val c = JoeyTheme.colors
     JoeyDialog(onDismiss = onDone, sidePanel = true, width = 300.dp, hints = listOf(Hint("A", "Pick"), Hint("B", "Done"))) {
         Column {
-            PopupTitle("Texture pack", "Game settings › Video · This game")
+            PopupTitle(stringResource(R.string.tex_single), stringResource(R.string.tex_game_video))
             if (info != null) for ((i, ch) in info.choices.withIndex()) {
                 JoeyRow(ch.label, Modifier.initialFocus(ch.on), detail = ch.detail,
                     trailing = if (ch.on) { _ -> PickerTick() } else null) { info.onPick?.invoke(i) }
@@ -522,7 +525,7 @@ internal fun TexPanel(saveName: String, onDone: () -> Unit) {
  */
 @Composable
 fun TexNotifyAsk(p: TexPack, onShow: () -> Unit, onNotNow: () -> Unit) {
-    JoeyDialog(onDismiss = onNotNow, hints = listOf(Hint("A", "Select"), Hint("B", "Not now")), width = 520.dp) {
+    JoeyDialog(onDismiss = onNotNow, hints = listOf(Hint("A", "Select"), Hint("B", stringResource(R.string.tex_later))), width = 520.dp) {
         Column {
             // What happens, by the pack's kind (queue 5t: a pack in a .zip or .7z is taken out; 5ab's .htc read as a PNG folder here).
             val what = when {
@@ -531,11 +534,11 @@ fun TexNotifyAsk(p: TexPack, onShow: () -> Unit, onNotNow: () -> Unit) {
                 p.htc -> "An HTC pack (${TexPacks.sizeLabel(p.size)}) is made into one pack file in Joey64's storage, "
                 else -> "A folder of PNGs (${TexPacks.sizeLabel(p.size)}) is made into one pack file in Joey64's storage, "
             }
-            PopupTitle(if (p.copies) "Copying ${p.shown}" else if (p.takenOut) "Taking out ${p.shown}" else "Converting ${p.shown}", what +
+            PopupTitle(if (p.copies) stringResource(R.string.tex_copying, p.shown) else if (p.takenOut) stringResource(R.string.tex_extracting, p.shown) else stringResource(R.string.tex_converting, p.shown), what +
                 "once. It takes a while and keeps going after you leave Joey64. It stops while you play and goes on after. " +
                 "Joey64 can show how it's going in your notifications.")
-            JoeyRow("Show it in notifications", Modifier.initialFocus(true), detail = "Then Android asks to allow Joey64's notifications.") { onShow() }
-            JoeyRow("Not now", detail = if (p.takenOut || p.copies) "It still goes on: Settings › Video › Texture pack shows how far." else "It still converts: Settings › Video › Texture pack shows how far.") { onNotNow() }
+            JoeyRow(stringResource(R.string.tex_notify), Modifier.initialFocus(true), detail = stringResource(R.string.tex_notify_help)) { onShow() }
+            JoeyRow(stringResource(R.string.tex_later), detail = if (p.takenOut || p.copies) stringResource(R.string.tex_notify_background) else stringResource(R.string.tex_notify_background_convert)) { onNotNow() }
         }
     }
 }
