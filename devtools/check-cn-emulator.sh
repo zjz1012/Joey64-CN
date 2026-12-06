@@ -166,6 +166,10 @@ check_locale() {
         capture_page "$locale-stick-feel" '玩家 1 的摇杆手感' '八角限位'
         adb shell input keyevent KEYCODE_BACK
         capture_page "$locale-controls" '摇杆手感'
+        tap_text "emulator-diagnostics/$locale-controls.xml" '配置方案'
+        capture_page "$locale-control-profiles" '保存为配置方案'
+        adb shell input keyevent KEYCODE_BACK
+        capture_page "$locale-controls" '配置方案'
         tap_text "emulator-diagnostics/$locale-controls.xml" '连接手柄'
         capture_page "$locale-controls-connecting" '手柄连接时' '每次询问' '移至下一个空闲玩家'
     else
@@ -174,6 +178,10 @@ check_locale() {
         capture_page "$locale-stick-feel" 'Player 1 stick feel' 'Octagon gate'
         adb shell input keyevent KEYCODE_BACK
         capture_page "$locale-controls" 'Stick feel'
+        tap_text "emulator-diagnostics/$locale-controls.xml" 'Profiles'
+        capture_page "$locale-control-profiles" 'as a profile'
+        adb shell input keyevent KEYCODE_BACK
+        capture_page "$locale-controls" 'Profiles'
         tap_text "emulator-diagnostics/$locale-controls.xml" 'Connecting'
         capture_page "$locale-controls-connecting" 'When a controller connects' 'Ask every time' 'Move to the next free player'
     fi
