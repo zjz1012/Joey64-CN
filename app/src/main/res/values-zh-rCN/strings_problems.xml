@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="problem_why_title">启动失败的原因</string>
+    <string name="problem_broken_rom">文件可能已损坏，因为它与已知的游戏版本不符。重新复制文件通常可以解决。</string>
+    <string name="problem_cannot_start">Joey64 无法启动此游戏。</string>
+    <string name="problem_file">文件</string>
+    <string name="problem_folder">文件夹</string>
+    <string name="problem_size">大小</string>
+    <string name="problem_reason">失败详情</string>
+    <string name="problem_lost_folder">无法访问 ROM 文件夹</string>
+    <string name="problem_choose_again">重新选择文件夹</string>
+    <string name="problem_later">暂不</string>
+    <string name="problem_unreadable">Joey64 无法从这个文件中读取 N64 游戏。</string>
+    <string name="problem_refused">模拟器无法加载此游戏。</string>
+    <string name="problem_stopped">模拟器在加载游戏时停止。</string>
+    <string name="problem_start_title">无法启动 %1$s</string>
+    <string name="problem_lost_help">Android 已阻止 Joey64 打开 %1$s。如果取出了 SD 卡，请重新插入。恢复访问之前，该文件夹中的游戏将暂时不可用。</string>
+</resources>
