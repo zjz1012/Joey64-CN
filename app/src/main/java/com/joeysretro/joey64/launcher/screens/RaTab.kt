@@ -57,7 +57,6 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.joeysretro.joey64.R
 import com.joeysretro.joey64.achievements.OfflineBy
-import com.joeysretro.joey64.achievements.OfflineRoute
 import com.joeysretro.joey64.achievements.PopupSpot
 import com.joeysretro.joey64.achievements.RaBridge
 import com.joeysretro.joey64.achievements.RaOptions
@@ -366,11 +365,11 @@ private fun SignedIn(account: RaBridge.Account, onHints: (List<Hint>) -> Unit, m
     // One list with the panel beside it (approved 2026-11-11). The pickers here (places, how long, sounds, offline
     // unlocks) have pictures or previews of their own, so A opens them; the panel shows what's set.
     val panel = com.joeysretro.joey64.launcher.components.rememberListPanel()
-    val (title, text) = if (focused == "off") stringResource(R.string.ra_settings_offline) to OfflineRoute.describe(o.offlineBy, proxyRunning, waiting)
+    val (title, text) = if (focused == "off") stringResource(R.string.ra_settings_offline) to offlineDescription(o.offlineBy, proxyRunning, waiting)
         else describe(focused, account, hcAvailable)
     val now = when (focused) {
-        "place" -> o.popPlace.label; "bplace" -> o.badgePlace.label; "dur" -> stringResource(R.string.ra_settings_seconds, o.popSeconds)
-        "snd" -> o.unlockSound.label; "off" -> OfflineRoute.rowValue(o.offlineBy, proxyRunning, waiting); else -> null
+        "place" -> localizedSpot(o.popPlace); "bplace" -> localizedSpot(o.badgePlace); "dur" -> stringResource(R.string.ra_settings_seconds, o.popSeconds)
+        "snd" -> localizedSound(o.unlockSound); "off" -> offlineValue(o.offlineBy, proxyRunning, waiting); else -> null
     }
     val info = if (focused == "hc" && hcAvailable) com.joeysretro.joey64.launcher.components.PanelInfo(stringResource(R.string.ra_settings_hardcore), stringResource(R.string.ra_settings_hardcore_help),
         listOf(com.joeysretro.joey64.launcher.components.PanelChoice(stringResource(R.string.value_on), stringResource(R.string.ra_settings_hardcore_on_help), on = o.hardcore),
@@ -382,7 +381,7 @@ private fun SignedIn(account: RaBridge.Account, onHints: (List<Hint>) -> Unit, m
                 SectionLabel(stringResource(R.string.ra_settings_account))
                 AccountBlock(account)
                 Toggle("ach", stringResource(R.string.ra_settings_achievements), o.achievements, first = true) { x, v -> x.copy(achievements = v) }
-                JoeyRow(stringResource(R.string.ra_settings_offline), sideways = true, value = OfflineRoute.rowValue(o.offlineBy, proxyRunning, waiting) + "  ›",
+                JoeyRow(stringResource(R.string.ra_settings_offline), sideways = true, value = offlineValue(o.offlineBy, proxyRunning, waiting) + "  ›",
                     onFocused = { if (it) focused = "off" }) { picker = "off" }
                 JoeyRow(stringResource(R.string.ra_settings_logout), sideways = true, onFocused = { if (it) focused = "out" }) {
                     if (RaBridge.unsentCount() > 0) picker = "out" else RaBridge.signOut()
@@ -405,11 +404,11 @@ private fun SignedIn(account: RaBridge.Account, onHints: (List<Hint>) -> Unit, m
                 if (hcAvailable) Toggle("lb", stringResource(R.string.ra_settings_leaderboards), o.popLeaderboards) { x, v -> x.copy(popLeaderboards = v) }
                 else JoeyRow(stringResource(R.string.ra_settings_leaderboards), sideways = true, value = stringResource(R.string.ra_settings_needs_hardcore), enabled = false, lock = true, onFocused = { if (it) focused = "lb" })
                 Toggle("psum", stringResource(R.string.ra_settings_summary), o.popSummary) { x, v -> x.copy(popSummary = v) }
-                JoeyRow(stringResource(R.string.ra_settings_popup_place), sideways = true, value = o.popPlace.label, onFocused = { if (it) focused = "place" }) { picker = "place" }
-                JoeyRow(stringResource(R.string.ra_settings_badge_place), sideways = true, value = o.badgePlace.label, onFocused = { if (it) focused = "bplace" }) { picker = "bplace" }
+                JoeyRow(stringResource(R.string.ra_settings_popup_place), sideways = true, value = localizedSpot(o.popPlace), onFocused = { if (it) focused = "place" }) { picker = "place" }
+                JoeyRow(stringResource(R.string.ra_settings_badge_place), sideways = true, value = localizedSpot(o.badgePlace), onFocused = { if (it) focused = "bplace" }) { picker = "bplace" }
                 JoeyRow(stringResource(R.string.ra_settings_duration), sideways = true, value = stringResource(R.string.ra_settings_seconds, o.popSeconds), onFocused = { if (it) focused = "dur" }) { picker = "dur" }
                 SectionLabel(stringResource(R.string.ra_settings_sound))
-                JoeyRow(stringResource(R.string.ra_settings_unlock_sound), sideways = true, value = o.unlockSound.label, onFocused = { if (it) focused = "snd" }) { picker = "snd" }
+                JoeyRow(stringResource(R.string.ra_settings_unlock_sound), sideways = true, value = localizedSound(o.unlockSound), onFocused = { if (it) focused = "snd" }) { picker = "snd" }
                 StepRow(stringResource(R.string.audio_volume), "${o.soundVolume}%", UnlockSound.VOLUME_STEPS, o.soundVolume, volumeFocused, first = false,
                     enabled = o.unlockSound != UnlockSoundChoice.None,
                     onFocused = { volumeFocused = it; if (it) focused = "vol" }) { v ->
@@ -454,21 +453,21 @@ private fun OfflinePicker(current: OfflineBy, proxyRunning: Boolean, onDismiss: 
     val c = JoeyTheme.colors
     JoeyDialog(onDismiss = onDismiss, hints = listOf(Hint("A", "Pick"), Hint("B", "Close")), width = 520.dp) {
         Column {
-            PopupTitle(stringResource(R.string.ra_settings_offline), "Who keeps the unlocks you earn offline")
+            PopupTitle(stringResource(R.string.ra_settings_offline), stringResource(R.string.ra_offline_who))
             for (by in OfflineBy.entries) {
                 val on = by == current
                 JoeyRow(by.label,
                     modifier = if (on) Modifier.initialFocus() else Modifier,
                     detail = when (by) {
-                        OfflineBy.Joey64 -> "Joey64 keeps them and sends them once you're back online."
-                        OfflineBy.Proxy -> "A separate app. Its games also load their achievements offline."
+                        OfflineBy.Joey64 -> stringResource(R.string.ra_offline_local)
+                        OfflineBy.Proxy -> stringResource(R.string.ra_offline_proxy)
                     },
-                    value = if (by == OfflineBy.Proxy) (if (proxyRunning) "Running" else "Not running") else null,
+                    value = if (by == OfflineBy.Proxy) (if (proxyRunning) stringResource(R.string.ra_offline_running) else stringResource(R.string.ra_offline_stopped)) else null,
                     trailing = { f ->
-                        if (on) Icon(painterResource(R.drawable.ic_tick), contentDescription = "Chosen", tint = rowValueColor(c, f), modifier = Modifier.size(16.dp))
+                        if (on) Icon(painterResource(R.drawable.ic_tick), contentDescription = stringResource(R.string.ra_offline_selected), tint = rowValueColor(c, f), modifier = Modifier.size(16.dp))
                     }) { onPick(by) }
             }
-            PopupNote("Applies from the next game.")
+            PopupNote(stringResource(R.string.ra_offline_next))
         }
     }
 }
@@ -532,7 +531,7 @@ private fun AccountBlock(account: RaBridge.Account) {
         Column(Modifier.padding(start = 12.dp)) {
             Text(account.display, style = JoeyTheme.type.row.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Bold), color = c.text)
             val n = NumberFormat.getIntegerInstance()
-            if (account.score != null) Text("${n.format(account.score)} points · ${n.format(account.softcore ?: 0)} softcore points",
+            if (account.score != null) Text(stringResource(R.string.ra_account_points, n.format(account.score), n.format(account.softcore ?: 0)),
                 style = JoeyTheme.type.small, color = c.textDim)
         }
     }
@@ -564,7 +563,7 @@ private fun PlacePicker(
             Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                 Column(Modifier.width(230.dp)) {
                     for (spot in PopupSpot.entries) {
-                        TickOption(spot.label, spot == current, note = if (spot == taken) takenBy else null,
+                        TickOption(localizedSpot(spot), spot == current, note = if (spot == taken) takenBy else null,
                             modifier = if (spot == current) Modifier.initialFocus() else Modifier,
                             onFocused = { if (it) shown = spot }) { onPick(spot) }
                     }
@@ -646,7 +645,7 @@ private fun SoundPicker(current: UnlockSoundChoice, volume: Int, onDismiss: () -
             PopupTitle(stringResource(R.string.ra_settings_unlock_sound), stringResource(R.string.ra_settings_preview_sound))
             for (s in UnlockSoundChoice.entries) {
                 val own = s == UnlockSoundChoice.Own
-                TickOption(if (own) stringResource(R.string.ra_settings_own_sound) else s.label, s == current,
+                TickOption(if (own) stringResource(R.string.ra_settings_own_sound) else localizedSound(s), s == current,
                     modifier = if (s == current) Modifier.initialFocus() else Modifier,
                     onFocused = { focusedOn(s, it) }) {
                     if (own) files.launch(arrayOf("audio/wav", "audio/x-wav", "audio/ogg", "audio/mpeg", "audio/*"))
@@ -663,3 +662,36 @@ private fun SoundPicker(current: UnlockSoundChoice, volume: Int, onDismiss: () -
         }
     }
 }
+
+@Composable
+private fun offlineValue(by: OfflineBy, proxyRunning: Boolean, waiting: Int): String = when (by) {
+    OfflineBy.Joey64 -> if (waiting > 0) stringResource(R.string.ra_offline_waiting, waiting) else by.label
+    OfflineBy.Proxy -> if (proxyRunning) by.label else stringResource(R.string.ra_offline_proxy_row)
+}
+
+@Composable
+private fun offlineDescription(by: OfflineBy, proxyRunning: Boolean, waiting: Int): String = when {
+    by == OfflineBy.Proxy && proxyRunning -> stringResource(R.string.ra_offline_proxy_active)
+    by == OfflineBy.Proxy -> stringResource(R.string.ra_offline_proxy_inactive)
+    waiting > 0 -> stringResource(R.string.ra_offline_pending_help, waiting)
+    else -> stringResource(R.string.ra_offline_default_help)
+}
+
+@Composable
+private fun localizedSpot(spot: PopupSpot): String = stringResource(when (spot) {
+    PopupSpot.TopLeft -> R.string.ra_spot_top_left
+    PopupSpot.TopMiddle -> R.string.ra_spot_top_middle
+    PopupSpot.TopRight -> R.string.ra_spot_top_right
+    PopupSpot.BottomLeft -> R.string.ra_spot_bottom_left
+    PopupSpot.BottomMiddle -> R.string.ra_spot_bottom_middle
+    PopupSpot.BottomRight -> R.string.ra_spot_bottom_right
+})
+
+@Composable
+private fun localizedSound(sound: UnlockSoundChoice): String = stringResource(when (sound) {
+    UnlockSoundChoice.None -> R.string.pad_none
+    UnlockSoundChoice.Chime -> R.string.ra_sound_chime
+    UnlockSoundChoice.Ping -> R.string.ra_sound_ping
+    UnlockSoundChoice.Coin -> R.string.ra_sound_coin
+    UnlockSoundChoice.Own -> R.string.ra_sound_own
+})

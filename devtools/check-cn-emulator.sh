@@ -145,8 +145,14 @@ check_locale() {
     adb shell am broadcast -a com.joeysretro.joey64.RA_FAKE -p "$package_name" --ez on true
     if [[ $locale == zh-CN ]]; then
         capture_page "$locale-ra-account" '离线解锁' '退出登录' '硬核模式'
+        tap_text "emulator-diagnostics/$locale-ra-account.xml" '离线解锁'
+        capture_page "$locale-ra-offline" '选择由哪个应用保存离线解锁' '未运行'
+        adb shell input keyevent KEYCODE_BACK
     else
         capture_page "$locale-ra-account" 'Offline unlocks' 'Sign out' 'Hardcore'
+        tap_text "emulator-diagnostics/$locale-ra-account.xml" 'Offline unlocks'
+        capture_page "$locale-ra-offline" 'Who keeps the unlocks you earn offline' 'Not running'
+        adb shell input keyevent KEYCODE_BACK
     fi
     adb shell am broadcast -a com.joeysretro.joey64.RA_FAKE -p "$package_name" --ez on false
     show_page ui-controls
