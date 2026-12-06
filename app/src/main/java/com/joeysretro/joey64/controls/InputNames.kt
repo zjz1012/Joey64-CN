@@ -36,14 +36,24 @@ object InputNames {
         N64Button.CUp -> "↑"; N64Button.CDown -> "↓"; N64Button.CLeft -> "←"; else -> "→"
     }
 
-    fun key(code: Int, face: AutoMap.FaceCodes?): String {
-        val where = when (face) {
-            AutoMap.FaceCodes.POSITION -> mapOf(KeyEvent.KEYCODE_BUTTON_A to "bottom", KeyEvent.KEYCODE_BUTTON_B to "right",
-                KeyEvent.KEYCODE_BUTTON_X to "left", KeyEvent.KEYCODE_BUTTON_Y to "top")
-            AutoMap.FaceCodes.NINTENDO_LABELS -> mapOf(KeyEvent.KEYCODE_BUTTON_A to "right", KeyEvent.KEYCODE_BUTTON_B to "bottom",
-                KeyEvent.KEYCODE_BUTTON_X to "top", KeyEvent.KEYCODE_BUTTON_Y to "left")
-            null -> emptyMap()
+    enum class FacePosition { Bottom, Right, Left, Top }
+
+    fun facePosition(code: Int, face: AutoMap.FaceCodes?): FacePosition? {
+        val (a, b, x, y) = when (face) {
+            AutoMap.FaceCodes.POSITION -> listOf(FacePosition.Bottom, FacePosition.Right, FacePosition.Left, FacePosition.Top)
+            AutoMap.FaceCodes.NINTENDO_LABELS -> listOf(FacePosition.Right, FacePosition.Bottom, FacePosition.Top, FacePosition.Left)
+            null -> return null
         }
+        return when (code) {
+            KeyEvent.KEYCODE_BUTTON_A -> a
+            KeyEvent.KEYCODE_BUTTON_B -> b
+            KeyEvent.KEYCODE_BUTTON_X -> x
+            KeyEvent.KEYCODE_BUTTON_Y -> y
+            else -> null
+        }
+    }
+
+    fun key(code: Int, face: AutoMap.FaceCodes?): String {
         val name = when (code) {
             KeyEvent.KEYCODE_BUTTON_A -> "A"; KeyEvent.KEYCODE_BUTTON_B -> "B"
             KeyEvent.KEYCODE_BUTTON_X -> "X"; KeyEvent.KEYCODE_BUTTON_Y -> "Y"
@@ -59,7 +69,7 @@ object InputNames {
             in KeyEvent.KEYCODE_BUTTON_1..KeyEvent.KEYCODE_BUTTON_16 -> "Button ${code - KeyEvent.KEYCODE_BUTTON_1 + 1}"
             else -> KeyEvent.keyCodeToString(code).removePrefix("KEYCODE_").lowercase().replaceFirstChar { it.uppercase() }.replace('_', ' ')
         }
-        return where[code]?.let { "$name ($it)" } ?: name
+        return facePosition(code, face)?.let { "$name (${it.name.lowercase()})" } ?: name
     }
 
     fun axis(a: PadInput.Axis): String = when (a.axis) {

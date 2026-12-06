@@ -126,5 +126,11 @@ private fun localizedHint(action: String): String = when (action) {
     "Menu" -> stringResource(R.string.net_game_menu)
     "Sign in" -> stringResource(R.string.more_ra_signin_button)
     "Skip" -> stringResource(R.string.ra_skip)
+    "Pick" -> stringResource(R.string.control_hint_pick)
+    "Tick" -> stringResource(R.string.control_hint_tick)
+    "Clear" -> stringResource(R.string.control_hint_clear)
+    "Add" -> stringResource(R.string.control_hint_add)
+    "Remove" -> stringResource(R.string.transfer_remove)
+    "Done" -> stringResource(R.string.control_hint_done)
     else -> action
 }

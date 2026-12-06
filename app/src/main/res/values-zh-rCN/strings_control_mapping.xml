@@ -152,4 +152,11 @@
     <string name="hotkey_rewind_steps">记录间隔</string>
     <string name="hotkey_slow_help">需要时降低游戏速度。</string>
     <string name="hotkey_rewind_help">按住按键即可倒带。</string>
+    <string name="bind_face_bottom">%1$s（下方）</string>
+    <string name="bind_face_right">%1$s（右侧）</string>
+    <string name="bind_face_left">%1$s（左侧）</string>
+    <string name="bind_face_top">%1$s（上方）</string>
+    <string name="bind_two_inputs">%1$s 或 %2$s</string>
+    <string name="bind_three_inputs">%1$s、%2$s 或 %3$s</string>
+    <string name="bind_more_inputs">%1$s 或其他 %2$d 个按键</string>
 </resources>

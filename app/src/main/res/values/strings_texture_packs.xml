@@ -59,4 +59,5 @@
     <string name="tex_process_htc">An HTC pack (%1$s) is converted into one pack file in Joey64\'s storage.</string>
     <string name="tex_process_png">A folder of PNGs (%1$s) is converted into one pack file in Joey64\'s storage.</string>
     <string name="tex_process_background">This takes a while and continues after you leave Joey64. It pauses during play. Joey64 can show progress in notifications.</string>
+    <string name="tex_yours">Your packs</string>
 </resources>

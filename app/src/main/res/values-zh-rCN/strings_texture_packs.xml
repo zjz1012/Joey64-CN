@@ -59,4 +59,5 @@
     <string name="tex_process_htc">HTC 材质包（%1$s）将转换为 Joey64 应用存储中的单个文件。</string>
     <string name="tex_process_png">PNG 文件夹（%1$s）将转换为 Joey64 应用存储中的单个文件。</string>
     <string name="tex_process_background">处理需要一些时间，退出 Joey64 后仍会继续。游玩时会暂停。Joey64 可以在通知中显示进度。</string>
+    <string name="tex_yours">你的材质包</string>
 </resources>

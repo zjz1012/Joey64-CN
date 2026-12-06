@@ -133,4 +133,9 @@
     <string name="transfer_remove_named">移除 %1$s？</string>
     <string name="transfer_wrong_game">%1$s 不是 Game Boy 游戏。</string>
     <string name="transfer_wrong_save">%1$s 不是 Game Boy 存档。</string>
+    <string name="control_hint_tick">勾选</string>
+    <string name="control_hint_clear">清除</string>
+    <string name="control_hint_done">完成</string>
+    <string name="control_hint_add">添加</string>
+    <string name="control_hint_pick">选择</string>
 </resources>

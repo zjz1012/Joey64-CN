@@ -471,7 +471,7 @@ fun TexPacksPopup(info: PanelInfo, onDismiss: () -> Unit) {
     }
     JoeyDialog(onDismiss = onDismiss, hints = listOf(Hint("A", "Pick"), Hint("B", "Close")), width = 720.dp) {
         Column {
-            PopupTitle(info.title, "Global")
+            PopupTitle(info.title, stringResource(R.string.ui_global))
             Row(Modifier.weight(1f, fill = false), verticalAlignment = androidx.compose.ui.Alignment.Top) {
                 Column(Modifier.weight(1.3f).heightIn(max = 400.dp).verticalScroll(rememberScrollState())) {
                     for (i in 0 until minOf(4, info.choices.size)) {
@@ -482,7 +482,7 @@ fun TexPacksPopup(info: PanelInfo, onDismiss: () -> Unit) {
                 androidx.compose.foundation.layout.Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f).heightIn(max = 400.dp).verticalScroll(rememberScrollState())) {
                     val first = info.choices.getOrNull(4)
-                    com.joeysretro.joey64.launcher.components.SectionLabel((first?.section ?: "Your packs").uppercase())
+                    com.joeysretro.joey64.launcher.components.SectionLabel((first?.section ?: stringResource(R.string.tex_yours)).uppercase())
                     for (i in 4 until info.choices.size) row(i)
                 }
             }

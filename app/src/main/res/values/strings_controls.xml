@@ -134,4 +134,9 @@
     <string name="transfer_remove_named">Remove %1$s?</string>
     <string name="transfer_wrong_game">%1$s isn\'t a Game Boy game.</string>
     <string name="transfer_wrong_save">%1$s isn\'t a Game Boy save.</string>
+    <string name="control_hint_tick">Tick</string>
+    <string name="control_hint_clear">Clear</string>
+    <string name="control_hint_done">Done</string>
+    <string name="control_hint_add">Add</string>
+    <string name="control_hint_pick">Pick</string>
 </resources>

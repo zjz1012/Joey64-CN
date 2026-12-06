@@ -819,7 +819,13 @@ private fun controlsRowHelp(row: String, setup: PlayerSetup, face: AutoMap.FaceC
 private fun BindingRow(b: N64Button, label: String, setup: PlayerSetup, face: AutoMap.FaceCodes?, cn: Map<PadInput, N64Button>?, off: Boolean, changed: Boolean,
                       onFocused: (String) -> Unit, indent: Boolean = false, prefix: String = "", onClick: () -> Unit) {
     val inputs = setup.inputs(b)
-    val inputLabel = if (inputs.isEmpty()) stringResource(R.string.control_unbound) else InputNames.list(inputs, face, cn)
+    val inputLabel = when (inputs.size) {
+        0 -> stringResource(R.string.control_unbound)
+        1 -> localizedBinding(inputs[0], face, cn)
+        2 -> stringResource(R.string.bind_two_inputs, localizedBinding(inputs[0], face, cn), localizedBinding(inputs[1], face, cn))
+        3 -> stringResource(R.string.bind_three_inputs, localizedBinding(inputs[0], face, cn), localizedBinding(inputs[1], face, cn), localizedBinding(inputs[2], face, cn))
+        else -> stringResource(R.string.bind_more_inputs, localizedBinding(inputs[0], face, cn), inputs.size - 1)
+    }
     JoeyRow(label, Modifier.padding(start = if (indent) 16.dp else 0.dp), value = prefix + inputLabel,
         enabled = !off, sideways = true, dot = changed,
         onFocused = { if (it) onFocused(b.name) }, onClick = onClick)
@@ -835,7 +841,7 @@ private fun inputsInfo(b: N64Button, setup: PlayerSetup, face: AutoMap.FaceCodes
     val ins = setup.inputs(b)
     val full = ins.size >= PlayerSetup.MAX_INPUTS
     val head = stringResource(R.string.bind_title, buttonName(b))
-    val choices = ins.mapIndexed { i, x -> com.joeysretro.joey64.launcher.components.PanelChoice(InputNames.of(x, face, cn), section = if (i == 0) head else null) } +
+    val choices = ins.mapIndexed { i, x -> com.joeysretro.joey64.launcher.components.PanelChoice(localizedBinding(x, face, cn), section = if (i == 0) head else null) } +
         com.joeysretro.joey64.launcher.components.PanelChoice(stringResource(R.string.bind_add),
             if (full) stringResource(R.string.bind_limit, PlayerSetup.MAX_INPUTS) else stringResource(R.string.bind_also, buttonName(b)),
             enabled = !full, section = if (ins.isEmpty()) head else null)
@@ -860,7 +866,7 @@ private fun InputsPopup(b: N64Button, setup: PlayerSetup, face: AutoMap.FaceCode
         Column(Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState())) {
             PopupTitle(buttonName(b), stringResource(R.string.bind_title, buttonName(b)))
             ins.forEachIndexed { i, x ->
-                JoeyRow(InputNames.of(x, face, cn), Modifier.initialFocus(full && i == 0), onFocused = { if (it) focused = i }) { onPick(i) }
+                JoeyRow(localizedBinding(x, face, cn), Modifier.initialFocus(full && i == 0), onFocused = { if (it) focused = i }) { onPick(i) }
             }
             JoeyRow(stringResource(R.string.bind_add), Modifier.initialFocus(!full), enabled = !full,
                 detail = if (full) stringResource(R.string.bind_limit, PlayerSetup.MAX_INPUTS) else stringResource(R.string.bind_also, buttonName(b)),
@@ -1584,3 +1590,15 @@ private fun hotkeyActionLabel(action: HotkeyAction): String = stringResource(whe
     HotkeyAction.Reset -> R.string.hotkey_action_reset
     HotkeyAction.Quit -> R.string.hotkey_action_quit
 })
+
+@Composable
+private fun localizedBinding(input: PadInput, face: AutoMap.FaceCodes?, cn: Map<PadInput, N64Button>?): String {
+    if (input !is PadInput.Key || cn?.containsKey(input) == true) return InputNames.of(input, face, cn)
+    val position = InputNames.facePosition(input.code, face) ?: return InputNames.key(input.code, null)
+    return stringResource(when (position) {
+        InputNames.FacePosition.Bottom -> R.string.bind_face_bottom
+        InputNames.FacePosition.Right -> R.string.bind_face_right
+        InputNames.FacePosition.Left -> R.string.bind_face_left
+        InputNames.FacePosition.Top -> R.string.bind_face_top
+    }, InputNames.key(input.code, null))
+}
