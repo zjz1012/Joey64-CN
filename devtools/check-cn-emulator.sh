@@ -172,6 +172,8 @@ check_locale() {
         capture_page "$locale-controls" '配置方案'
         tap_text "emulator-diagnostics/$locale-controls.xml" '连接手柄'
         capture_page "$locale-controls-connecting" '手柄连接时' '每次询问' '移至下一个空闲玩家'
+        tap_text "emulator-diagnostics/$locale-controls-connecting.xml" '快捷键'
+        capture_page "$locale-hotkeys" '快捷键修饰键' '即时存档' '上一个存档槽'
     else
         capture_page "$locale-controls" 'D-pad and C buttons'
         tap_text "emulator-diagnostics/$locale-controls.xml" 'Stick feel'
@@ -184,6 +186,8 @@ check_locale() {
         capture_page "$locale-controls" 'Profiles'
         tap_text "emulator-diagnostics/$locale-controls.xml" 'Connecting'
         capture_page "$locale-controls-connecting" 'When a controller connects' 'Ask every time' 'Move to the next free player'
+        tap_text "emulator-diagnostics/$locale-controls-connecting.xml" 'Hotkeys'
+        capture_page "$locale-hotkeys" 'Hotkey button' 'Save state' 'Previous slot'
     fi
     show_page ui-pause
     if [[ $locale == zh-CN ]]; then

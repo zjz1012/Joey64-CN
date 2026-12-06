@@ -1091,18 +1091,18 @@ private fun HotkeysPage(editor: ControlsEditor, version: Int, focused: String, h
     val popupRows = mapOf(HotkeyAction.FastForward to Popup.FastForward(), HotkeyAction.SlowMotion to Popup.SlowMotion(),
         HotkeyAction.Rewind to Popup.Rewind(), HotkeyAction.Quit to Popup.QuitGame())
     @Composable
-    fun row(a: HotkeyAction) = JoeyRow(a.label, value = hotkeyValue(h, a) + if (a in popupRows) "  ›" else "", sideways = true,
+    fun row(a: HotkeyAction) = JoeyRow(hotkeyActionLabel(a), value = localizedHotkeyValue(h, a) + if (a in popupRows) "  ›" else "", sideways = true,
         onFocused = { if (it) onFocused("hk" + a.name) }) {
         onOpen(popupRows[a] ?: Popup.Hotkey(a))
     }
     Column(Modifier.fillMaxSize()) {
     // One list with the panel beside it (approved 2026-11-11, Hotkeys included).
     val hkPanel = com.joeysretro.joey64.launcher.components.rememberListPanel()
-    val hkInfo = if (focused == "hkButton") com.joeysretro.joey64.launcher.components.PanelInfo("Hotkey button",
-            "Hold it with another button for a hotkey. Pressed alone it does nothing in the game while it's the hotkey button.",
-            lines = listOf("Now" to hotkeyKey(h.button)))
+    val hkInfo = if (focused == "hkButton") com.joeysretro.joey64.launcher.components.PanelInfo(stringResource(R.string.bind_hotkey),
+            stringResource(R.string.hotkey_help_modifier),
+            lines = listOf(stringResource(R.string.ra_settings_now) to hotkeyKey(h.button)))
         else HotkeyAction.entries.firstOrNull { "hk" + it.name == focused }?.let { a ->
-            com.joeysretro.joey64.launcher.components.PanelInfo(a.label, hotkeyDescription(a) ?: "", lines = listOf("Button" to hotkeyValue(h, a)) + when (a) {
+            com.joeysretro.joey64.launcher.components.PanelInfo(hotkeyActionLabel(a), hotkeyDescription(a) ?: "", lines = listOf(stringResource(R.string.extra_macro_button) to localizedHotkeyValue(h, a)) + when (a) {
                 // D6 (approved 2026-11-11): the panel shows each speed hotkey's mode and speed too.
                 HotkeyAction.FastForward -> listOf("Mode" to h.ffMode.label, "Speed" to "${h.ffSpeed}%")
                 HotkeyAction.SlowMotion -> listOf("Mode" to h.slowMode.label, "Speed" to "${h.slowSpeed}%")
@@ -1110,19 +1110,19 @@ private fun HotkeysPage(editor: ControlsEditor, version: Int, focused: String, h
                     "How far back" to Hotkeys.rewindSecondsLabel(h.rewindSeconds))
                 else -> emptyList()
             })
-        } ?: if (focused == "tabs") com.joeysretro.joey64.launcher.components.PanelInfo("Players", TABS_HELP)
-        else com.joeysretro.joey64.launcher.components.PanelInfo("Hotkeys", "")
+        } ?: if (focused == "tabs") com.joeysretro.joey64.launcher.components.PanelInfo(stringResource(R.string.ctl_players), stringResource(R.string.ctl_tabs_help))
+        else com.joeysretro.joey64.launcher.components.PanelInfo(stringResource(R.string.pad_hotkeys), "")
     com.joeysretro.joey64.launcher.components.ListPanel(hkPanel, hkInfo, hints, onHints, Modifier.weight(1f)) {
-            SectionLabel("Hotkey button")
-            JoeyRow("Hotkey button", Modifier.initialFocus(), value = hotkeyKey(h.button) + "  ›", sideways = true,
+            SectionLabel(stringResource(R.string.bind_hotkey))
+            JoeyRow(stringResource(R.string.bind_hotkey), Modifier.initialFocus(), value = hotkeyKey(h.button) + "  ›", sideways = true,
                 onFocused = { if (it) onFocused("hkButton") }) { onChange(Target.HotkeyButton) }
-            SectionLabel("Save states")
+            SectionLabel(stringResource(R.string.display_save_states))
             for (a in listOf(HotkeyAction.Save, HotkeyAction.Load, HotkeyAction.NextSlot, HotkeyAction.PrevSlot, HotkeyAction.UndoLoad, HotkeyAction.UndoSave)) row(a)
-            SectionLabel("Sound")
+            SectionLabel(stringResource(R.string.settings_tab_audio))
             for (a in listOf(HotkeyAction.VolumeUp, HotkeyAction.VolumeDown, HotkeyAction.Mute)) row(a)
-            SectionLabel("Picture")
+            SectionLabel(stringResource(R.string.settings_tab_video))
             for (a in listOf(HotkeyAction.UpscaleUp, HotkeyAction.UpscaleDown, HotkeyAction.NextShader, HotkeyAction.ShaderToggle)) row(a)
-            SectionLabel("Game")
+            SectionLabel(stringResource(R.string.audit_lib_games))
             for (a in listOf(HotkeyAction.PauseMenu, HotkeyAction.Pause, HotkeyAction.FrameAdvance, HotkeyAction.FastForward, HotkeyAction.SlowMotion, HotkeyAction.Rewind, HotkeyAction.Turbo, HotkeyAction.DPadSwap, HotkeyAction.Screenshot, HotkeyAction.Stats,
                 HotkeyAction.Achievements, HotkeyAction.GameShark, HotkeyAction.Reset, HotkeyAction.Quit)) row(a)
     }
@@ -1130,7 +1130,7 @@ private fun HotkeysPage(editor: ControlsEditor, version: Int, focused: String, h
 }
 
 /** A hotkey's value on the page and in its popup: "Select + R1", just "Back" on its own, or Not set. */
-/** The tab row's help, on a player's tab and on Hotkeys (it was a bare "Hotkeys" there, Thor 2026-11-12). */
+/** The tab row's help, on a player's tab and on Hotkeys (it was a bare stringResource(R.string.pad_hotkeys) there, Thor 2026-11-12). */
 private const val TABS_HELP = "Each player's controller and buttons, then the hotkeys and what happens when a controller connects. ◀ ▶ and A pick one."
 
 internal fun hotkeyValue(h: Hotkeys, a: HotkeyAction): String {
@@ -1139,26 +1139,27 @@ internal fun hotkeyValue(h: Hotkeys, a: HotkeyAction): String {
 }
 
 /** The page's line for a focused hotkey (approved hotkeys mockup 2026-11-07 for Volume up and Upscale up). */
+@Composable
 private fun hotkeyDescription(a: HotkeyAction): String? = when (a) {
-    HotkeyAction.FastForward -> "Speeds the game up. Pick its button, Toggle, Hold or Adaptive, and how fast."
-    HotkeyAction.Quit -> "Makes an auto save state, then goes to the library or exits Joey64."
-    HotkeyAction.SlowMotion -> "Slows the game down. Pick its button, Toggle or Hold, and how slow."
-    HotkeyAction.Rewind -> "Hold to go back in time. Turn recording on, and pick how far back and how often a moment is kept."
-    HotkeyAction.Stats -> "Steps through Off, Simple, Full and Custom. Settings › On screen sets the rest."
-    HotkeyAction.VolumeUp -> "The game's sound 5% louder. Saved as Settings › Audio's Volume: the game's own if it has one, else global's."
-    HotkeyAction.VolumeDown -> "The game's sound 5% quieter. Saved as Settings › Audio's Volume: the game's own if it has one, else global's."
-    HotkeyAction.Mute -> "Turns the game's sound off, and on again. It's Settings › Audio's Mute, the same for every game."
-    HotkeyAction.UpscaleUp -> "Draws the game one step sharper, up to 8x. For this play only, on parallel-RDP. Settings › Video keeps its own."
-    HotkeyAction.UpscaleDown -> "Draws the game one step less sharp. For this play only, on parallel-RDP. Settings › Video keeps its own."
-    HotkeyAction.Pause -> "Stops the game where it is, with no menu, until you press it again."
-    HotkeyAction.FrameAdvance -> "Paused, each press runs the game one frame, without sound. Playing, it pauses."
-    HotkeyAction.Achievements -> "Opens the pause menu's Achievements page. B goes back to the game."
-    HotkeyAction.UndoLoad -> "Goes back to where you were just before the last load state, if it was the wrong slot."
-    HotkeyAction.UndoSave -> "Puts back the slot the last save state wrote over, with its picture and date."
-    HotkeyAction.Turbo -> "Turns turbo off for this play, and on again. Which buttons repeat is set in Controls › Turbo."
-    HotkeyAction.DPadSwap -> "When the D-pad moves the stick, makes it the N64 D-pad for this play, and back again. Controls › Stick keeps its own."
-    HotkeyAction.NextShader -> "Steps through the shaders and your presets for this play. Settings › Video keeps its own."
-    HotkeyAction.ShaderToggle -> "Turns the shader off for this play, and on again. Settings › Video keeps its own."
+    HotkeyAction.FastForward -> stringResource(R.string.hotkey_help_fast_forward)
+    HotkeyAction.Quit -> stringResource(R.string.hotkey_help_quit)
+    HotkeyAction.SlowMotion -> stringResource(R.string.hotkey_help_slow_motion)
+    HotkeyAction.Rewind -> stringResource(R.string.hotkey_help_rewind)
+    HotkeyAction.Stats -> stringResource(R.string.hotkey_help_stats)
+    HotkeyAction.VolumeUp -> stringResource(R.string.hotkey_help_volume_up)
+    HotkeyAction.VolumeDown -> stringResource(R.string.hotkey_help_volume_down)
+    HotkeyAction.Mute -> stringResource(R.string.hotkey_help_mute)
+    HotkeyAction.UpscaleUp -> stringResource(R.string.hotkey_help_upscale_up)
+    HotkeyAction.UpscaleDown -> stringResource(R.string.hotkey_help_upscale_down)
+    HotkeyAction.Pause -> stringResource(R.string.hotkey_help_pause)
+    HotkeyAction.FrameAdvance -> stringResource(R.string.hotkey_help_frame_advance)
+    HotkeyAction.Achievements -> stringResource(R.string.hotkey_help_achievements)
+    HotkeyAction.UndoLoad -> stringResource(R.string.hotkey_help_undo_load)
+    HotkeyAction.UndoSave -> stringResource(R.string.hotkey_help_undo_save)
+    HotkeyAction.Turbo -> stringResource(R.string.hotkey_help_turbo)
+    HotkeyAction.DPadSwap -> stringResource(R.string.hotkey_help_d_pad_swap)
+    HotkeyAction.NextShader -> stringResource(R.string.hotkey_help_next_shader)
+    HotkeyAction.ShaderToggle -> stringResource(R.string.hotkey_help_shader_toggle)
     else -> null
 }
 
@@ -1223,7 +1224,7 @@ private fun HotkeyPopup(a: HotkeyAction, editor: ControlsEditor, version: Int, s
     var row by remember { mutableStateOf(startRow) }
     JoeyDialog(onDismiss = onDismiss, width = 420.dp, hints = listOf(Hint("A", "Select"), Hint("B", "Close"))) {
         Column {
-            PopupTitle(a.label, hotkeyPopupLine(a))
+            PopupTitle(hotkeyActionLabel(a), hotkeyPopupLine(a))
             JoeyRow("Button", Modifier.initialFocus(startRow == "button"), value = (h.keys[a]?.let { hotkeyKey(it) } ?: InputNames.NOT_SET) + "  ›",
                 onFocused = { if (it) row = "button" }, onClick = onButton)
             NeedsHotkeyRow(h, a, startRow == "alone", { row = "alone" }, onSet)
@@ -1297,7 +1298,7 @@ private fun SlowMotionPopup(editor: ControlsEditor, version: Int, startRow: Stri
         onPadButton = { code -> if (code == KeyEvent.KEYCODE_BUTTON_X && row == "button") onSet(h.withKey(a, null)) }) {
         Column {
             PopupTitle("Slow motion", "Slows the game down while you need it.")
-            JoeyRow("Button", Modifier.initialFocus(startRow == "button"), value = hotkeyValue(h, a) + "  ›", onFocused = { if (it) row = "button" }, onClick = onButton)
+            JoeyRow("Button", Modifier.initialFocus(startRow == "button"), value = localizedHotkeyValue(h, a) + "  ›", onFocused = { if (it) row = "button" }, onClick = onButton)
             NeedsHotkeyRow(h, a, startRow == "alone", { row = "alone" }, onSet)
             JoeyRow("Mode", Modifier.initialFocus(startRow == "mode"), value = h.slowMode.label + "  ›", onFocused = { if (it) row = "mode" }, onClick = onMode)
             JoeyRow("Speed", Modifier.initialFocus(startRow == "speed").onPreviewKeyEvent { e ->
@@ -1334,7 +1335,7 @@ private fun RewindPopup(editor: ControlsEditor, version: Int, startRow: String, 
         onPadButton = { code -> if (code == KeyEvent.KEYCODE_BUTTON_X && row == "button") onSet(h.withKey(a, null)) }) {
         Column {
             PopupTitle("Rewind", "Hold the button to go back in time.")
-            JoeyRow("Button", Modifier.initialFocus(startRow == "button"), value = hotkeyValue(h, a) + "  ›", onFocused = { if (it) row = "button" }, onClick = onButton)
+            JoeyRow("Button", Modifier.initialFocus(startRow == "button"), value = localizedHotkeyValue(h, a) + "  ›", onFocused = { if (it) row = "button" }, onClick = onButton)
             NeedsHotkeyRow(h, a, startRow == "alone", { row = "alone" }, onSet)
             JoeyRow("Rewind", Modifier.initialFocus(startRow == "on"), value = if (h.rewindOn) "On" else "Off",
                 detail = if (h.rewindOn) "Records while you play." else "Not recording",
@@ -1530,7 +1531,7 @@ private fun RemapPopup(target: Target, setup: PlayerSetup, editor: ControlsEdito
             stringResource(R.string.bind_reserved, hotkeyKey(h.button)))
         is Target.Hotkey -> {
             val now = h.keys[target.action]
-            Triple(target.action.label, if (h.isAlone(target.action)) stringResource(R.string.bind_press) else stringResource(R.string.bind_press_with, hotkeyKey(h.button)),
+            Triple(hotkeyActionLabel(target.action), if (h.isAlone(target.action)) stringResource(R.string.bind_press) else stringResource(R.string.bind_press_with, hotkeyKey(h.button)),
                 if (now == null) stringResource(R.string.bind_keep_unset) else stringResource(R.string.bind_keep, hotkeyKey(now)))
         }
     }
@@ -1547,3 +1548,38 @@ private fun RemapPopup(target: Target, setup: PlayerSetup, editor: ControlsEdito
         }
     }
 }
+
+@Composable
+private fun localizedHotkeyValue(hotkeys: Hotkeys, action: HotkeyAction): String =
+    if (hotkeys.keys[action] == null) stringResource(R.string.control_unbound) else hotkeyValue(hotkeys, action)
+
+@Composable
+private fun hotkeyActionLabel(action: HotkeyAction): String = stringResource(when (action) {
+    HotkeyAction.Save -> R.string.hotkey_action_save
+    HotkeyAction.Load -> R.string.hotkey_action_load
+    HotkeyAction.NextSlot -> R.string.hotkey_action_next_slot
+    HotkeyAction.PrevSlot -> R.string.hotkey_action_prev_slot
+    HotkeyAction.VolumeUp -> R.string.hotkey_action_volume_up
+    HotkeyAction.VolumeDown -> R.string.hotkey_action_volume_down
+    HotkeyAction.Mute -> R.string.hotkey_action_mute
+    HotkeyAction.UpscaleUp -> R.string.hotkey_action_upscale_up
+    HotkeyAction.UpscaleDown -> R.string.hotkey_action_upscale_down
+    HotkeyAction.NextShader -> R.string.hotkey_action_next_shader
+    HotkeyAction.ShaderToggle -> R.string.hotkey_action_shader_toggle
+    HotkeyAction.PauseMenu -> R.string.hotkey_action_pause_menu
+    HotkeyAction.Pause -> R.string.hotkey_action_pause
+    HotkeyAction.FrameAdvance -> R.string.hotkey_action_frame_advance
+    HotkeyAction.FastForward -> R.string.hotkey_action_fast_forward
+    HotkeyAction.SlowMotion -> R.string.hotkey_action_slow_motion
+    HotkeyAction.Rewind -> R.string.hotkey_action_rewind
+    HotkeyAction.Screenshot -> R.string.hotkey_action_screenshot
+    HotkeyAction.Stats -> R.string.hotkey_action_stats
+    HotkeyAction.Achievements -> R.string.hotkey_action_achievements
+    HotkeyAction.UndoLoad -> R.string.hotkey_action_undo_load
+    HotkeyAction.UndoSave -> R.string.hotkey_action_undo_save
+    HotkeyAction.Turbo -> R.string.hotkey_action_turbo
+    HotkeyAction.DPadSwap -> R.string.hotkey_action_d_pad_swap
+    HotkeyAction.GameShark -> R.string.hotkey_action_game_shark
+    HotkeyAction.Reset -> R.string.hotkey_action_reset
+    HotkeyAction.Quit -> R.string.hotkey_action_quit
+})
