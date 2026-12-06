@@ -28,15 +28,31 @@ import re
 import sys
 import xml.etree.ElementTree as ET
 
-for node in ET.parse(sys.argv[1]).iter("node"):
+root = ET.parse(sys.argv[1]).getroot()
+parents = {child: parent for parent in root.iter() for child in parent}
+fallback = None
+
+for node in root.iter("node"):
     if sys.argv[2] not in (node.get("text"), node.get("content-desc")):
         continue
     coords = [int(n) for n in re.findall(r"\d+", node.get("bounds", ""))]
-    if len(coords) == 4:
-        x1, y1, x2, y2 = coords
-        if x2 > x1 and y2 > y1:
-            print((x1 + x2) // 2, (y1 + y2) // 2)
-            break
+    if len(coords) != 4:
+        continue
+    x1, y1, x2, y2 = coords
+    if x2 <= x1 or y2 <= y1:
+        continue
+    point = ((x1 + x2) // 2, (y1 + y2) // 2)
+    fallback = fallback or point
+    target = node
+    while target is not None and target.get("clickable") != "true":
+        target = parents.get(target)
+    if target is not None:
+        print(*point)
+        break
+else:
+    if fallback is not None:
+        print(*fallback)
+
 PY
 )
     [[ -n $point ]] || return 1
