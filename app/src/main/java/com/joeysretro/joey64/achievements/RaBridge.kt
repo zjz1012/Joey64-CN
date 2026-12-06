@@ -48,7 +48,7 @@ object RaBridge {
         data object Busy : SignInState
         /** "Wrong username or password" under the password (approved sign-in screen d). */
         data object Wrong : SignInState
-        data class Failed(val message: String) : SignInState
+        data class Failed(val retryConnection: Boolean) : SignInState
     }
 
     private val _account = MutableStateFlow<Account?>(null)
@@ -260,8 +260,8 @@ object RaBridge {
     fun signInResult(result: Int): SignInState = when (result) {
         0 -> SignInState.Idle
         RC_INVALID_CREDENTIALS, RC_EXPIRED_TOKEN -> SignInState.Wrong
-        RC_NO_RESPONSE, RC_API_FAILURE_RETRY -> SignInState.Failed("Couldn't reach RetroAchievements. Check the connection and try again.")
-        else -> SignInState.Failed("RetroAchievements didn't sign you in. Try again later.")
+        RC_NO_RESPONSE, RC_API_FAILURE_RETRY -> SignInState.Failed(retryConnection = true)
+        else -> SignInState.Failed(retryConnection = false)
     }
 
     private fun prefs(context: Context) = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)

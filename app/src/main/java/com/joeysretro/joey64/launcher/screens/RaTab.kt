@@ -198,7 +198,9 @@ private fun SignInPopup(onDismiss: () -> Unit) {
                     .onFocusChanged { if (it.hasFocus) focus = "password" })
             val problem = when (val s = state) {
                 RaBridge.SignInState.Wrong -> stringResource(R.string.ra_wrong)
-                is RaBridge.SignInState.Failed -> s.message
+                is RaBridge.SignInState.Failed -> stringResource(
+                    if (s.retryConnection) R.string.ra_signin_connection else R.string.ra_signin_retry,
+                )
                 else -> null
             }
             if (problem != null) Row(Modifier.padding(start = 2.dp, top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -280,7 +282,9 @@ fun RaSetupStep(debugOnly: Boolean = false, onDone: () -> Unit) {
                 isPassword = true, onSubmit = ::submit, modifier = Modifier.focusRequester(passwordFocus))
             val problem = when (val s = state) {
                 RaBridge.SignInState.Wrong -> stringResource(R.string.ra_wrong)
-                is RaBridge.SignInState.Failed -> s.message
+                is RaBridge.SignInState.Failed -> stringResource(
+                    if (s.retryConnection) R.string.ra_signin_connection else R.string.ra_signin_retry,
+                )
                 else -> if (fakeWrong) stringResource(R.string.ra_wrong) else null
             }
             if (problem != null) Text(problem, style = JoeyTheme.type.note, color = c.error, textAlign = TextAlign.Center,

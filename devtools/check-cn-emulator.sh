@@ -180,6 +180,9 @@ check_locale() {
         capture_page "$locale-controls-connecting" '手柄连接时' '每次询问' '移至下一个空闲玩家'
         tap_text "emulator-diagnostics/$locale-controls-connecting.xml" '快捷键'
         capture_page "$locale-hotkeys" '快捷键修饰键' '即时存档' '上一个存档槽'
+        tap_text "emulator-diagnostics/$locale-hotkeys.xml" '即时存档'
+        capture_page "$locale-hotkey-save" '保存到当前存档槽。'
+        adb shell input keyevent KEYCODE_BACK
     else
         capture_page "$locale-controls" 'D-pad and C buttons'
         tap_text "emulator-diagnostics/$locale-controls.xml" 'Stick feel'
@@ -194,6 +197,9 @@ check_locale() {
         capture_page "$locale-controls-connecting" 'When a controller connects' 'Ask every time' 'Move to the next free player'
         tap_text "emulator-diagnostics/$locale-controls-connecting.xml" 'Hotkeys'
         capture_page "$locale-hotkeys" 'Hotkey button' 'Save state' 'Previous slot'
+        tap_text "emulator-diagnostics/$locale-hotkeys.xml" 'Save state'
+        capture_page "$locale-hotkey-save" 'Saves to the current slot.'
+        adb shell input keyevent KEYCODE_BACK
     fi
     show_page ui-pause
     if [[ $locale == zh-CN ]]; then

@@ -91,4 +91,6 @@
     <string name="ra_sound_coin">Coin</string>
     <string name="ra_sound_own">Your own sound</string>
     <string name="ra_account_points">%1$s points · %2$s softcore points</string>
+    <string name="ra_signin_connection">Couldn\'t reach RetroAchievements. Check the connection and try again.</string>
+    <string name="ra_signin_retry">RetroAchievements didn\'t sign you in. Try again later.</string>
 </resources>
