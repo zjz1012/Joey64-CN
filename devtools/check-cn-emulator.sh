@@ -177,6 +177,18 @@ check_locale() {
         tap_text "emulator-diagnostics/$locale-controls.xml" 'Connecting'
         capture_page "$locale-controls-connecting" 'When a controller connects' 'Ask every time' 'Move to the next free player'
     fi
+    show_page ui-pause
+    if [[ $locale == zh-CN ]]; then
+        capture_page "$locale-pause-menu" '继续游戏' '即时存档' '退出到游戏库'
+        tap_text "emulator-diagnostics/$locale-pause-menu.xml" '即时存档'
+        capture_page "$locale-pause-save" '即时存档' '空'
+    else
+        capture_page "$locale-pause-menu" 'Resume' 'Save state' 'Quit to library'
+        tap_text "emulator-diagnostics/$locale-pause-menu.xml" 'Save state'
+        capture_page "$locale-pause-save" 'Save state' 'Empty'
+    fi
+    adb shell input keyevent KEYCODE_BACK
+    adb shell input keyevent KEYCODE_BACK
     show_page ra-setup
     if [[ $locale == zh-CN ]]; then
         capture_page "$locale-ra-setup" '用户名' '密码' '跳过'

@@ -582,22 +582,16 @@ private fun NetBlockedRow(label: String) =
 @Composable
 private fun GpuTrialPopup(screen: PauseScreen, actions: PauseActions) {
     val c = JoeyTheme.colors
-    val bold = SpanStyle(fontWeight = FontWeight.SemiBold, color = c.text)
     when (screen) {
         is PauseScreen.GpuTry -> JoeyDialog(onDismiss = { actions.gpuQuit() }, hints = listOf(Hint("B", "Quit to library")), width = 470.dp) {
             Column {
-                PopupTitle(if (screen.speed) GpuTrialCard.SPEED_TITLE else GpuTrialCard.TRY_TITLE)
-                com.joeysretro.joey64.launcher.components.PromptText(buildAnnotatedString {
-                    if (screen.speed) {
-                        withStyle(bold) { append(screen.failed) }; append(" didn't start. Going back to ")
-                        withStyle(bold) { append(screen.next) }; append("…")
-                        return@buildAnnotatedString
-                    }
-                    if (screen.either) { withStyle(bold) { append(screen.failed) }; append(" didn't start either. Restarting with ") }
-                    else { append("parallel-RDP didn't start with "); withStyle(bold) { append(screen.failed) }; append(". Restarting with ") }
-                    withStyle(bold) { append(screen.next) }
-                    append("…")
-                })
+                PopupTitle(stringResource(if (screen.speed) R.string.pause_gpu_speed else R.string.pause_gpu_try))
+                val message = stringResource(when {
+                    screen.speed -> R.string.pause_gpu_speed_body
+                    screen.either -> R.string.pause_gpu_try_again
+                    else -> R.string.pause_gpu_try_body
+                }, screen.failed, screen.next)
+                com.joeysretro.joey64.launcher.components.PromptText(androidx.compose.ui.text.AnnotatedString(message))
                 GpuSteps(screen.steps)
                 Box(Modifier.padding(start = 8.dp, end = 8.dp, top = 2.dp, bottom = 10.dp).fillMaxWidth().height(4.dp)
                     .clip(RoundedCornerShape(2.dp)).background(c.separator)) {
@@ -610,16 +604,15 @@ private fun GpuTrialPopup(screen: PauseScreen, actions: PauseActions) {
         // B = Start with GLideN64, the safe answer (Joey 2026-11-29, TV audit: the card swallowed Back).
         is PauseScreen.GpuNone -> JoeyDialog(onDismiss = { actions.gpuStart(false) }, hints = listOf(Hint("A", if (screen.reportsOn) "Start" else "Select"), Hint("B", "Start")), width = 470.dp) {
             Column {
-                PopupTitle(GpuTrialCard.NONE_TITLE)
-                com.joeysretro.joey64.launcher.components.PromptText(buildAnnotatedString {
-                    append("None of the drivers got a picture from it. Starting with ")
-                    withStyle(bold) { append(GpuTrialCard.GLIDE) }
-                    append(", which runs most games well.")
-                    if (screen.reportsOn) append("\nA report of what happened goes with your next report, so we can look at it.")
-                })
+                PopupTitle(stringResource(R.string.pause_gpu_none))
+                val message = stringResource(R.string.pause_gpu_fallback, GpuTrialCard.GLIDE)
+                val report = if (screen.reportsOn) stringResource(R.string.pause_gpu_report) else null
+                com.joeysretro.joey64.launcher.components.PromptText(
+                    androidx.compose.ui.text.AnnotatedString(listOfNotNull(message, report).joinToString("\n"))
+                )
                 GpuSteps(screen.steps)
-                JoeyOption("Start with GLideN64", Modifier.initialFocus()) { actions.gpuStart(false) }
-                if (!screen.reportsOn) JoeyOption("Send what happened, then start") { actions.gpuStart(true) }
+                JoeyOption(stringResource(R.string.pause_gpu_start), Modifier.initialFocus()) { actions.gpuStart(false) }
+                if (!screen.reportsOn) JoeyOption(stringResource(R.string.pause_gpu_send)) { actions.gpuStart(true) }
             }
         }
         else -> {}
