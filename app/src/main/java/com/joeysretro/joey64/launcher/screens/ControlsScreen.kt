@@ -406,7 +406,7 @@ private fun ControlsContent(game: String?, gameTitle: String?, inGame: Boolean, 
             val tabsEntry = remember { androidx.compose.ui.focus.FocusRequester() }
             @Composable
             fun headerChips() {
-                PageChip((targetTitle?.let { com.joeysretro.joey64.launcher.components.gameName(it) } ?: "Global") + "  ›", R.drawable.ic_sliders,
+                PageChip((targetTitle?.let { com.joeysretro.joey64.launcher.components.gameName(it) } ?: stringResource(R.string.ui_global)) + "  ›", R.drawable.ic_sliders,
                     androidx.compose.ui.Modifier.focusProperties { down = tabsEntry }, on = target != null,
                     onFocused = { if (it) focused = "chipGame" }) { popup = Popup.Games }
             }
@@ -475,7 +475,13 @@ private fun ControlsContent(game: String?, gameTitle: String?, inGame: Boolean, 
                         dpadIsStick -> stringResource(R.string.control_moves_stick)
                         hold != null && expanded -> "Hold " + InputNames.key(hold.code, null)
                         hold != null -> holdSummary(setup)
-                        else -> InputNames.group(setup, dirs, cn) ?: stringResource(R.string.control_split)
+                        else -> when (val group = InputNames.group(setup, dirs, cn)) {
+                            "D-pad" -> stringResource(R.string.ctl_dpad)
+                            "Right stick" -> stringResource(R.string.control_stick_right)
+                            InputNames.NOT_SET -> stringResource(R.string.control_unbound)
+                            null -> stringResource(R.string.control_split)
+                            else -> group
+                        }
                     }
                     JoeyRow(label, value = value + if (expanded) "  ∨" else "  ›", enabled = !off && !dpadIsStick, sideways = true,
                         dot = dirs.any { it.name in changed } || (key == CGROUP && "CHold" in changed),
