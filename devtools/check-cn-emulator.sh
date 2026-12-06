@@ -155,6 +155,24 @@ check_locale() {
             adb shell input keyevent KEYCODE_BACK
             capture_page "$previous" "$marker"
             if [[ $locale == zh-CN ]]; then
+                tap_text "emulator-diagnostics/$previous.xml" '着色器'
+                capture_page "$locale-shader" '清晰像素' '柔和 CRT' '高级'
+            else
+                tap_text "emulator-diagnostics/$previous.xml" 'Shader'
+                capture_page "$locale-shader" 'Sharp pixels' 'CRT light' 'Advanced'
+            fi
+            adb shell input keyevent KEYCODE_BACK
+            capture_page "$previous" "$marker"
+            if [[ $locale == zh-CN ]]; then
+                tap_text "emulator-diagnostics/$previous.xml" '画面两侧'
+                capture_page "$locale-sides" '模糊游戏画面' '调整游戏画面位置'
+            else
+                tap_text "emulator-diagnostics/$previous.xml" 'Sides of the picture'
+                capture_page "$locale-sides" 'Blurred game' 'Place the game'
+            fi
+            adb shell input keyevent KEYCODE_BACK
+            capture_page "$previous" "$marker"
+            if [[ $locale == zh-CN ]]; then
                 tap_text "emulator-diagnostics/$previous.xml" '叠加层'
                 capture_page "$locale-overlay" '自定义图片' '不透明度'
             else
