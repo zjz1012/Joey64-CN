@@ -56,6 +56,7 @@ data class InGamePopup(
     val chip: Boolean = false,
     val warn: Boolean = false,
     val muted: Boolean = false,
+    val alwaysShow: Boolean = false,
 ) {
     enum class Kind { Saved, Loaded, Slot, Screenshot, Reset, Problem, Account, Achievement, Progress, ChallengeFailed, Game, Stats,
         /** The hotkeys' (approved hotkeys mockup 2026-11-07). */
