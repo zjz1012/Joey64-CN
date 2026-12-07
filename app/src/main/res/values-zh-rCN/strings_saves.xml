@@ -56,4 +56,14 @@
     <string name="saves_recovery">恢复用即时存档</string>
     <string name="saves_recovery_interval">每 %1$d 分钟</string>
     <string name="saves_app_storage">应用存储</string>
+
+    <!-- ScreenshotsScreen -->
+    <string name="screenshots_title">截图</string>
+    <string name="screenshots_single_title">截图</string>
+    <string name="screenshots_cd">截图，%1$s</string>
+    <string name="screenshots_share">分享</string>
+    <string name="screenshots_delete">删除</string>
+    <string name="screenshots_delete_title">删除这张截图？</string>
+    <string name="screenshots_keep">保留</string>
+    <string name="screenshots_counter">%1$s · %2$s · 第 %3$d / %4$d 张</string>
 </resources>

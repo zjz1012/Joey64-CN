@@ -56,4 +56,14 @@
     <string name="saves_recovery">Recovery state</string>
     <string name="saves_recovery_interval">Every %1$d min</string>
     <string name="saves_app_storage">App storage</string>
+
+    <!-- ScreenshotsScreen -->
+    <string name="screenshots_title">Screenshots</string>
+    <string name="screenshots_single_title">Screenshot</string>
+    <string name="screenshots_cd">Screenshot, %1$s</string>
+    <string name="screenshots_share">Share</string>
+    <string name="screenshots_delete">Delete</string>
+    <string name="screenshots_delete_title">Delete this screenshot?</string>
+    <string name="screenshots_keep">Keep it</string>
+    <string name="screenshots_counter">%1$s · %2$s · %3$d of %4$d</string>
 </resources>

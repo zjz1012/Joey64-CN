@@ -37,10 +37,12 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import com.joeysretro.joey64.R
 import com.joeysretro.joey64.launcher.components.DescriptionLine
 import com.joeysretro.joey64.launcher.components.Hint
 import com.joeysretro.joey64.launcher.components.JoeyDialog
@@ -64,8 +66,6 @@ private val HINTS = listOf(Hint("A", "Pick"), Hint("◀▶", "Change"), Hint("B"
 
 /** The trim row's line under the popup (TRIM_FOCUS). */
 private const val TRIM_FOCUS = -1
-private val TRIM_TEXT = "Trim the game's border" to
-    "Cuts off the black border some games leave around their own picture (Banjo-Kazooie), so the picture fills the screen. None of the game's picture is lost."
 
 /**
  * Trim the game's border (Joey 2026-11-12: "Have this trim as a setting option as well", on by default): A or ◀ ▶
@@ -73,27 +73,28 @@ private val TRIM_TEXT = "Trim the game's border" to
  */
 @Composable
 private fun TrimRow(on: Boolean, short: Boolean, focusFirst: Boolean, onFocus: () -> Unit, onSet: (Boolean) -> Unit) {
-    JoeyRow("Trim the game's border", Modifier.initialFocus(focusFirst).onPreviewKeyEvent { e ->
+    JoeyRow(stringResource(R.string.crop_trim_title), Modifier.initialFocus(focusFirst).onPreviewKeyEvent { e ->
         val k = e.nativeKeyEvent
         if (k.keyCode != KeyEvent.KEYCODE_DPAD_LEFT && k.keyCode != KeyEvent.KEYCODE_DPAD_RIGHT) return@onPreviewKeyEvent false
         if (k.action == KeyEvent.ACTION_DOWN) onSet(!on)
         true
-    }, detail = if (short) null else "The black some games leave round their picture", value = if (on) "On" else "Off",
+    }, detail = if (short) null else stringResource(R.string.crop_trim_detail), value = if (on) stringResource(R.string.touch_on) else stringResource(R.string.touch_off),
         sideways = true, onFocused = { if (it) onFocus() }) { onSet(!on) }
     PopupDivider()
 }
 
 /** The line under the popup: for the focused choice, or Exact ([n] null). */
+@Composable
 private fun cropText(n: Int?): Pair<String, String> = when (n) {
-    null -> "Exact" to "Any amount from 0 to 32 lines of 240, in steps of 2, for a game that needs something in between."
-    0 -> "Off" to "The whole picture, as the game draws it."
+    null -> stringResource(R.string.crop_exact) to stringResource(R.string.crop_exact_help)
+    0 -> stringResource(R.string.touch_off) to stringResource(R.string.crop_off_help)
     else -> {
         // An Exact amount (2, 6, 10 ... 32) has no named choice: it reads as Exact (code audit 4, D-H1: `first` crashed).
-        val label = VideoChoices.crop.firstOrNull { it.value == n.toString() }?.label ?: "Exact"
+        val label = VideoChoices.crop.firstOrNull { it.value == n.toString() }?.label ?: stringResource(R.string.crop_exact)
         label to when (n) {
-            4 -> "4 lines of 240 off each edge, for a thin border."
-            8 -> "8 lines of 240 off each edge, the black border most games draw. A HUD at the very edge can lose a few pixels."
-            else -> "$n lines of 240 off each edge, for a wider border. A HUD at the very edge can lose a few pixels."
+            4 -> stringResource(R.string.crop_4_help)
+            8 -> stringResource(R.string.crop_8_help)
+            else -> stringResource(R.string.crop_other_help, n)
         }
     }
 }
@@ -108,12 +109,12 @@ private fun CropRows(current: Int, short: Boolean, onFocus: (Int?) -> Unit, onPi
     for (ch in VideoChoices.crop) {
         val n = ch.value.toInt()
         val on = n == current
-        JoeyRow(ch.label, Modifier.initialFocus(on), detail = if (short) (if (n == 0) null else "$n lines") else ch.detail,
+        JoeyRow(ch.label, Modifier.initialFocus(on), detail = if (short) (if (n == 0) null else stringResource(R.string.crop_lines_short, n)) else ch.detail,
             trailing = if (on) { _ -> PickerTick() } else null, onFocused = { if (it) onFocus(n) }) { onPick(n) }
     }
     PopupDivider()
     val steps = VideoChoices.CROP_STEPS
-    JoeyRow("Exact", Modifier.initialFocus(exact).onPreviewKeyEvent { e ->
+    JoeyRow(stringResource(R.string.crop_exact), Modifier.initialFocus(exact).onPreviewKeyEvent { e ->
         val k = e.nativeKeyEvent
         val step = when (k.keyCode) { KeyEvent.KEYCODE_DPAD_LEFT -> -1; KeyEvent.KEYCODE_DPAD_RIGHT -> 1; else -> 0 }
         if (step == 0) return@onPreviewKeyEvent false
@@ -122,7 +123,7 @@ private fun CropRows(current: Int, short: Boolean, onFocus: (Int?) -> Unit, onPi
             onPick(steps[i.coerceIn(0, steps.lastIndex)])
         }
         true
-    }, detail = if (short) null else "Steps of 2 lines, up to 32", value = "◀ $current ▶", sideways = true,
+    }, detail = if (short) null else stringResource(R.string.crop_exact_detail), value = "◀ $current ▶", sideways = true,
         onFocused = { if (it) onFocus(null) })
 }
 
@@ -158,7 +159,7 @@ private fun CropPreviews(img: ImageBitmap?, lines: Int, trim: FloatArray, width:
         modifier = Modifier.padding(6.dp).background(c.surface, RoundedCornerShape(4.dp)).padding(horizontal = 6.dp, vertical = 1.dp))
     Column(modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Box(Modifier.width(width).aspectRatio(4f / 3f).clip(shape).background(c.page)) {
-            if (img != null) Image(img, contentDescription = "What the game draws", contentScale = ContentScale.FillBounds, modifier = Modifier.fillMaxSize())
+            if (img != null) Image(img, contentDescription = stringResource(R.string.crop_preview_draws_cd), contentScale = ContentScale.FillBounds, modifier = Modifier.fillMaxSize())
             if (lines > 0 || trim.any { it > 0f }) Canvas(Modifier.fillMaxSize()) {
                 val kx = size.width * trim[0]; val ky = size.height * trim[1]
                 val kw = size.width * (1f - trim[0] - trim[2]); val kh = size.height * (1f - trim[1] - trim[3])
@@ -168,7 +169,7 @@ private fun CropPreviews(img: ImageBitmap?, lines: Int, trim: FloatArray, width:
                 drawRect(c.gold, topLeft = Offset(kx + fx, ky + fy), size = Size(kw - 2 * fx, kh - 2 * fy),
                     style = Stroke(width = w, pathEffect = PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 3.dp.toPx()))))
             }
-            Box(Modifier.align(Alignment.BottomStart)) { label("The game draws") }
+            Box(Modifier.align(Alignment.BottomStart)) { label(stringResource(R.string.crop_preview_draws)) }
         }
         Box(Modifier.width(width).aspectRatio(4f / 3f).clip(shape).background(c.page)) {
             if (img != null) Canvas(Modifier.fillMaxSize()) {
@@ -184,7 +185,7 @@ private fun CropPreviews(img: ImageBitmap?, lines: Int, trim: FloatArray, width:
                     dstOffset = IntOffset(((size.width - dw) / 2).toInt(), ((size.height - dh) / 2).toInt()),
                     dstSize = IntSize(dw.toInt(), dh.toInt()))
             }
-            Box(Modifier.align(Alignment.BottomStart)) { label("On your screen") }
+            Box(Modifier.align(Alignment.BottomStart)) { label(stringResource(R.string.crop_preview_screen)) }
         }
     }
 }
@@ -200,7 +201,7 @@ internal fun CropPopup(current: Int, who: String, trim: Boolean, onTrim: (Boolea
     val shown = (focus ?: current).takeIf { it >= 0 } ?: current
     JoeyDialog(onDismiss = onDismiss, hints = HINTS, width = 640.dp) {
         Column {
-            PopupTitle("Crop edges", com.joeysretro.joey64.launcher.components.gameName(who))
+            PopupTitle(stringResource(R.string.crop_title), com.joeysretro.joey64.launcher.components.gameName(who))
             // What's left of the card, so the description line shows on a short screen too (as Shader's popup).
             Row(Modifier.weight(1f, fill = false), verticalAlignment = Alignment.Top) {
                 Column(Modifier.weight(1f).heightIn(max = 400.dp).verticalScroll(rememberScrollState())) {
@@ -211,7 +212,7 @@ internal fun CropPopup(current: Int, who: String, trim: Boolean, onTrim: (Boolea
                 CropPreviews(img, shown, cut, 190.dp, Modifier.padding(start = 12.dp, end = 8.dp))
             }
             Spacer(Modifier.height(6.dp))
-            val (t, text) = if (focus == TRIM_FOCUS) TRIM_TEXT else cropText(focus)
+            val (t, text) = if (focus == TRIM_FOCUS) stringResource(R.string.crop_trim_title) to stringResource(R.string.crop_trim_help) else cropText(focus)
             DescriptionLine(t, text)
         }
     }
@@ -281,11 +282,11 @@ internal fun CropPanel(saveName: String, onDone: () -> Unit) {
     }
     JoeyDialog(onDismiss = onDone, sidePanel = true, width = 300.dp, hints = HINTS) {
         Column(Modifier.verticalScroll(rememberScrollState())) {
-            PopupTitle("Crop edges", "Game settings › Video")
+            PopupTitle(stringResource(R.string.crop_title), stringResource(R.string.crop_panel_sub))
             Row(Modifier.padding(horizontal = 8.dp).padding(bottom = 4.dp)) {
-                com.joeysretro.joey64.launcher.components.PageChip("This game", null, on = !allGames) { allGames = false }
+                com.joeysretro.joey64.launcher.components.PageChip(stringResource(R.string.crop_this_game), null, on = !allGames) { allGames = false }
                 Spacer(Modifier.width(6.dp))
-                com.joeysretro.joey64.launcher.components.PageChip("Global", null, on = allGames) { allGames = true }
+                com.joeysretro.joey64.launcher.components.PageChip(stringResource(R.string.touch_global), null, on = allGames) { allGames = true }
             }
             TrimRow(trim, short = true, focusFirst = false, onFocus = { show(current) }, onSet = { saveTrim(it) })
             CropRows(current, short = true, onFocus = { show(it ?: current) }, onPick = { save(it) })

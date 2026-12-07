@@ -48,6 +48,7 @@ import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.joeysretro.joey64.R
 import com.joeysretro.joey64.launcher.components.DescriptionLine
@@ -133,10 +134,10 @@ fun ScreenshotsScreen(g: SavesGame, onHints: (List<Hint>) -> Unit,
     val now = System.currentTimeMillis()
     Column(Modifier.fillMaxSize().padding(horizontal = s.margin).padding(top = 14.dp, bottom = 8.dp)) {
         if (tabs != null) {
-            PageHeader("Saves") { InfoChip(com.joeysretro.joey64.launcher.components.gameName(g.game.title), R.drawable.ic_device_floppy) }
+            PageHeader(stringResource(R.string.settings_tab_saves)) { InfoChip(com.joeysretro.joey64.launcher.components.gameName(g.game.title), R.drawable.ic_device_floppy) }
             tabs()
             Spacer(Modifier.height(12.dp))
-        } else PageHeader("Screenshots") { InfoChip("${com.joeysretro.joey64.launcher.components.gameName(g.game.title)} · ${l?.size ?: 0}", R.drawable.ic_camera) }
+        } else PageHeader(stringResource(R.string.screenshots_title)) { InfoChip("${com.joeysretro.joey64.launcher.components.gameName(g.game.title)} · ${l?.size ?: 0}", R.drawable.ic_camera) }
         if (l == null || l.isEmpty()) return@Column
         // As many across as fit, like the covers: tiles at least 180 dp wide.
         // Each picture's size in pixels, read with its tile: the description line shows it once it's in.
@@ -156,14 +157,15 @@ fun ScreenshotsScreen(g: SavesGame, onHints: (List<Hint>) -> Unit,
                     read?.let { (bmp, wh) -> sizes[shot.name] = wh; value = bmp }
                 }
                 Column(Modifier.padding(4.dp)) {
-                    Box(Modifier.fillMaxWidth().aspectRatio(4f / 3f).initialFocus(i == at).coverSelection(isFocused, 6.dp)
+                        val cd = stringResource(R.string.screenshots_cd, SlotDates.withTime(shot.takenAt, now))
+                        Box(Modifier.fillMaxWidth().aspectRatio(4f / 3f).initialFocus(i == at).coverSelection(isFocused, 6.dp)
                         .clip(RoundedCornerShape(6.dp)).background(c.chip).focusRequester(tileFocus)
                         .pressable(source, onLongClick = {
                             inputMode.requestInputMode(androidx.compose.ui.input.InputMode.Keyboard)
                             runCatching { tileFocus.requestFocus() }
                             popup = ShotPopup.Options(shot)
                         }) { viewing = i }
-                        .semantics { contentDescription = "Screenshot, " + SlotDates.withTime(shot.takenAt, now) }) {
+                        .semantics { contentDescription = cd }) {
                         picture?.let { Image(it, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize()) }
                     }
                     Text(SlotDates.withTime(shot.takenAt, now), style = JoeyTheme.type.thumbLabel, color = c.textSecondary,
@@ -187,17 +189,17 @@ fun ScreenshotsScreen(g: SavesGame, onHints: (List<Hint>) -> Unit,
         null -> {}
         is ShotPopup.Options -> JoeyDialog(onDismiss = { popup = null }, hints = listOf(Hint("A", "Select"), Hint("B", "Close")), width = 330.dp) {
             Column {
-                PopupTitle("Screenshot", SlotDates.withTime(p.shot.takenAt, now))
-                JoeyOption("Share", Modifier.initialFocus(!p.fromDelete), value = "›") { share(p.shot) }
-                JoeyOption("Delete", Modifier.initialFocus(p.fromDelete)) { popup = ShotPopup.Delete(p.shot) }
+                PopupTitle(stringResource(R.string.screenshots_single_title), SlotDates.withTime(p.shot.takenAt, now))
+                JoeyOption(stringResource(R.string.screenshots_share), Modifier.initialFocus(!p.fromDelete), value = "›") { share(p.shot) }
+                JoeyOption(stringResource(R.string.screenshots_delete), Modifier.initialFocus(p.fromDelete)) { popup = ShotPopup.Delete(p.shot) }
             }
         }
         is ShotPopup.Delete -> JoeyDialog(onDismiss = { popup = ShotPopup.Options(p.shot, fromDelete = true) },
             hints = listOf(Hint("A", "Select"), Hint("B", "Back")), width = 330.dp) {
             Column {
-                PopupTitle("Delete this screenshot?")
-                JoeyOption("Keep it", Modifier.initialFocus()) { popup = ShotPopup.Options(p.shot, fromDelete = true) }
-                JoeyOption("Delete") {
+                PopupTitle(stringResource(R.string.screenshots_delete_title))
+                JoeyOption(stringResource(R.string.screenshots_keep), Modifier.initialFocus()) { popup = ShotPopup.Options(p.shot, fromDelete = true) }
+                JoeyOption(stringResource(R.string.screenshots_delete)) {
                     popup = null
                     scope.launch {
                         withContext(Dispatchers.IO) { shots.delete(p.shot.name) }
@@ -223,7 +225,13 @@ private fun ShotViewer(g: SavesGame, shots: GameScreenshots, shot: GameScreensho
     val options by rememberUpdatedState(onOptions)
     JoeyDialog(onDismiss = onClose, fullScreen = true, onOptions = onOptions,
         hints = listOf(Hint("◀ ▶", "Previous, next"), Hint("Start", "Share, delete"), Hint("B", "Back")),
-        hintEnd = "${g.game.title.substringBefore(" (").ifBlank { g.game.title }} · ${SlotDates.withTime(shot.takenAt, now)} · ${index + 1} of $count") {
+        hintEnd = stringResource(
+            R.string.screenshots_counter,
+            g.game.title.substringBefore(" (").ifBlank { g.game.title },
+            SlotDates.withTime(shot.takenAt, now),
+            index + 1,
+            count,
+        )) {
         Box(Modifier.fillMaxSize().background(Color.Black).focusRequester(focus).focusable()
             // Touch: a swipe moves to the next or previous picture (code audit 3, p8 L3; only the keys did).
             // A long press: Share and Delete, as Start (review sheet M30).

@@ -51,4 +51,62 @@
     <string name="picture_ui_sides_frame_help">Navy with faint stripes, and a thin yellow edge beside the game.</string>
     <string name="picture_ui_sides_image_help">A PNG you pick fills the screen, and the game sits in its middle at its shape, or where Place the game puts it.</string>
     <string name="picture_ui_sides_ra_help">A bezel or border from a RetroArch pack, over the game. A picks one from your folder.</string>
+
+    <!-- CropPopups -->
+    <string name="crop_title">Crop edges</string>
+    <string name="crop_panel_sub">Game settings › Video</string>
+    <string name="crop_this_game">This game</string>
+    <string name="crop_trim_title">Trim the game\'s border</string>
+    <string name="crop_trim_detail">The black some games leave round their picture</string>
+    <string name="crop_trim_help">Cuts off the black border some games leave around their own picture (Banjo-Kazooie), so the picture fills the screen. None of the game\'s picture is lost.</string>
+    <string name="crop_exact">Exact</string>
+    <string name="crop_exact_detail">Steps of 2 lines, up to 32</string>
+    <string name="crop_exact_help">Any amount from 0 to 32 lines of 240, in steps of 2, for a game that needs something in between.</string>
+    <string name="crop_off_help">The whole picture, as the game draws it.</string>
+    <string name="crop_4_help">4 lines of 240 off each edge, for a thin border.</string>
+    <string name="crop_8_help">8 lines of 240 off each edge, the black border most games draw. A HUD at the very edge can lose a few pixels.</string>
+    <string name="crop_other_help">%1$d lines of 240 off each edge, for a wider border. A HUD at the very edge can lose a few pixels.</string>
+    <string name="crop_lines_short">%1$d lines</string>
+    <string name="crop_preview_draws_cd">What the game draws</string>
+    <string name="crop_preview_draws">The game draws</string>
+    <string name="crop_preview_screen">On your screen</string>
+
+    <!-- SlangPopups -->
+    <string name="slang_title">RetroArch presets</string>
+    <string name="slang_folder_label">Folder: %1$s</string>
+    <string name="slang_scanning">Looking for presets in %1$s</string>
+    <string name="slang_empty">No .slangp presets in that folder.</string>
+    <string name="slang_recent">Recent</string>
+    <string name="slang_pick_folder">Pick a folder</string>
+    <string name="slang_pick_folder_detail">Android\'s folder picker</string>
+    <string name="slang_didnt_load">Didn\'t load</string>
+    <string name="slang_shown_none">Shown with None</string>
+    <string name="slang_from_folder">From %1$s. A uses it, X shows its own settings.</string>
+    <string name="slang_use_hint">A uses it, X shows its own settings.</string>
+    <string name="slang_pick_first_help">Pick RetroArch\'s shaders_slang folder or any folder of .slangp presets. Joey64 only reads it and copies each preset you use, with the files it needs.</string>
+    <string name="slang_pick_another_help">Another folder of .slangp presets. Joey64 only reads it.</string>
+    <string name="slang_adjust_sub">%1$s · Adjust</string>
+    <string name="slang_adjust_sub_count">%1$s · Adjust · %2$d settings</string>
+    <string name="slang_reading_settings">Reading its settings</string>
+    <string name="slang_no_settings">This preset has no settings of its own.</string>
+    <string name="slang_param_help">From the preset: %1$s to %2$s, steps of %3$s, its own value %4$s.</string>
+
+    <!-- RaOverlayPopups -->
+    <string name="ra_overlay_title">RetroArch overlays</string>
+    <string name="ra_overlay_scanning">Looking for overlays in %1$s</string>
+    <string name="ra_overlay_empty">No RetroArch overlays in that folder.</string>
+    <string name="ra_overlay_match">Match each game</string>
+    <string name="ra_overlay_match_count_one">%1$d of your %2$d games has one.</string>
+    <string name="ra_overlay_match_count_other">%1$d of your %2$d games have one.</string>
+    <string name="ra_overlay_other">Games without one</string>
+    <string name="ra_overlay_touch_not_shown">Touch controls, not shown</string>
+    <string name="ra_overlay_touch_help">RetroArch\'s on-screen gamepad. Joey64 shows only overlay images, so it isn\'t listed for use.</string>
+    <string name="ra_overlay_didnt_load_help">Didn\'t load: %1$s.</string>
+    <string name="ra_overlay_from_folder">From %1$s. A uses it.</string>
+    <string name="ra_overlay_use_hint">A uses it.</string>
+    <string name="ra_overlay_match_help">Every game uses the overlay named after it.</string>
+    <string name="ra_overlay_match_help_preview">Every game uses the overlay named after it. The preview shows this game\'s.</string>
+    <string name="ra_overlay_other_help">What a game shows beside the picture when this folder has no overlay named after it.</string>
+    <string name="ra_overlay_pick_first_help">Pick a folder of RetroArch overlays, such as a bezel pack. Joey64 only reads it and copies each overlay you use.</string>
+    <string name="ra_overlay_pick_another_help">Another folder of RetroArch overlays. Joey64 only reads it.</string>
 </resources>
