@@ -93,4 +93,43 @@
     <string name="ra_account_points">%1$s points · %2$s softcore points</string>
     <string name="ra_signin_connection">Couldn\'t reach RetroAchievements. Check the connection and try again.</string>
     <string name="ra_signin_retry">RetroAchievements didn\'t sign you in. Try again later.</string>
+
+    <!-- AchievementsScreen -->
+    <string name="ach_games_empty">Play a game that has RetroAchievements, and it shows here with your progress.</string>
+    <string name="ach_games_none">No games here</string>
+    <string name="ach_mastered">Mastered</string>
+    <string name="ach_show_title">Show</string>
+    <string name="ach_sort_title">Sort</string>
+    <string name="ach_tab_achievements">Achievements</string>
+    <string name="ach_tab_leaderboards">Leaderboards</string>
+    <string name="ach_live_none">This game has no RetroAchievements set, or it wasn\'t found.</string>
+    <string name="ach_play_once">Play this game once, and its achievements show here.</string>
+    <string name="ach_last_progress">Progress from the last time you played, %1$s</string>
+    <string name="ach_none_here">No achievements here</string>
+    <string name="ach_tag_challenge">Challenge active</string>
+    <string name="ach_tag_missable">Missable</string>
+    <string name="ach_locked_cd">Locked</string>
+    <plurals name="ach_lb_count">
+        <item quantity="one">%1$d leaderboard</item>
+        <item quantity="other">%1$d leaderboards</item>
+    </plurals>
+    <string name="ach_lb_running_suffix"> · %1$d running</string>
+    <string name="ach_lb_rank_of">Rank %1$d of %2$d</string>
+    <string name="ach_lb_running">Running</string>
+    <string name="ach_lb_running_value">Running · %1$s</string>
+    <string name="ach_lb_no_entry">No entry yet</string>
+    <plurals name="ach_lb_entries">
+        <item quantity="one">%1$d entry</item>
+        <item quantity="other">%1$d entries</item>
+    </plurals>
+    <string name="ach_lb_offline">Top scores need a connection. Try again when you\'re online.</string>
+    <string name="ach_lb_loading">Getting the scores…</string>
+    <string name="ach_lb_top10">Top 10</string>
+    <string name="ach_lb_no_entries">No entries yet</string>
+    <string name="ach_lb_around_you">Around you</string>
+    <string name="ach_lb_you_none">You have no entry on this board yet.</string>
+    <string name="ach_lb_your_entry">Your entry</string>
+    <string name="ach_lb_best">Best · %1$s</string>
+    <string name="ach_lb_hardcore_when">Hardcore · %1$s</string>
+    <string name="ach_lb_you_when">You · %1$s</string>
 </resources>

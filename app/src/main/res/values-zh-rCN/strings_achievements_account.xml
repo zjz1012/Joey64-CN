@@ -93,4 +93,41 @@
     <string name="ra_account_points">%1$s 分 · 普通模式 %2$s 分</string>
     <string name="ra_signin_connection">无法连接 RetroAchievements。请检查网络后重试。</string>
     <string name="ra_signin_retry">未能登录 RetroAchievements，请稍后重试。</string>
+
+    <!-- AchievementsScreen -->
+    <string name="ach_games_empty">游玩支持 RetroAchievements 的游戏后，进度会显示在这里。</string>
+    <string name="ach_games_none">此处没有游戏</string>
+    <string name="ach_mastered">已精通</string>
+    <string name="ach_show_title">筛选</string>
+    <string name="ach_sort_title">排序</string>
+    <string name="ach_tab_achievements">成就</string>
+    <string name="ach_tab_leaderboards">排行榜</string>
+    <string name="ach_live_none">此游戏没有 RetroAchievements 成就集，或未能识别。</string>
+    <string name="ach_play_once">游玩一次此游戏后，其成就将显示在这里。</string>
+    <string name="ach_last_progress">上次游玩进度，%1$s</string>
+    <string name="ach_none_here">此处没有成就</string>
+    <string name="ach_tag_challenge">挑战进行中</string>
+    <string name="ach_tag_missable">易错过</string>
+    <string name="ach_locked_cd">未解锁</string>
+    <plurals name="ach_lb_count">
+        <item quantity="other">%1$d 个排行榜</item>
+    </plurals>
+    <string name="ach_lb_running_suffix"> · %1$d 个进行中</string>
+    <string name="ach_lb_rank_of">第 %1$d / %2$d 名</string>
+    <string name="ach_lb_running">进行中</string>
+    <string name="ach_lb_running_value">进行中 · %1$s</string>
+    <string name="ach_lb_no_entry">暂无记录</string>
+    <plurals name="ach_lb_entries">
+        <item quantity="other">%1$d 条记录</item>
+    </plurals>
+    <string name="ach_lb_offline">查看高分榜需要网络连接，请联网后重试。</string>
+    <string name="ach_lb_loading">正在获取成绩…</string>
+    <string name="ach_lb_top10">前 10 名</string>
+    <string name="ach_lb_no_entries">暂无成绩</string>
+    <string name="ach_lb_around_you">您的附近排名</string>
+    <string name="ach_lb_you_none">您在此排行榜上还没有成绩。</string>
+    <string name="ach_lb_your_entry">您的成绩</string>
+    <string name="ach_lb_best">最佳 · %1$s</string>
+    <string name="ach_lb_hardcore_when">硬核模式 · %1$s</string>
+    <string name="ach_lb_you_when">您 · %1$s</string>
 </resources>
