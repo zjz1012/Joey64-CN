@@ -1,0 +1,83 @@
+<resources>
+    <string name="touch_header">控制</string>
+    <string name="touch_sub">› 触控按键</string>
+    <string name="touch_global">全局</string>
+    <string name="touch_edit_layout">编辑布局</string>
+    <string name="touch_panel_now">当前</string>
+    <string name="touch_on">开</string>
+    <string name="touch_off">关</string>
+    <string name="touch_edit_value">编辑  ›</string>
+    <string name="touch_none">无</string>
+    <plurals name="touch_macro_count">
+        <item quantity="other">%1$d 个宏</item>
+    </plurals>
+
+    <string name="touch_section_showing">显示</string>
+    <string name="touch_row_show">显示触控按键</string>
+    <string name="touch_row_opacity">透明度</string>
+    <string name="touch_row_haptics">震动反馈</string>
+    <string name="touch_row_hide">无触控时自动隐藏</string>
+    <string name="touch_section_layouts">布局</string>
+    <string name="touch_row_landscape">横屏布局</string>
+    <string name="touch_row_portrait">竖屏布局</string>
+    <string name="touch_row_reset_layouts">重置布局</string>
+    <string name="touch_section_stick">摇杆</string>
+    <string name="touch_row_stick">摇杆模式</string>
+    <string name="touch_row_sensitivity">灵敏度</string>
+    <string name="touch_row_dead_zone">死区</string>
+    <string name="touch_row_full_speed">满速阈值</string>
+    <string name="touch_section_buttons">按键</string>
+    <string name="touch_row_slide">按键间滑动</string>
+    <string name="touch_row_tap">轻点保持按下</string>
+    <string name="touch_row_macros">宏</string>
+
+    <string name="touch_help_show">控制何时在屏幕上显示触控按键：未连接手柄时、始终显示或从不显示。</string>
+    <string name="touch_help_opacity">调整触控按键的透明程度。</string>
+    <string name="touch_help_haptics">按下触控按键时给予轻微震动反馈。</string>
+    <string name="touch_help_hide">一段时间无触控后按键会淡出隐藏，下次触控时重新显示。</string>
+    <string name="touch_help_landscape">在横屏状态下移动和缩放触控按键。</string>
+    <string name="touch_help_portrait">在竖屏状态下移动和缩放触控按键。</string>
+    <string name="touch_help_reset_layouts">将横屏与竖屏布局恢复为默认。</string>
+    <string name="touch_help_stick">固定位置、跟随首次触控点，或在左半屏任意位置触发。</string>
+    <string name="touch_help_sensitivity">拇指移动多少距离达到满幅摇杆输入。</string>
+    <string name="touch_help_dead_zone">摇杆开始响应前拇指需要移动的距离。</string>
+    <string name="touch_help_full_speed">向外推到多少比例即视为满幅倾斜。</string>
+    <string name="touch_help_slide">无需抬起拇指，可直接从一个按键滑向另一个按键。</string>
+    <string name="touch_help_tap">玩家 1 专用：勾选的按键轻点后会保持按下状态，与手柄共享设置。</string>
+    <string name="touch_help_macros">玩家 1 的宏设置，与手柄共享。屏幕上的宏按键可触发对应宏。</string>
+    <string name="touch_help_scope_title">全局或单个游戏</string>
+    <string name="touch_help_scope">对所有游戏生效，或仅为单个游戏单独设置触控按键。</string>
+    <string name="touch_help_edit">移动和缩放屏幕上的触控按键。</string>
+    <string name="touch_title">触控按键</string>
+
+    <string name="touch_editor_title">编辑触控按键</string>
+    <string name="touch_editor_add">+ 添加</string>
+    <string name="touch_editor_grid">网格</string>
+    <string name="touch_editor_reset">重置</string>
+    <string name="touch_editor_done">完成</string>
+    <string name="touch_sheet_gesture_hint">拖动移动 · 双指缩放</string>
+    <string name="touch_sheet_size">大小</string>
+    <string name="touch_sheet_show">显示</string>
+    <string name="touch_sheet_hide">隐藏</string>
+    <string name="touch_sheet_same_size">全部设为相同大小</string>
+
+    <string name="touch_add_title">添加控件</string>
+    <string name="touch_add_body">新增的控件会出现在屏幕中央，可直接拖动调整。</string>
+    <string name="touch_add_dpad">十字键</string>
+    <string name="touch_add_dpad_detail">适用于少数需要十字键的游戏</string>
+    <string name="touch_add_ff">快进</string>
+    <string name="touch_add_ff_detail">轻点开关，按住则松手即停。</string>
+    <string name="touch_add_save">即时存档</string>
+    <string name="touch_add_save_detail">保存到当前槽位，与即时存档快捷键相同。</string>
+    <string name="touch_add_load">读取即时存档</string>
+    <string name="touch_add_load_detail">读取当前槽位，与读取即时存档快捷键相同。</string>
+    <string name="touch_add_screenshot">截图</string>
+    <string name="touch_add_macro">宏</string>
+    <string name="touch_add_macro_detail">将玩家 1 的某个宏设为独立按键</string>
+
+    <string name="touch_macro_popup_title">宏按键</string>
+    <string name="touch_macro_popup_body">选择玩家 1 的一个宏，按键上会显示该宏的名称。</string>
+    <string name="touch_macro_popup_empty">玩家 1 还没有创建任何宏。</string>
+    <string name="touch_macro_make">创建宏</string>
+    <string name="touch_macro_make_path">控制 › 宏  ›</string>
+</resources>

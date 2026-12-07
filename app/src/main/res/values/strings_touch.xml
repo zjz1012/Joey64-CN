@@ -1,0 +1,84 @@
+<resources>
+    <string name="touch_header">Controls</string>
+    <string name="touch_sub">› Touch controls</string>
+    <string name="touch_global">Global</string>
+    <string name="touch_edit_layout">Edit layout</string>
+    <string name="touch_panel_now">Now</string>
+    <string name="touch_on">On</string>
+    <string name="touch_off">Off</string>
+    <string name="touch_edit_value">Edit  ›</string>
+    <string name="touch_none">None</string>
+    <plurals name="touch_macro_count">
+        <item quantity="one">%1$d macro</item>
+        <item quantity="other">%1$d macros</item>
+    </plurals>
+
+    <string name="touch_section_showing">Showing</string>
+    <string name="touch_row_show">Show touch controls</string>
+    <string name="touch_row_opacity">Opacity</string>
+    <string name="touch_row_haptics">Haptics</string>
+    <string name="touch_row_hide">Hide when not touched</string>
+    <string name="touch_section_layouts">Layouts</string>
+    <string name="touch_row_landscape">Landscape layout</string>
+    <string name="touch_row_portrait">Portrait layout</string>
+    <string name="touch_row_reset_layouts">Reset layouts</string>
+    <string name="touch_section_stick">Stick</string>
+    <string name="touch_row_stick">Stick</string>
+    <string name="touch_row_sensitivity">Sensitivity</string>
+    <string name="touch_row_dead_zone">Dead zone</string>
+    <string name="touch_row_full_speed">Full speed at</string>
+    <string name="touch_section_buttons">Buttons</string>
+    <string name="touch_row_slide">Slide between buttons</string>
+    <string name="touch_row_tap">Tap to hold</string>
+    <string name="touch_row_macros">Macros</string>
+
+    <string name="touch_help_show">When the buttons show on the screen: when no controller is connected, always, or never.</string>
+    <string name="touch_help_opacity">How see-through the buttons are.</string>
+    <string name="touch_help_haptics">A small tick when you press a button.</string>
+    <string name="touch_help_hide">The buttons fade away after a while without a touch, and come back at the next one.</string>
+    <string name="touch_help_landscape">Move and resize the buttons for when the device is sideways.</string>
+    <string name="touch_help_portrait">Move and resize the buttons for when the device is upright.</string>
+    <string name="touch_help_reset_layouts">Puts both layouts back as they came.</string>
+    <string name="touch_help_stick">Fixed in place, where you touch, or anywhere on the left half.</string>
+    <string name="touch_help_sensitivity">How far your thumb moves for a full tilt.</string>
+    <string name="touch_help_dead_zone">How far your thumb moves before the stick does.</string>
+    <string name="touch_help_full_speed">How far out counts as a full tilt.</string>
+    <string name="touch_help_slide">Slide your thumb from one button to the next without lifting it.</string>
+    <string name="touch_help_tap">Player 1\'s: ticked buttons stay held after a tap. Shared with the controller.</string>
+    <string name="touch_help_macros">Player 1\'s macros, shared with the controller. A Macro button on the screen plays one.</string>
+    <string name="touch_help_scope_title">Global or one game</string>
+    <string name="touch_help_scope">Touch controls for every game, or for one game only.</string>
+    <string name="touch_help_edit">Move and resize the buttons.</string>
+    <string name="touch_title">Touch controls</string>
+
+    <string name="touch_editor_title">Edit touch controls</string>
+    <string name="touch_editor_add">+ Add</string>
+    <string name="touch_editor_grid">Grid</string>
+    <string name="touch_editor_reset">Reset</string>
+    <string name="touch_editor_done">Done</string>
+    <string name="touch_sheet_gesture_hint">Drag to move · pinch to resize</string>
+    <string name="touch_sheet_size">Size</string>
+    <string name="touch_sheet_show">Show</string>
+    <string name="touch_sheet_hide">Hide</string>
+    <string name="touch_sheet_same_size">Same size for all</string>
+
+    <string name="touch_add_title">Add a control</string>
+    <string name="touch_add_body">Added controls appear in the middle, ready to drag.</string>
+    <string name="touch_add_dpad">D-pad</string>
+    <string name="touch_add_dpad_detail">For the few games that use it</string>
+    <string name="touch_add_ff">Fast-forward</string>
+    <string name="touch_add_ff_detail">Tap to turn on or off, hold for while held.</string>
+    <string name="touch_add_save">Save state</string>
+    <string name="touch_add_save_detail">Saves to the current slot, like the Save state hotkey.</string>
+    <string name="touch_add_load">Load state</string>
+    <string name="touch_add_load_detail">Loads the current slot, like the Load state hotkey.</string>
+    <string name="touch_add_screenshot">Screenshot</string>
+    <string name="touch_add_macro">Macro</string>
+    <string name="touch_add_macro_detail">One of Player 1\'s macros, as its own button</string>
+
+    <string name="touch_macro_popup_title">Macro button</string>
+    <string name="touch_macro_popup_body">Pick one of Player 1\'s macros. Its button shows the macro\'s name.</string>
+    <string name="touch_macro_popup_empty">Player 1 has no macros yet.</string>
+    <string name="touch_macro_make">Make a macro</string>
+    <string name="touch_macro_make_path">Controls › Macros  ›</string>
+</resources>

@@ -54,8 +54,11 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import com.joeysretro.joey64.R
 import com.joeysretro.joey64.controls.Macro
 import com.joeysretro.joey64.controls.PlayerSetup
 import com.joeysretro.joey64.launcher.components.Hint
@@ -116,63 +119,68 @@ internal fun TouchControlsPage(
         TouchSettings.ROW_STICK -> t.stick.label; TouchSettings.ROW_OPACITY -> "${t.opacity}%"; TouchSettings.ROW_SENS -> "${t.sensitivity}%"
         TouchSettings.ROW_DEAD -> "${t.deadZone}%"; TouchSettings.ROW_FULL -> "${t.fullAt}%"; else -> null
     }
-    val info = com.joeysretro.joey64.launcher.components.PanelInfo(title, help, lines = listOfNotNull(now?.let { "Now" to it }))
+    val info = com.joeysretro.joey64.launcher.components.PanelInfo(title, help, lines = listOfNotNull(now?.let { stringResource(R.string.touch_panel_now) to it }))
+    val onText = stringResource(R.string.touch_on)
+    val offText = stringResource(R.string.touch_off)
+    val editValue = stringResource(R.string.touch_edit_value)
     Column(modifier) {
-        PageHeader("Controls", sub = "› Touch controls") {
-            PageChip((targetTitle?.let { com.joeysretro.joey64.launcher.components.gameName(it) } ?: "Global") + "  ›", com.joeysretro.joey64.R.drawable.ic_sliders, on = targetTitle != null,
+        PageHeader(stringResource(R.string.touch_header), sub = stringResource(R.string.touch_sub)) {
+            PageChip((targetTitle?.let { com.joeysretro.joey64.launcher.components.gameName(it) } ?: stringResource(R.string.touch_global)) + "  ›", R.drawable.ic_sliders, on = targetTitle != null,
                 modifier = Modifier.initialFocus(focused == "tChipGame"), onFocused = { if (it) onFocused("tChipGame") }) { onGames() }
             Spacer(Modifier.width(8.dp))
-            PageChip("Edit layout", com.joeysretro.joey64.R.drawable.ic_hand_click, modifier = Modifier.initialFocus(focused == "tChipEdit"),
+            PageChip(stringResource(R.string.touch_edit_layout), R.drawable.ic_hand_click, modifier = Modifier.initialFocus(focused == "tChipEdit"),
                 onFocused = { if (it) onFocused("tChipEdit") }) { onEdit(false) }
         }
         com.joeysretro.joey64.launcher.components.ListPanel(panel, info, hints, onHints, Modifier.weight(1f).padding(top = 6.dp)) {
-            SectionLabel("Showing")
-            TRow("Show touch controls", TouchSettings.ROW_SHOW, t.show.label + "  ›", focused, changed, onFocused) { onPopup(TouchSettings.ROW_SHOW) }
-            TStepRow("Opacity", TouchSettings.ROW_OPACITY, "${t.opacity}%", focused, changed, onFocused) { d ->
+            SectionLabel(stringResource(R.string.touch_section_showing))
+            TRow(stringResource(R.string.touch_row_show), TouchSettings.ROW_SHOW, t.show.label + "  ›", focused, changed, onFocused) { onPopup(TouchSettings.ROW_SHOW) }
+            TStepRow(stringResource(R.string.touch_row_opacity), TouchSettings.ROW_OPACITY, "${t.opacity}%", focused, changed, onFocused) { d ->
                 onSet(t.copy(opacity = TouchSettings.step(TouchSettings.OPACITY_STEPS, t.opacity, d))) }
-            TRow("Haptics", TouchSettings.ROW_HAPTICS, if (t.haptics) "On" else "Off", focused, changed, onFocused) { onSet(t.copy(haptics = !t.haptics)) }
-            TRow("Hide when not touched", TouchSettings.ROW_HIDE, TouchSettings.hideLabel(t.hideAfter) + "  ›", focused, changed, onFocused) { onPopup(TouchSettings.ROW_HIDE) }
-            SectionLabel("Layouts")
-            TRow("Landscape layout", TouchSettings.ROW_LANDSCAPE, "Edit  ›", focused, changed, onFocused) { onEdit(false) }
-            TRow("Portrait layout", TouchSettings.ROW_PORTRAIT, "Edit  ›", focused, changed, onFocused) { onEdit(true) }
-            TRow("Reset layouts", "tResetLayouts", null, focused, changed, onFocused) { onPopup("tResetLayouts") }
-            SectionLabel("Stick")
-            TRow("Stick", TouchSettings.ROW_STICK, t.stick.label + "  ›", focused, changed, onFocused) { onPopup(TouchSettings.ROW_STICK) }
-            TStepRow("Sensitivity", TouchSettings.ROW_SENS, "${t.sensitivity}%", focused, changed, onFocused) { d ->
+            TRow(stringResource(R.string.touch_row_haptics), TouchSettings.ROW_HAPTICS, if (t.haptics) onText else offText, focused, changed, onFocused) { onSet(t.copy(haptics = !t.haptics)) }
+            TRow(stringResource(R.string.touch_row_hide), TouchSettings.ROW_HIDE, TouchSettings.hideLabel(t.hideAfter) + "  ›", focused, changed, onFocused) { onPopup(TouchSettings.ROW_HIDE) }
+            SectionLabel(stringResource(R.string.touch_section_layouts))
+            TRow(stringResource(R.string.touch_row_landscape), TouchSettings.ROW_LANDSCAPE, editValue, focused, changed, onFocused) { onEdit(false) }
+            TRow(stringResource(R.string.touch_row_portrait), TouchSettings.ROW_PORTRAIT, editValue, focused, changed, onFocused) { onEdit(true) }
+            TRow(stringResource(R.string.touch_row_reset_layouts), "tResetLayouts", null, focused, changed, onFocused) { onPopup("tResetLayouts") }
+            SectionLabel(stringResource(R.string.touch_section_stick))
+            TRow(stringResource(R.string.touch_row_stick), TouchSettings.ROW_STICK, t.stick.label + "  ›", focused, changed, onFocused) { onPopup(TouchSettings.ROW_STICK) }
+            TStepRow(stringResource(R.string.touch_row_sensitivity), TouchSettings.ROW_SENS, "${t.sensitivity}%", focused, changed, onFocused) { d ->
                 onSet(t.copy(sensitivity = TouchSettings.step(TouchSettings.SENS_STEPS, t.sensitivity, d))) }
-            TStepRow("Dead zone", TouchSettings.ROW_DEAD, "${t.deadZone}%", focused, changed, onFocused) { d ->
+            TStepRow(stringResource(R.string.touch_row_dead_zone), TouchSettings.ROW_DEAD, "${t.deadZone}%", focused, changed, onFocused) { d ->
                 onSet(t.copy(deadZone = TouchSettings.step(TouchSettings.DEAD_STEPS, t.deadZone, d))) }
-            TStepRow("Full speed at", TouchSettings.ROW_FULL, "${t.fullAt}%", focused, changed, onFocused) { d ->
+            TStepRow(stringResource(R.string.touch_row_full_speed), TouchSettings.ROW_FULL, "${t.fullAt}%", focused, changed, onFocused) { d ->
                 onSet(t.copy(fullAt = TouchSettings.step(TouchSettings.FULL_STEPS, t.fullAt, d))) }
-            SectionLabel("Buttons")
-            TRow("Slide between buttons", TouchSettings.ROW_SLIDE, if (t.slide) "On" else "Off", focused, changed, onFocused) { onSet(t.copy(slide = !t.slide)) }
+            SectionLabel(stringResource(R.string.touch_section_buttons))
+            TRow(stringResource(R.string.touch_row_slide), TouchSettings.ROW_SLIDE, if (t.slide) onText else offText, focused, changed, onFocused) { onSet(t.copy(slide = !t.slide)) }
             // Player 1's own Controls rows, shared with the controller (mockup screen 8's note).
-            TRow("Tap to hold", "Tap", com.joeysretro.joey64.controls.latchLabel(player1.latch) + "  ›", focused, extrasChanged, onFocused) { onPopup("Tap") }
-            TRow("Macros", "Macros", when (player1.macros.size) { 0 -> "None"; 1 -> "1 macro"; else -> "${player1.macros.size} macros" } + "  ›",
-                focused, extrasChanged, onFocused) { onPopup("Macros") }
+            TRow(stringResource(R.string.touch_row_tap), "Tap", com.joeysretro.joey64.controls.latchLabel(player1.latch) + "  ›", focused, extrasChanged, onFocused) { onPopup("Tap") }
+            val macrosText = if (player1.macros.isEmpty()) stringResource(R.string.touch_none)
+                else pluralStringResource(R.plurals.touch_macro_count, player1.macros.size, player1.macros.size)
+            TRow(stringResource(R.string.touch_row_macros), "Macros", "$macrosText  ›", focused, extrasChanged, onFocused) { onPopup("Macros") }
         }
     }
 }
 
 /** The touch page's panel title and help (approved list + panel, 2026-11-11). */
+@Composable
 private fun touchRowHelp(row: String): Pair<String, String> = when (row) {
-    TouchSettings.ROW_SHOW -> "Show touch controls" to "When the buttons show on the screen: when no controller is connected, always, or never."
-    TouchSettings.ROW_OPACITY -> "Opacity" to "How see-through the buttons are."
-    TouchSettings.ROW_HAPTICS -> "Haptics" to "A small tick when you press a button."
-    TouchSettings.ROW_HIDE -> "Hide when not touched" to "The buttons fade away after a while without a touch, and come back at the next one."
-    TouchSettings.ROW_LANDSCAPE -> "Landscape layout" to "Move and resize the buttons for when the device is sideways."
-    TouchSettings.ROW_PORTRAIT -> "Portrait layout" to "Move and resize the buttons for when the device is upright."
-    "tResetLayouts" -> "Reset layouts" to "Puts both layouts back as they came."
-    TouchSettings.ROW_STICK -> "Stick" to "Fixed in place, where you touch, or anywhere on the left half."
-    TouchSettings.ROW_SENS -> "Sensitivity" to "How far your thumb moves for a full tilt."
-    TouchSettings.ROW_DEAD -> "Dead zone" to "How far your thumb moves before the stick does."
-    TouchSettings.ROW_FULL -> "Full speed at" to "How far out counts as a full tilt."
-    TouchSettings.ROW_SLIDE -> "Slide between buttons" to "Slide your thumb from one button to the next without lifting it."
-    "Tap" -> "Tap to hold" to "Player 1's: ticked buttons stay held after a tap. Shared with the controller."
-    "Macros" -> "Macros" to "Player 1's macros, shared with the controller. A Macro button on the screen plays one."
-    "tChipGame" -> "Global or one game" to "Touch controls for every game, or for one game only."
-    "tChipEdit" -> "Edit layout" to "Move and resize the buttons."
-    else -> "Touch controls" to ""
+    TouchSettings.ROW_SHOW -> stringResource(R.string.touch_row_show) to stringResource(R.string.touch_help_show)
+    TouchSettings.ROW_OPACITY -> stringResource(R.string.touch_row_opacity) to stringResource(R.string.touch_help_opacity)
+    TouchSettings.ROW_HAPTICS -> stringResource(R.string.touch_row_haptics) to stringResource(R.string.touch_help_haptics)
+    TouchSettings.ROW_HIDE -> stringResource(R.string.touch_row_hide) to stringResource(R.string.touch_help_hide)
+    TouchSettings.ROW_LANDSCAPE -> stringResource(R.string.touch_row_landscape) to stringResource(R.string.touch_help_landscape)
+    TouchSettings.ROW_PORTRAIT -> stringResource(R.string.touch_row_portrait) to stringResource(R.string.touch_help_portrait)
+    "tResetLayouts" -> stringResource(R.string.touch_row_reset_layouts) to stringResource(R.string.touch_help_reset_layouts)
+    TouchSettings.ROW_STICK -> stringResource(R.string.touch_row_stick) to stringResource(R.string.touch_help_stick)
+    TouchSettings.ROW_SENS -> stringResource(R.string.touch_row_sensitivity) to stringResource(R.string.touch_help_sensitivity)
+    TouchSettings.ROW_DEAD -> stringResource(R.string.touch_row_dead_zone) to stringResource(R.string.touch_help_dead_zone)
+    TouchSettings.ROW_FULL -> stringResource(R.string.touch_row_full_speed) to stringResource(R.string.touch_help_full_speed)
+    TouchSettings.ROW_SLIDE -> stringResource(R.string.touch_row_slide) to stringResource(R.string.touch_help_slide)
+    "Tap" -> stringResource(R.string.touch_row_tap) to stringResource(R.string.touch_help_tap)
+    "Macros" -> stringResource(R.string.touch_row_macros) to stringResource(R.string.touch_help_macros)
+    "tChipGame" -> stringResource(R.string.touch_help_scope_title) to stringResource(R.string.touch_help_scope)
+    "tChipEdit" -> stringResource(R.string.touch_edit_layout) to stringResource(R.string.touch_help_edit)
+    else -> stringResource(R.string.touch_title) to ""
 }
 
 @Composable
@@ -307,11 +315,11 @@ internal fun TouchEditor(
             Row(Modifier.align(Alignment.TopCenter).padding(top = 10.dp).background(c.surface, RoundedCornerShape(14.dp))
                 .border(1.5.dp, c.border, RoundedCornerShape(14.dp)).padding(start = 16.dp, end = 6.dp, top = 5.dp, bottom = 5.dp),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text("Edit touch controls", style = JoeyTheme.type.popupTitle, color = c.text, modifier = Modifier.padding(end = 14.dp))
-                BarButton("+ Add") { adding = true }
-                BarButton("Grid", on = grid) { grid = !grid }
-                BarButton("Reset") { list = resetTo; selected = -1 }
-                BarButton("Done", primary = true, modifier = Modifier.initialFocus()) { done() }
+                Text(stringResource(R.string.touch_editor_title), style = JoeyTheme.type.popupTitle, color = c.text, modifier = Modifier.padding(end = 14.dp))
+                BarButton(stringResource(R.string.touch_editor_add)) { adding = true }
+                BarButton(stringResource(R.string.touch_editor_grid), on = grid) { grid = !grid }
+                BarButton(stringResource(R.string.touch_editor_reset)) { list = resetTo; selected = -1 }
+                BarButton(stringResource(R.string.touch_editor_done), primary = true, modifier = Modifier.initialFocus()) { done() }
             }
 
             // The sheet for the picked control; above the bar's line when the control is low in the middle.
@@ -368,13 +376,13 @@ private fun ControlSheet(ctl: TouchControl, pageOpacity: Int, onSize: (Int) -> U
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(ctl.title, style = JoeyTheme.type.popupTitle, color = c.text)
             Spacer(Modifier.weight(1f))
-            Text("Drag to move · pinch to resize", style = JoeyTheme.type.note, color = c.textDim)
+            Text(stringResource(R.string.touch_sheet_gesture_hint), style = JoeyTheme.type.note, color = c.textDim)
         }
-        SheetSlider("Size", ctl.size, TouchLayouts.SIZE_MIN, TouchLayouts.SIZE_MAX, 10, onSize)
-        SheetSlider("Opacity", ctl.opacity ?: pageOpacity, 10, 100, 10, onOpacity)
+        SheetSlider(stringResource(R.string.touch_sheet_size), ctl.size, TouchLayouts.SIZE_MIN, TouchLayouts.SIZE_MAX, 10, onSize)
+        SheetSlider(stringResource(R.string.touch_row_opacity), ctl.opacity ?: pageOpacity, 10, 100, 10, onOpacity)
         Row(Modifier.padding(start = 70.dp, top = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            BarButton(if (ctl.hidden) "Show" else "Hide", onClick = onHide)
-            BarButton("Same size for all", onClick = onSameSize)
+            BarButton(if (ctl.hidden) stringResource(R.string.touch_sheet_show) else stringResource(R.string.touch_sheet_hide), onClick = onHide)
+            BarButton(stringResource(R.string.touch_sheet_same_size), onClick = onSameSize)
         }
     }
 }
@@ -420,13 +428,13 @@ private fun SheetSlider(label: String, value: Int, min: Int, max: Int, step: Int
 private fun AddControlPopup(onDismiss: () -> Unit, onPick: (TouchKind) -> Unit) {
     JoeyDialog(onDismiss = onDismiss, hints = listOf(Hint("A", "Add"), Hint("B", "Close")), width = 470.dp) {
         Column(Modifier.heightIn(max = 460.dp).verticalScroll(rememberScrollState())) {
-            PopupTitle("Add a control", "Added controls appear in the middle, ready to drag.")
-            JoeyRow("D-pad", Modifier.initialFocus(), detail = "For the few games that use it") { onPick(TouchKind.DPad) }
-            JoeyRow("Fast-forward", detail = "Tap to turn on or off, hold for while held.") { onPick(TouchKind.FastForward) }
-            JoeyRow("Save state", detail = "Saves to the current slot, like the Save state hotkey.") { onPick(TouchKind.SaveState) }
-            JoeyRow("Load state", detail = "Loads the current slot, like the Load state hotkey.") { onPick(TouchKind.LoadState) }
-            JoeyRow("Screenshot") { onPick(TouchKind.Screenshot) }
-            JoeyRow("Macro", detail = "One of Player 1's macros, as its own button") { onPick(TouchKind.Macro) }
+            PopupTitle(stringResource(R.string.touch_add_title), stringResource(R.string.touch_add_body))
+            JoeyRow(stringResource(R.string.touch_add_dpad), Modifier.initialFocus(), detail = stringResource(R.string.touch_add_dpad_detail)) { onPick(TouchKind.DPad) }
+            JoeyRow(stringResource(R.string.touch_add_ff), detail = stringResource(R.string.touch_add_ff_detail)) { onPick(TouchKind.FastForward) }
+            JoeyRow(stringResource(R.string.touch_add_save), detail = stringResource(R.string.touch_add_save_detail)) { onPick(TouchKind.SaveState) }
+            JoeyRow(stringResource(R.string.touch_add_load), detail = stringResource(R.string.touch_add_load_detail)) { onPick(TouchKind.LoadState) }
+            JoeyRow(stringResource(R.string.touch_add_screenshot)) { onPick(TouchKind.Screenshot) }
+            JoeyRow(stringResource(R.string.touch_add_macro), detail = stringResource(R.string.touch_add_macro_detail)) { onPick(TouchKind.Macro) }
         }
     }
 }
@@ -436,13 +444,13 @@ private fun AddControlPopup(onDismiss: () -> Unit, onPick: (TouchKind) -> Unit) 
 private fun MacroButtonPopup(macros: List<Macro>, onDismiss: () -> Unit, onMake: () -> Unit, onPick: (Macro) -> Unit) {
     JoeyDialog(onDismiss = onDismiss, hints = listOf(Hint("A", "Select"), Hint("B", "Close")), width = 470.dp) {
         Column(Modifier.heightIn(max = 460.dp).verticalScroll(rememberScrollState())) {
-            PopupTitle("Macro button", "Pick one of Player 1's macros. Its button shows the macro's name.")
-            if (macros.isEmpty()) PopupNote("Player 1 has no macros yet.")
+            PopupTitle(stringResource(R.string.touch_macro_popup_title), stringResource(R.string.touch_macro_popup_body))
+            if (macros.isEmpty()) PopupNote(stringResource(R.string.touch_macro_popup_empty))
             macros.forEachIndexed { i, m ->
                 JoeyRow(m.name, if (i == 0) Modifier.initialFocus() else Modifier, detail = m.summary()) { onPick(m) }
             }
             if (macros.isNotEmpty()) PopupDivider()
-            JoeyRow("Make a macro", if (macros.isEmpty()) Modifier.initialFocus() else Modifier, value = "Controls › Macros  ›") { onMake() }
+            JoeyRow(stringResource(R.string.touch_macro_make), if (macros.isEmpty()) Modifier.initialFocus() else Modifier, value = stringResource(R.string.touch_macro_make_path)) { onMake() }
         }
     }
 }
