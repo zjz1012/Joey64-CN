@@ -3,7 +3,9 @@ package com.joeysretro.joey64.launcher.screens
 import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.joeysretro.joey64.R
 import com.joeysretro.joey64.launcher.components.Hint
 import com.joeysretro.joey64.launcher.components.JoeyDialog
 import com.joeysretro.joey64.launcher.components.JoeyRow
@@ -33,7 +35,7 @@ internal fun NothingToResetPopup(title: String, note: String, onDismiss: () -> U
     JoeyDialog(onDismiss = onDismiss, hints = listOf(Hint("A", "Select"), Hint("B", "Close")), width = 470.dp) {
         Column {
             PopupTitle(title, note)
-            JoeyRow("OK", Modifier.initialFocus(true)) { onDismiss() }
+            JoeyRow(stringResource(R.string.action_ok), Modifier.initialFocus(true)) { onDismiss() }
         }
     }
 }

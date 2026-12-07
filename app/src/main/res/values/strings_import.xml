@@ -1,0 +1,82 @@
+<resources>
+    <!-- Shared import -->
+    <string name="import_looking">Looking for saves and save states</string>
+    <string name="import_found">Found %1$s</string>
+    <string name="import_copying">Copying %1$s</string>
+    <string name="import_copy_to_joey64">Copy to Joey64</string>
+    <string name="import_choose_another">Choose another folder</string>
+    <string name="import_nothing_copied">Nothing copied</string>
+    <string name="import_kept_own">Joey64 kept its own saves and save states.</string>
+    <string name="import_later_hint">You can do this later in Settings › Saves.</string>
+    <string name="import_back">Back</string>
+    <string name="import_next">Next</string>
+    <string name="import_done">Done</string>
+    <string name="import_skip">Skip</string>
+    <string name="import_continue">Continue</string>
+
+    <!-- FzImportScreen -->
+    <string name="fz_offer_title">Copy your saves from M64Plus FZ</string>
+    <string name="fz_offer_where">Pick the folder M64Plus FZ keeps its game data in: the one set in its Settings › Data › External game data location. If FZ keeps it inside the app, export it first (Tools › Import/Export Data › Export Game Data) and pick the folder you exported to.</string>
+    <string name="fz_copies_only">Copies only. M64Plus FZ keeps its own files.</string>
+    <string name="fz_none_in_folder">No M64Plus FZ saves in that folder</string>
+    <string name="fz_none_in_library">None of these games are in your library</string>
+    <string name="fz_none_in_folder_body">Pick the folder that has FZ\'s game folders in it, named like "Banjo-Kazooie (U) B29599651A13F681C9923D69354BF4A3".</string>
+    <string name="fz_none_in_library_body">M64Plus FZ has saves for %1$s, and no game in your library is the same copy.</string>
+    <string name="fz_for_games">For %1$s, in M64Plus FZ\'s folder:</string>
+    <plurals name="fz_games_count">
+        <item quantity="one">%1$d of your games</item>
+        <item quantity="other">%1$d of your games</item>
+    </plurals>
+    <string name="fz_done_title">Copied from M64Plus FZ</string>
+    <string name="fz_done_in_joey64_one">%1$s is in Joey64 now.</string>
+    <string name="fz_done_in_joey64_other">%1$s are in Joey64 now.</string>
+    <string name="fz_done_kept_count"> %1$d kept Joey64\'s own.</string>
+    <plurals name="fz_done_failed">
+        <item quantity="one"> %1$d file couldn\'t be copied. M64Plus FZ still has them.</item>
+        <item quantity="other"> %1$d files couldn\'t be copied. M64Plus FZ still has them.</item>
+    </plurals>
+    <string name="fz_also_retroarch">Also from RetroArch</string>
+    <string name="fz_item_save">save</string>
+    <plurals name="fz_item_states">
+        <item quantity="one">%1$d save state</item>
+        <item quantity="other">%1$d save states</item>
+    </plurals>
+    <string name="fz_more_games">and %1$d more games</string>
+    <string name="fz_not_in_library_line">Not in your library, left out: %1$s</string>
+    <string name="fz_kept_how">To use M64Plus FZ\'s instead, run the import again and pick Use M64Plus FZ\'s.</string>
+    <string name="fz_use_save">Use M64Plus FZ\'s save</string>
+    <string name="fz_use_state">Use M64Plus FZ\'s save state</string>
+
+    <!-- ImportScreen (RetroArch) -->
+    <string name="ra_import_both_title">Copy your saves from another emulator?</string>
+    <string name="ra_import_both_body">Joey64 can copy your N64 saves and save states from RetroArch or M64Plus FZ, so you carry on where you left off.</string>
+    <string name="ra_import_from_ra">From RetroArch</string>
+    <string name="ra_import_from_fz">From M64Plus FZ</string>
+    <string name="ra_import_title">Copy your saves from RetroArch?</string>
+    <string name="ra_import_body">Joey64 can copy your N64 saves and save states from RetroArch, so your games carry on where you left off. RetroArch\'s own files aren\'t changed.</string>
+    <string name="ra_import_choose_folder">Choose RetroArch folder</string>
+    <string name="ra_import_kind_saves">saves</string>
+    <string name="ra_import_kind_states">states</string>
+    <string name="ra_import_is_sub_folder">This is RetroArch\'s %1$s folder</string>
+    <string name="ra_import_inside_sub_folder">This folder is inside RetroArch\'s %1$s folder</string>
+    <string name="ra_import_pick_root_body">Choose the RetroArch folder instead, the one that holds both saves and save states, so your %1$s are copied too.</string>
+    <string name="ra_import_use_this_folder">Use this folder</string>
+    <string name="ra_import_none_found">No N64 saves or save states found</string>
+    <string name="ra_import_copies_only">Copies only. RetroArch keeps its own files.</string>
+    <string name="ra_import_copied">Copied %1$s</string>
+    <plurals name="ra_import_failed">
+        <item quantity="one">%1$d file couldn\'t be copied. RetroArch still has them.</item>
+        <item quantity="other">%1$d files couldn\'t be copied. RetroArch still has them.</item>
+    </plurals>
+    <string name="ra_import_done_body">Your games continue from them in Joey64.</string>
+    <string name="ra_import_also_fz">Also from M64Plus FZ</string>
+
+    <!-- LicencesPopups & ControllerDiagram -->
+    <string name="oss_title">Open-source licences</string>
+    <string name="oss_subtitle">Select one to read its licence text and copyright notice.</string>
+    <string name="oss_group_emulator">Emulator</string>
+    <string name="oss_group_app">App</string>
+    <string name="oss_group_data">Data</string>
+    <string name="controller_diagram_title">Player %1$d · %2$s</string>
+    <string name="controller_diagram_sub">N64 button, and what it\'s mapped to. Not set: not mapped</string>
+</resources>

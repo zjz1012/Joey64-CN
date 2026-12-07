@@ -1,5 +1,7 @@
 package com.joeysretro.joey64.audio
 
+import androidx.annotation.StringRes
+import com.joeysretro.joey64.R
 import android.content.Context
 import com.joeysretro.joey64.JLog
 import com.joeysretro.joey64.controls.ControlsStore
@@ -28,24 +30,30 @@ enum class AudioKey(val key: String, val default: String) {
     }
 }
 
-data class AudioChoice(val value: String, val label: String, val detail: String? = null, val experimental: Boolean = false)
+data class AudioChoice(
+    val value: String,
+    val label: String,
+    @StringRes val labelRes: Int,
+    @StringRes val detailRes: Int? = null,
+    val experimental: Boolean = false,
+)
 
 object AudioChoices {
     val volumeSteps: List<Int> = (0..100 step 5).toList()
-    private val onOff = listOf(AudioChoice("off", "Off"), AudioChoice("on", "On"))
-    val mute = listOf(AudioChoice("off", "Off"), AudioChoice("on", "On", "Silent, the game still runs at its own speed."))
-    val mono = listOf(AudioChoice("off", "Off", "Stereo"), AudioChoice("on", "On", "Both sides play the same sound."))
+    private val onOff = listOf(AudioChoice("off", "Off", R.string.audio_choice_off), AudioChoice("on", "On", R.string.audio_choice_on))
+    val mute = listOf(AudioChoice("off", "Off", R.string.audio_choice_off), AudioChoice("on", "On", R.string.audio_choice_on, R.string.audio_choice_detail_silent))
+    val mono = listOf(AudioChoice("off", "Off", R.string.audio_choice_off, R.string.audio_choice_detail_stereo), AudioChoice("on", "On", R.string.audio_choice_on, R.string.audio_choice_detail_same))
     val apps = listOf(
-        AudioChoice("off", "Off", "A game pauses other apps' sound."),
-        AudioChoice("on", "On", "Other apps keep playing, mixed with the game."))
+        AudioChoice("off", "Off", R.string.audio_choice_off, R.string.audio_choice_detail_apps_pause),
+        AudioChoice("on", "On", R.string.audio_choice_on, R.string.audio_choice_detail_apps_mix))
     val ffSound = listOf(
-        AudioChoice("mute", "Mute", "Silent while fast-forwarding"),
-        AudioChoice("quieter", "Quieter", "Half volume, sped up"),
-        AudioChoice("full", "Full", "Full volume, sped up"))
+        AudioChoice("mute", "Mute", R.string.audio_choice_mute, R.string.audio_choice_detail_ff_silent),
+        AudioChoice("quieter", "Quieter", R.string.audio_choice_quieter, R.string.audio_choice_detail_ff_half),
+        AudioChoice("full", "Full", R.string.audio_choice_full, R.string.audio_choice_detail_ff_full))
     val latency = listOf(
-        AudioChoice("auto", "Auto", "Small, grows only when the sound breaks up."),
-        AudioChoice("low", "Low", "Smallest, may crackle in heavy games.", experimental = true),
-        AudioChoice("safe", "Safe", "Larger, sound never breaks up, a little behind."))
+        AudioChoice("auto", "Auto", R.string.audio_choice_auto, R.string.audio_choice_detail_latency_auto),
+        AudioChoice("low", "Low", R.string.audio_choice_low, R.string.audio_choice_detail_latency_low, experimental = true),
+        AudioChoice("safe", "Safe", R.string.audio_choice_safe, R.string.audio_choice_detail_latency_safe))
 
     fun of(key: AudioKey): List<AudioChoice> = when (key) {
         AudioKey.Mute -> mute

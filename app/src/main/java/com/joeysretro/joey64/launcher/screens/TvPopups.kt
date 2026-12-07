@@ -12,10 +12,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.joeysretro.joey64.JLog
+import com.joeysretro.joey64.R
 import com.joeysretro.joey64.launcher.LibraryModel
 import com.joeysretro.joey64.launcher.components.Hint
 import com.joeysretro.joey64.launcher.components.JoeyDialog
@@ -48,15 +50,21 @@ internal fun NeedsControllerPopup(model: LibraryModel) {
     LifecycleResumeEffect(Unit) { check(); onPauseOrDispose { } }
     JoeyDialog(onDismiss = { model.controllerCancelled() }, hints = listOf(Hint("A", "Select"), Hint("B", "Close")), width = 520.dp) {
         Column {
-            PopupTitle("Connect a controller",
-                "N64 games need a controller. Pair one in the TV's Bluetooth settings, and ${ask.game.title} starts as soon as it connects.")
-            JoeyRow("Bluetooth settings", Modifier.initialFocus(), detail = "Opens the TV's settings to pair a controller.") {
+            PopupTitle(
+                stringResource(R.string.tv_connect_controller_title),
+                stringResource(R.string.tv_connect_controller_body, ask.game.title),
+            )
+            JoeyRow(
+                stringResource(R.string.tv_bluetooth_settings),
+                Modifier.initialFocus(),
+                detail = stringResource(R.string.tv_bluetooth_settings_detail),
+            ) {
                 val opened = listOf(Settings.ACTION_BLUETOOTH_SETTINGS, Settings.ACTION_SETTINGS).any { action ->
                     try { context.startActivity(Intent(action)); true } catch (e: Exception) { false }
                 }
                 if (!opened) JLog.w("Joey64Library", "no settings page to open for Bluetooth")
             }
-            JoeyRow("Not now") { model.controllerCancelled() }
+            JoeyRow(stringResource(R.string.update_not_now)) { model.controllerCancelled() }
         }
     }
 }

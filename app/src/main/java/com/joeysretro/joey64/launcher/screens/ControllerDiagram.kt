@@ -22,12 +22,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.graphics.TransformOrigin
+import com.joeysretro.joey64.R
 import com.joeysretro.joey64.launcher.layout.LocalScreenLayout
 import kotlin.math.roundToInt
 import com.joeysretro.joey64.controls.AutoMap
@@ -52,7 +54,10 @@ fun ControllerDiagram(player: Int, name: String, setup: PlayerSetup, face: AutoM
     fun v(b: N64Button) = (if (b in N64Button.C && setup.buttons[b] != null) hold else "") + InputNames.list(setup.inputs(b), face, cn)
     val screen = LocalScreenLayout.current
     Column {
-        PopupTitle("Player ${player + 1} · $name", "N64 button, and what it's mapped to. Not set: not mapped")
+        PopupTitle(
+            stringResource(R.string.controller_diagram_title, player + 1, name),
+            stringResource(R.string.controller_diagram_sub),
+        )
         // Drawn at DRAW_W x DRAW_H and scaled down, whole, when the window is smaller (Joey 2026-11-13: the KONKR Pocket
         // Block's 548 x 411 dp cut off the C buttons and the bottom line). The height left for it: the window less the
         // card's margins, its title and the hint row.

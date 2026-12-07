@@ -1,5 +1,6 @@
 package com.joeysretro.joey64.launcher.screens
 
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.isImeVisible
 import android.graphics.BitmapFactory
 import androidx.compose.foundation.Image
@@ -56,7 +57,6 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.joeysretro.joey64.R
 import com.joeysretro.joey64.achievements.OfflineBy
-import com.joeysretro.joey64.achievements.OfflineRoute
 import com.joeysretro.joey64.achievements.PopupSpot
 import com.joeysretro.joey64.achievements.RaBridge
 import com.joeysretro.joey64.achievements.RaOptions
@@ -133,12 +133,12 @@ private fun SignedOut(onHints: (List<Hint>) -> Unit, modifier: Modifier, onSignI
             Icon(painterResource(R.drawable.ic_trophy), contentDescription = null, tint = c.gold, modifier = Modifier.size(30.dp))
         }
         Spacer(Modifier.height(14.dp))
-        Text("Sign in to RetroAchievements", style = JoeyTheme.type.heading, color = c.text)
-        Text("Unlock achievements and post leaderboard scores in your N64 games. Accounts are free at retroachievements.org.",
+        Text(stringResource(R.string.more_ra_signin), style = JoeyTheme.type.heading, color = c.text)
+        Text(stringResource(R.string.more_ra_intro),
             style = JoeyTheme.type.body, color = c.textDim, textAlign = TextAlign.Center,
             modifier = Modifier.widthIn(max = 520.dp).padding(top = 7.dp))
         Spacer(Modifier.height(20.dp))
-        JoeyButton("Sign in", primary = true, modifier = Modifier.initialFocus(), onClick = onSignIn)
+        JoeyButton(stringResource(R.string.more_ra_signin_button), primary = true, modifier = Modifier.initialFocus(), onClick = onSignIn)
     }
 }
 
@@ -165,7 +165,7 @@ private fun SignInPopup(onDismiss: () -> Unit) {
     LaunchedEffect(state) {
         if (state == RaBridge.SignInState.Wrong) { password = ""; passwordFocus.requestFocus() }
     }
-    // "Signing in…" is drawn only once the keyboard is down: the keyboard's Done signs in with it still up (TV audit
+    // stringResource(R.string.ra_signing_in) is drawn only once the keyboard is down: the keyboard's Done signs in with it still up (TV audit
     // 2026-11-29: the request ran then, failed in the runCatching, and nothing was focused).
     LaunchedEffect(state, keyboardUp) {
         if (state == RaBridge.SignInState.Busy && !keyboardUp) { androidx.compose.runtime.withFrameNanos { }; runCatching { busyFocus.requestFocus() } }
@@ -184,21 +184,23 @@ private fun SignInPopup(onDismiss: () -> Unit) {
         riseWithKeyboard = true,
     ) {
         Column {
-            PopupTitle("Sign in to RetroAchievements")
+            PopupTitle(stringResource(R.string.more_ra_signin))
           Column(Modifier.padding(horizontal = JoeyTheme.spacing.rowPadH)) {
-            FieldLabel("Username")
+            FieldLabel(stringResource(R.string.ra_username))
             if (busy) StaticField(user)
             else ControllerTextField(user, { user = it; RaBridge.clearSignInError() }, placeholder = "",
                 modifier = (if (user.isEmpty()) Modifier.initialFocus() else Modifier).onFocusChanged { if (it.hasFocus) focus = "user" })
-            FieldLabel("Password")
+            FieldLabel(stringResource(R.string.ra_password))
             if (busy) StaticField("•".repeat(password.length))
             else ControllerTextField(password, { password = it; RaBridge.clearSignInError() }, placeholder = "", isPassword = true,
                 onSubmit = ::submit,
                 modifier = Modifier.focusRequester(passwordFocus).then(if (user.isNotEmpty()) Modifier.initialFocus() else Modifier)
                     .onFocusChanged { if (it.hasFocus) focus = "password" })
             val problem = when (val s = state) {
-                RaBridge.SignInState.Wrong -> "Wrong username or password"
-                is RaBridge.SignInState.Failed -> s.message
+                RaBridge.SignInState.Wrong -> stringResource(R.string.ra_wrong)
+                is RaBridge.SignInState.Failed -> stringResource(
+                    if (s.retryConnection) R.string.ra_signin_connection else R.string.ra_signin_retry,
+                )
                 else -> null
             }
             if (problem != null) Row(Modifier.padding(start = 2.dp, top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -214,11 +216,11 @@ private fun SignInPopup(onDismiss: () -> Unit) {
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         CircularProgressIndicator(Modifier.size(14.dp), color = c.onButtonPrimary, strokeWidth = 2.dp)
-                        Text("Signing in…", style = JoeyTheme.type.button, color = c.onButtonPrimary, modifier = Modifier.padding(start = 8.dp))
+                        Text(stringResource(R.string.ra_signing_in), style = JoeyTheme.type.button, color = c.onButtonPrimary, modifier = Modifier.padding(start = 8.dp))
                     }
-                    else JoeyButton("Sign in", primary = true, modifier = Modifier.onFocusChanged { if (it.hasFocus) focus = "button" }, onClick = ::submit)
+                    else JoeyButton(stringResource(R.string.more_ra_signin_button), primary = true, modifier = Modifier.onFocusChanged { if (it.hasFocus) focus = "button" }, onClick = ::submit)
                 }
-                if (busy || problem != null) Text("Joey64 keeps a sign-in key from RetroAchievements, not your password.",
+                if (busy || problem != null) Text(stringResource(R.string.ra_signin_key),
                     style = JoeyTheme.type.small, color = c.textDim, modifier = Modifier.padding(start = 2.dp, top = 10.dp))
             }
           }
@@ -267,21 +269,23 @@ fun RaSetupStep(debugOnly: Boolean = false, onDone: () -> Unit) {
     androidx.activity.compose.BackHandler { if (busy) RaBridge.cancelSignIn() else skip() }
 
     com.joeysretro.joey64.launcher.components.SetupPage {
-        com.joeysretro.joey64.launcher.components.SetupHeading("Sign in to RetroAchievements")
-        com.joeysretro.joey64.launcher.components.SetupBody("See each game's achievements in the library before you play it, and earn them as you play.")
+        com.joeysretro.joey64.launcher.components.SetupHeading(stringResource(R.string.more_ra_signin))
+        com.joeysretro.joey64.launcher.components.SetupBody(stringResource(R.string.ra_setup_intro))
         Column(Modifier.padding(top = 14.dp).widthIn(max = 360.dp).fillMaxWidth()) {
-            FieldLabel("Username")
+            FieldLabel(stringResource(R.string.ra_username))
             if (busy) StaticField(user)
-            else ControllerTextField(user, { user = it; fakeWrong = false; RaBridge.clearSignInError() }, placeholder = "Username",
+            else ControllerTextField(user, { user = it; fakeWrong = false; RaBridge.clearSignInError() }, placeholder = stringResource(R.string.ra_username),
                 modifier = Modifier.initialFocus())
-            FieldLabel("Password")
+            FieldLabel(stringResource(R.string.ra_password))
             if (busy) StaticField("•".repeat(password.length))
-            else ControllerTextField(password, { password = it; fakeWrong = false; RaBridge.clearSignInError() }, placeholder = "Password",
+            else ControllerTextField(password, { password = it; fakeWrong = false; RaBridge.clearSignInError() }, placeholder = stringResource(R.string.ra_password),
                 isPassword = true, onSubmit = ::submit, modifier = Modifier.focusRequester(passwordFocus))
             val problem = when (val s = state) {
-                RaBridge.SignInState.Wrong -> "Wrong username or password."
-                is RaBridge.SignInState.Failed -> s.message
-                else -> if (fakeWrong) "Wrong username or password." else null
+                RaBridge.SignInState.Wrong -> stringResource(R.string.ra_wrong)
+                is RaBridge.SignInState.Failed -> stringResource(
+                    if (s.retryConnection) R.string.ra_signin_connection else R.string.ra_signin_retry,
+                )
+                else -> if (fakeWrong) stringResource(R.string.ra_wrong) else null
             }
             if (problem != null) Text(problem, style = JoeyTheme.type.note, color = c.error, textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth().padding(top = 6.dp))
@@ -295,12 +299,12 @@ fun RaSetupStep(debugOnly: Boolean = false, onDone: () -> Unit) {
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     CircularProgressIndicator(Modifier.size(14.dp), color = c.onButtonPrimary, strokeWidth = 2.dp)
-                    Text("Signing in…", style = JoeyTheme.type.button, color = c.onButtonPrimary, modifier = Modifier.padding(start = 8.dp))
+                    Text(stringResource(R.string.ra_signing_in), style = JoeyTheme.type.button, color = c.onButtonPrimary, modifier = Modifier.padding(start = 8.dp))
                 }
-                else JoeyButton("Sign in", primary = true, onClick = ::submit)
-                JoeyButton("Skip", primary = false, onClick = ::skip)
+                else JoeyButton(stringResource(R.string.more_ra_signin_button), primary = true, onClick = ::submit)
+                JoeyButton(stringResource(R.string.ra_skip), primary = false, onClick = ::skip)
             }
-            com.joeysretro.joey64.launcher.components.SetupSmall("You can do this later in Settings › RetroAchievements.")
+            com.joeysretro.joey64.launcher.components.SetupSmall(stringResource(R.string.ra_setup_later))
         }
     }
 }
@@ -346,18 +350,18 @@ private fun SignedIn(account: RaBridge.Account, onHints: (List<Hint>) -> Unit, m
     }
 
     // Hardcore (approved part B mockup 2026-11-16, screen 1): a choice once RetroAchievements approves Joey64 (until
-    // then debug builds with files/dev_hardcore), else locked "Not approved yet" as before.
+    // then debug builds with files/dev_hardcore), else locked until approval.
     val hcAvailable = remember { com.joeysretro.joey64.achievements.RaHardcore.available(context) }
     val hints = when (focused) {
         "lb" -> if (hcAvailable) listOf(Hint("A", "Change")) + tabHints else tabHints
         "hc" -> if (hcAvailable) listOf(Hint("A", "Change")) + tabHints else tabHints
-        "out" -> listOf(Hint("A", "Sign out")) + tabHints
+        "out" -> listOf(Hint("A", stringResource(R.string.ra_settings_logout))) + tabHints
         else -> listOf(Hint("A", "Change")) + tabHints
     }
 
     @Composable
     fun Toggle(key: String, label: String, on: Boolean, first: Boolean = false, change: (RaOptions, Boolean) -> RaOptions) =
-        JoeyRow(label, value = if (on) "On" else "Off", sideways = true,
+        JoeyRow(label, value = stringResource(if (on) R.string.value_on else R.string.value_off), sideways = true,
             // Up from a column's top row goes to the tab row (Joey 2026-11-09, D-pad tabs; it was kept from the other column's).
             modifier = if (first) Modifier.initialFocus() else Modifier,
             onFocused = { if (it) focused = key }) { set { change(it, !on) } }
@@ -365,51 +369,51 @@ private fun SignedIn(account: RaBridge.Account, onHints: (List<Hint>) -> Unit, m
     // One list with the panel beside it (approved 2026-11-11). The pickers here (places, how long, sounds, offline
     // unlocks) have pictures or previews of their own, so A opens them; the panel shows what's set.
     val panel = com.joeysretro.joey64.launcher.components.rememberListPanel()
-    val (title, text) = if (focused == "off") "Offline unlocks" to OfflineRoute.describe(o.offlineBy, proxyRunning, waiting)
+    val (title, text) = if (focused == "off") stringResource(R.string.ra_settings_offline) to offlineDescription(o.offlineBy, proxyRunning, waiting)
         else describe(focused, account, hcAvailable)
     val now = when (focused) {
-        "place" -> o.popPlace.label; "bplace" -> o.badgePlace.label; "dur" -> "${o.popSeconds} seconds"
-        "snd" -> o.unlockSound.label; "off" -> OfflineRoute.rowValue(o.offlineBy, proxyRunning, waiting); else -> null
+        "place" -> localizedSpot(o.popPlace); "bplace" -> localizedSpot(o.badgePlace); "dur" -> stringResource(R.string.ra_settings_seconds, o.popSeconds)
+        "snd" -> localizedSound(o.unlockSound); "off" -> offlineValue(o.offlineBy, proxyRunning, waiting); else -> null
     }
-    val info = if (focused == "hc" && hcAvailable) com.joeysretro.joey64.launcher.components.PanelInfo("Hardcore", HARDCORE_TEXT,
-        listOf(com.joeysretro.joey64.launcher.components.PanelChoice("On", "Unlocks count as Hardcore.", on = o.hardcore),
-            com.joeysretro.joey64.launcher.components.PanelChoice("Off", "Casual: everything is allowed, unlocks count as softcore.", on = !o.hardcore))) { i ->
+    val info = if (focused == "hc" && hcAvailable) com.joeysretro.joey64.launcher.components.PanelInfo(stringResource(R.string.ra_settings_hardcore), stringResource(R.string.ra_settings_hardcore_help),
+        listOf(com.joeysretro.joey64.launcher.components.PanelChoice(stringResource(R.string.value_on), stringResource(R.string.ra_settings_hardcore_on_help), on = o.hardcore),
+            com.joeysretro.joey64.launcher.components.PanelChoice(stringResource(R.string.value_off), stringResource(R.string.ra_settings_hardcore_off_help), on = !o.hardcore))) { i ->
         RaSettings.setHardcore(context, i == 0)
-    } else com.joeysretro.joey64.launcher.components.PanelInfo(title, text, lines = listOfNotNull(now?.let { "Now" to it }))
+    } else com.joeysretro.joey64.launcher.components.PanelInfo(title, text, lines = listOfNotNull(now?.let { stringResource(R.string.ra_settings_now) to it }))
     com.joeysretro.joey64.launcher.components.ListPanel(panel, info, hints, onHints, modifier) {
         run {
-                SectionLabel("Account")
+                SectionLabel(stringResource(R.string.ra_settings_account))
                 AccountBlock(account)
-                Toggle("ach", "Achievements", o.achievements, first = true) { x, v -> x.copy(achievements = v) }
-                JoeyRow("Offline unlocks", sideways = true, value = OfflineRoute.rowValue(o.offlineBy, proxyRunning, waiting) + "  ›",
+                Toggle("ach", stringResource(R.string.ra_settings_achievements), o.achievements, first = true) { x, v -> x.copy(achievements = v) }
+                JoeyRow(stringResource(R.string.ra_settings_offline), sideways = true, value = offlineValue(o.offlineBy, proxyRunning, waiting) + "  ›",
                     onFocused = { if (it) focused = "off" }) { picker = "off" }
-                JoeyRow("Sign out", sideways = true, onFocused = { if (it) focused = "out" }) {
+                JoeyRow(stringResource(R.string.ra_settings_logout), sideways = true, onFocused = { if (it) focused = "out" }) {
                     if (RaBridge.unsentCount() > 0) picker = "out" else RaBridge.signOut()
                 }
-                SectionLabel("Play")
-                if (hcAvailable) JoeyRow("Hardcore", sideways = true, value = if (o.hardcore) "On" else "Off",
+                SectionLabel(stringResource(R.string.ra_settings_play))
+                if (hcAvailable) JoeyRow(stringResource(R.string.ra_settings_hardcore), sideways = true, value = stringResource(if (o.hardcore) R.string.value_on else R.string.value_off),
                     onFocused = { if (it) focused = "hc" }) { if (!panel.enter()) picker = "hc" }
-                else JoeyRow("Hardcore", sideways = true, value = "Not approved yet", enabled = false, lock = true, onFocused = { if (it) focused = "hc" })
-                Toggle("enc", "Encore mode", o.encore) { x, v -> x.copy(encore = v) }
-                Toggle("spec", "Spectator mode", o.spectator) { x, v -> x.copy(spectator = v) }
-                Toggle("unof", "Unofficial achievements", o.unofficial) { x, v -> x.copy(unofficial = v) }
-                SectionLabel("More")
-                Toggle("shot", "Screenshot on unlock", o.screenshotOnUnlock) { x, v -> x.copy(screenshotOnUnlock = v) }
-                Toggle("badge", "Save badges for offline", o.saveBadges) { x, v -> x.copy(saveBadges = v) }
-                Toggle("rp", "Rich presence", o.richPresence) { x, v -> x.copy(richPresence = v) }
-                SectionLabel("Pop-ups")
-                Toggle("pun", "Unlocks", o.popUnlocks) { x, v -> x.copy(popUnlocks = v) }
-                Toggle("ppr", "Progress", o.popProgress) { x, v -> x.copy(popProgress = v) }
-                Toggle("pch", "Challenge badges", o.popChallenges) { x, v -> x.copy(popChallenges = v) }
-                if (hcAvailable) Toggle("lb", "Leaderboards", o.popLeaderboards) { x, v -> x.copy(popLeaderboards = v) }
-                else JoeyRow("Leaderboards", sideways = true, value = "Needs Hardcore", enabled = false, lock = true, onFocused = { if (it) focused = "lb" })
-                Toggle("psum", "Game start summary", o.popSummary) { x, v -> x.copy(popSummary = v) }
-                JoeyRow("Pop-up place", sideways = true, value = o.popPlace.label, onFocused = { if (it) focused = "place" }) { picker = "place" }
-                JoeyRow("Badge place", sideways = true, value = o.badgePlace.label, onFocused = { if (it) focused = "bplace" }) { picker = "bplace" }
-                JoeyRow("Pop-ups stay for", sideways = true, value = "${o.popSeconds} seconds", onFocused = { if (it) focused = "dur" }) { picker = "dur" }
-                SectionLabel("Sound")
-                JoeyRow("Unlock sound", sideways = true, value = o.unlockSound.label, onFocused = { if (it) focused = "snd" }) { picker = "snd" }
-                StepRow("Volume", "${o.soundVolume}%", UnlockSound.VOLUME_STEPS, o.soundVolume, volumeFocused, first = false,
+                else JoeyRow(stringResource(R.string.ra_settings_hardcore), sideways = true, value = stringResource(R.string.ra_settings_pending), enabled = false, lock = true, onFocused = { if (it) focused = "hc" })
+                Toggle("enc", stringResource(R.string.ra_settings_encore), o.encore) { x, v -> x.copy(encore = v) }
+                Toggle("spec", stringResource(R.string.ra_settings_spectator), o.spectator) { x, v -> x.copy(spectator = v) }
+                Toggle("unof", stringResource(R.string.ra_settings_unofficial), o.unofficial) { x, v -> x.copy(unofficial = v) }
+                SectionLabel(stringResource(R.string.ra_settings_more))
+                Toggle("shot", stringResource(R.string.ra_settings_shot), o.screenshotOnUnlock) { x, v -> x.copy(screenshotOnUnlock = v) }
+                Toggle("badge", stringResource(R.string.ra_settings_cache), o.saveBadges) { x, v -> x.copy(saveBadges = v) }
+                Toggle("rp", stringResource(R.string.ra_settings_presence), o.richPresence) { x, v -> x.copy(richPresence = v) }
+                SectionLabel(stringResource(R.string.ra_settings_popups))
+                Toggle("pun", stringResource(R.string.ra_settings_unlocks), o.popUnlocks) { x, v -> x.copy(popUnlocks = v) }
+                Toggle("ppr", stringResource(R.string.ra_settings_progress), o.popProgress) { x, v -> x.copy(popProgress = v) }
+                Toggle("pch", stringResource(R.string.ra_settings_badges), o.popChallenges) { x, v -> x.copy(popChallenges = v) }
+                if (hcAvailable) Toggle("lb", stringResource(R.string.ra_settings_leaderboards), o.popLeaderboards) { x, v -> x.copy(popLeaderboards = v) }
+                else JoeyRow(stringResource(R.string.ra_settings_leaderboards), sideways = true, value = stringResource(R.string.ra_settings_needs_hardcore), enabled = false, lock = true, onFocused = { if (it) focused = "lb" })
+                Toggle("psum", stringResource(R.string.ra_settings_summary), o.popSummary) { x, v -> x.copy(popSummary = v) }
+                JoeyRow(stringResource(R.string.ra_settings_popup_place), sideways = true, value = localizedSpot(o.popPlace), onFocused = { if (it) focused = "place" }) { picker = "place" }
+                JoeyRow(stringResource(R.string.ra_settings_badge_place), sideways = true, value = localizedSpot(o.badgePlace), onFocused = { if (it) focused = "bplace" }) { picker = "bplace" }
+                JoeyRow(stringResource(R.string.ra_settings_duration), sideways = true, value = stringResource(R.string.ra_settings_seconds, o.popSeconds), onFocused = { if (it) focused = "dur" }) { picker = "dur" }
+                SectionLabel(stringResource(R.string.ra_settings_sound))
+                JoeyRow(stringResource(R.string.ra_settings_unlock_sound), sideways = true, value = localizedSound(o.unlockSound), onFocused = { if (it) focused = "snd" }) { picker = "snd" }
+                StepRow(stringResource(R.string.audio_volume), "${o.soundVolume}%", UnlockSound.VOLUME_STEPS, o.soundVolume, volumeFocused, first = false,
                     enabled = o.unlockSound != UnlockSoundChoice.None,
                     onFocused = { volumeFocused = it; if (it) focused = "vol" }) { v ->
                     set { it.copy(soundVolume = v) }
@@ -419,9 +423,9 @@ private fun SignedIn(account: RaBridge.Account, onHints: (List<Hint>) -> Unit, m
     }
 
     when (picker) {
-        "place" -> PlacePicker("Pop-up place", "Unlocks, progress and game start", o.popPlace, taken = o.badgePlace, takenBy = "Badges",
+        "place" -> PlacePicker(stringResource(R.string.ra_settings_popup_place), stringResource(R.string.ra_settings_pop_place_help), o.popPlace, taken = o.badgePlace, takenBy = "Badges",
             onDismiss = { picker = null }) { spot -> set { it.copy(popPlace = spot) }; picker = null }
-        "bplace" -> PlacePicker("Badge place", "Challenge badges and the leaderboard timer", o.badgePlace, taken = o.popPlace, takenBy = "Pop-ups",
+        "bplace" -> PlacePicker(stringResource(R.string.ra_settings_badge_place), stringResource(R.string.ra_settings_badge_place_help), o.badgePlace, taken = o.popPlace, takenBy = stringResource(R.string.ra_settings_popups),
             badges = true, onDismiss = { picker = null }) { spot -> set { it.copy(badgePlace = spot) }; picker = null }
         "dur" -> StayPicker(o.popSeconds, onDismiss = { picker = null }) { s -> set { it.copy(popSeconds = s) }; picker = null }
         "snd" -> SoundPicker(o.unlockSound, o.soundVolume, onDismiss = { UnlockSound.stop(); picker = null }) { s ->
@@ -431,10 +435,10 @@ private fun SignedIn(account: RaBridge.Account, onHints: (List<Hint>) -> Unit, m
             hints = listOf(Hint("A", "Select"), Hint("B", "Close"))) {
             // A narrow screen has no panel: the same two choices as a popup.
             androidx.compose.foundation.layout.Column {
-                com.joeysretro.joey64.launcher.components.PopupTitle("Hardcore", HARDCORE_TEXT)
-                for (on in listOf(true, false)) com.joeysretro.joey64.launcher.components.JoeyRow(if (on) "On" else "Off",
+                com.joeysretro.joey64.launcher.components.PopupTitle(stringResource(R.string.ra_settings_hardcore), stringResource(R.string.ra_settings_hardcore_help))
+                for (on in listOf(true, false)) com.joeysretro.joey64.launcher.components.JoeyRow(stringResource(if (on) R.string.value_on else R.string.value_off),
                     if (on == o.hardcore) Modifier.initialFocus() else Modifier,
-                    detail = if (on) "Unlocks count as Hardcore." else "Casual: everything is allowed, unlocks count as softcore.") {
+                    detail = if (on) stringResource(R.string.ra_settings_hardcore_on_help) else stringResource(R.string.ra_settings_hardcore_off_help)) {
                     RaSettings.setHardcore(context, on); picker = null
                 }
             }
@@ -453,21 +457,21 @@ private fun OfflinePicker(current: OfflineBy, proxyRunning: Boolean, onDismiss: 
     val c = JoeyTheme.colors
     JoeyDialog(onDismiss = onDismiss, hints = listOf(Hint("A", "Pick"), Hint("B", "Close")), width = 520.dp) {
         Column {
-            PopupTitle("Offline unlocks", "Who keeps the unlocks you earn offline")
+            PopupTitle(stringResource(R.string.ra_settings_offline), stringResource(R.string.ra_offline_who))
             for (by in OfflineBy.entries) {
                 val on = by == current
                 JoeyRow(by.label,
                     modifier = if (on) Modifier.initialFocus() else Modifier,
                     detail = when (by) {
-                        OfflineBy.Joey64 -> "Joey64 keeps them and sends them once you're back online."
-                        OfflineBy.Proxy -> "A separate app. Its games also load their achievements offline."
+                        OfflineBy.Joey64 -> stringResource(R.string.ra_offline_local)
+                        OfflineBy.Proxy -> stringResource(R.string.ra_offline_proxy)
                     },
-                    value = if (by == OfflineBy.Proxy) (if (proxyRunning) "Running" else "Not running") else null,
+                    value = if (by == OfflineBy.Proxy) (if (proxyRunning) stringResource(R.string.ra_offline_running) else stringResource(R.string.ra_offline_stopped)) else null,
                     trailing = { f ->
-                        if (on) Icon(painterResource(R.drawable.ic_tick), contentDescription = "Chosen", tint = rowValueColor(c, f), modifier = Modifier.size(16.dp))
+                        if (on) Icon(painterResource(R.drawable.ic_tick), contentDescription = stringResource(R.string.ra_offline_selected), tint = rowValueColor(c, f), modifier = Modifier.size(16.dp))
                     }) { onPick(by) }
             }
-            PopupNote("Applies from the next game.")
+            PopupNote(stringResource(R.string.ra_offline_next))
         }
     }
 }
@@ -485,38 +489,36 @@ private fun SignOutPrompt(count: Int, onDismiss: () -> Unit, onSignOut: () -> Un
                 (if (count == 1) "It hasn't" else "They haven't") + " reached RetroAchievements. Joey64 sends " +
                     (if (count == 1) "it" else "them") + " once you're online and not playing. Signing out now loses " +
                     (if (count == 1) "it." else "them.")))
-            JoeyOption("Stay signed in", modifier = Modifier.initialFocus()) { onDismiss() }
-            JoeyOption("Sign out anyway") { onSignOut() }
+            JoeyOption(stringResource(R.string.ra_settings_stay), modifier = Modifier.initialFocus()) { onDismiss() }
+            JoeyOption(stringResource(R.string.ra_settings_logout_anyway)) { onSignOut() }
         }
     }
 }
 
 /** Hardcore's panel help (approved part B mockup 2026-11-16, screen 1). */
-private const val HARDCORE_TEXT = "Achievements and leaderboards count fully. While it's on: no loading states, rewind, slow motion, " +
-    "frame advance, cheats or macros. Saving states, fast-forward and pausing still work."
-
+@Composable
 private fun describe(key: String, account: RaBridge.Account, lbOpen: Boolean): Pair<String, String> = when (key) {
-    "ach" -> "Achievements" to "Off: games start without RetroAchievements. Applies from the next game."
-    "out" -> "Sign out" to "Signs ${account.display} out of Joey64 on this device. Joey64 forgets its sign-in key."
-    "hc" -> "Hardcore" to "RetroAchievements hasn't approved Joey64 yet, so unlocks count as softcore and leaderboard scores aren't saved."
-    "enc" -> "Encore mode" to "Achievements you already have can be earned again, with their pop-ups. Applies from the next game."
-    "spec" -> "Spectator mode" to "Achievements still show and pop up, but nothing is sent to RetroAchievements."
-    "unof" -> "Unofficial achievements" to "Also loads achievements still being tested, not yet part of the game's set. Applies from the next game."
-    "shot" -> "Screenshot on unlock" to "Saves a screenshot each time you unlock an achievement, with your other screenshots."
-    "badge" -> "Save badges for offline" to "Downloads a game's achievement badges when it starts, so pop-ups and lists show them without a connection."
-    "rp" -> "Rich presence" to "Shows what you're doing in the game on your RetroAchievements profile."
-    "pun" -> "Unlocks" to "A pop-up for each achievement you unlock."
-    "ppr" -> "Progress" to "A small pop-up as you get closer to an achievement that counts up, like 3 / 16."
-    "pch" -> "Challenge badges" to "A badge in the corner while a challenge is on, gone when you win or fail it."
-    "lb" -> "Leaderboards" to if (lbOpen)
-        "When a leaderboard starts, its time or score as you play, and your result and rank. Only Hardcore plays have leaderboards."
-        else "Leaderboard pop-ups need Hardcore, which waits for RetroAchievements to approve Joey64."
-    "psum" -> "Game start summary" to "When a game starts: its achievement set and how much of it you have."
-    "place" -> "Pop-up place" to "Where unlock, progress and game-start pop-ups show over the game. Challenge badges and the leaderboard timer have their own place."
-    "bplace" -> "Badge place" to "Where challenge badges and the leaderboard timer show over the game."
-    "snd" -> "Unlock sound" to "Plays as an achievement unlocks, with or without its pop-up."
-    "vol" -> "Volume" to "Unlock sound only. The game's sound is not changed."
-    else -> "Pop-ups stay for" to "How long unlock and game-start pop-ups stay on screen."
+    "ach" -> stringResource(R.string.ra_settings_achievements) to stringResource(R.string.ra_help_ach)
+    "out" -> stringResource(R.string.ra_settings_logout) to stringResource(R.string.ra_help_out, account.display)
+    "hc" -> stringResource(R.string.ra_settings_hardcore) to stringResource(R.string.ra_help_hc)
+    "enc" -> stringResource(R.string.ra_settings_encore) to stringResource(R.string.ra_help_enc)
+    "spec" -> stringResource(R.string.ra_settings_spectator) to stringResource(R.string.ra_help_spec)
+    "unof" -> stringResource(R.string.ra_settings_unofficial) to stringResource(R.string.ra_help_unof)
+    "shot" -> stringResource(R.string.ra_settings_shot) to stringResource(R.string.ra_help_shot)
+    "badge" -> stringResource(R.string.ra_settings_cache) to stringResource(R.string.ra_help_badge)
+    "rp" -> stringResource(R.string.ra_settings_presence) to stringResource(R.string.ra_help_rp)
+    "pun" -> stringResource(R.string.ra_settings_unlocks) to stringResource(R.string.ra_help_pun)
+    "ppr" -> stringResource(R.string.ra_settings_progress) to stringResource(R.string.ra_help_ppr)
+    "pch" -> stringResource(R.string.ra_settings_badges) to stringResource(R.string.ra_help_pch)
+    "lb" -> stringResource(R.string.ra_settings_leaderboards) to if (lbOpen)
+        stringResource(R.string.ra_help_lb)
+        else stringResource(R.string.ra_help_lb_locked)
+    "psum" -> stringResource(R.string.ra_settings_summary) to stringResource(R.string.ra_help_psum)
+    "place" -> stringResource(R.string.ra_settings_popup_place) to stringResource(R.string.ra_help_place)
+    "bplace" -> stringResource(R.string.ra_settings_badge_place) to stringResource(R.string.ra_help_bplace)
+    "snd" -> stringResource(R.string.ra_settings_unlock_sound) to stringResource(R.string.ra_help_snd)
+    "vol" -> stringResource(R.string.audio_volume) to stringResource(R.string.ra_help_vol)
+    else -> stringResource(R.string.ra_settings_duration) to stringResource(R.string.ra_help_duration)
 }
 
 /** The account's picture, name and points (points come when the server answers). */
@@ -533,7 +535,7 @@ private fun AccountBlock(account: RaBridge.Account) {
         Column(Modifier.padding(start = 12.dp)) {
             Text(account.display, style = JoeyTheme.type.row.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Bold), color = c.text)
             val n = NumberFormat.getIntegerInstance()
-            if (account.score != null) Text("${n.format(account.score)} points · ${n.format(account.softcore ?: 0)} softcore points",
+            if (account.score != null) Text(stringResource(R.string.ra_account_points, n.format(account.score), n.format(account.softcore ?: 0)),
                 style = JoeyTheme.type.small, color = c.textDim)
         }
     }
@@ -565,7 +567,7 @@ private fun PlacePicker(
             Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                 Column(Modifier.width(230.dp)) {
                     for (spot in PopupSpot.entries) {
-                        TickOption(spot.label, spot == current, note = if (spot == taken) takenBy else null,
+                        TickOption(localizedSpot(spot), spot == current, note = if (spot == taken) takenBy else null,
                             modifier = if (spot == current) Modifier.initialFocus() else Modifier,
                             onFocused = { if (it) shown = spot }) { onPick(spot) }
                     }
@@ -608,11 +610,11 @@ private fun PopupSpot.alignment(): Alignment = when (this) {
 private fun StayPicker(current: Int, onDismiss: () -> Unit, onPick: (Int) -> Unit) {
     JoeyDialog(onDismiss = onDismiss, hints = listOf(Hint("A", "Pick"), Hint("B", "Close"))) {
         Column {
-            PopupTitle("Pop-ups stay for", "Unlock and game-start pop-ups")
+            PopupTitle(stringResource(R.string.ra_settings_duration), stringResource(R.string.ra_settings_duration_help))
             for (s in RaOptions.STAY_SECONDS) {
-                TickOption("$s seconds", s == current, modifier = if (s == current) Modifier.initialFocus() else Modifier) { onPick(s) }
+                TickOption(stringResource(R.string.ra_settings_seconds, s), s == current, modifier = if (s == current) Modifier.initialFocus() else Modifier) { onPick(s) }
             }
-            PopupNote("Several unlocks at once queue up, one after another.")
+            PopupNote(stringResource(R.string.ra_settings_sequential))
         }
     }
 }
@@ -644,10 +646,10 @@ private fun SoundPicker(current: UnlockSoundChoice, volume: Int, onDismiss: () -
     }
     JoeyDialog(onDismiss = onDismiss, hints = listOf(Hint("A", "Pick"), Hint("B", "Close"))) {
         Column {
-            PopupTitle("Unlock sound", "Each one plays as you move to it.")
+            PopupTitle(stringResource(R.string.ra_settings_unlock_sound), stringResource(R.string.ra_settings_preview_sound))
             for (s in UnlockSoundChoice.entries) {
                 val own = s == UnlockSoundChoice.Own
-                TickOption(if (own) "Your own sound ›" else s.label, s == current,
+                TickOption(if (own) stringResource(R.string.ra_settings_own_sound) else localizedSound(s), s == current,
                     modifier = if (s == current) Modifier.initialFocus() else Modifier,
                     onFocused = { focusedOn(s, it) }) {
                     if (own) files.launch(arrayOf("audio/wav", "audio/x-wav", "audio/ogg", "audio/mpeg", "audio/*"))
@@ -664,3 +666,36 @@ private fun SoundPicker(current: UnlockSoundChoice, volume: Int, onDismiss: () -
         }
     }
 }
+
+@Composable
+private fun offlineValue(by: OfflineBy, proxyRunning: Boolean, waiting: Int): String = when (by) {
+    OfflineBy.Joey64 -> if (waiting > 0) stringResource(R.string.ra_offline_waiting, waiting) else by.label
+    OfflineBy.Proxy -> if (proxyRunning) by.label else stringResource(R.string.ra_offline_proxy_row)
+}
+
+@Composable
+private fun offlineDescription(by: OfflineBy, proxyRunning: Boolean, waiting: Int): String = when {
+    by == OfflineBy.Proxy && proxyRunning -> stringResource(R.string.ra_offline_proxy_active)
+    by == OfflineBy.Proxy -> stringResource(R.string.ra_offline_proxy_inactive)
+    waiting > 0 -> stringResource(R.string.ra_offline_pending_help, waiting)
+    else -> stringResource(R.string.ra_offline_default_help)
+}
+
+@Composable
+private fun localizedSpot(spot: PopupSpot): String = stringResource(when (spot) {
+    PopupSpot.TopLeft -> R.string.ra_spot_top_left
+    PopupSpot.TopMiddle -> R.string.ra_spot_top_middle
+    PopupSpot.TopRight -> R.string.ra_spot_top_right
+    PopupSpot.BottomLeft -> R.string.ra_spot_bottom_left
+    PopupSpot.BottomMiddle -> R.string.ra_spot_bottom_middle
+    PopupSpot.BottomRight -> R.string.ra_spot_bottom_right
+})
+
+@Composable
+private fun localizedSound(sound: UnlockSoundChoice): String = stringResource(when (sound) {
+    UnlockSoundChoice.None -> R.string.pad_none
+    UnlockSoundChoice.Chime -> R.string.ra_sound_chime
+    UnlockSoundChoice.Ping -> R.string.ra_sound_ping
+    UnlockSoundChoice.Coin -> R.string.ra_sound_coin
+    UnlockSoundChoice.Own -> R.string.ra_sound_own
+})

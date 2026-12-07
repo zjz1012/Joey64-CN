@@ -1,5 +1,8 @@
 package com.joeysretro.joey64.launcher.ingame
 
+import androidx.compose.ui.res.stringResource
+import com.joeysretro.joey64.R
+
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -165,7 +168,7 @@ enum class DisconnectChoice { BuiltIn, Touch, WithoutThem, Quit }
 enum class MenuRow { Resume, Save, Load, GameSettings, Paks, Cheats, Hardcore, Achievements }
 
 /** One cell of the slot picker. [savedAt] null: nothing in the slot. [picture]: the PNG beside the state, if any. */
-data class SlotView(val slot: Int, val name: String, val savedAt: Long?, val picture: ImageBitmap?)
+data class SlotView(val slot: Int, val savedAt: Long?, val picture: ImageBitmap?)
 
 /** What the pause menu and the slot picker do. */
 interface PauseActions {
@@ -223,7 +226,7 @@ interface PauseActions {
     fun reset()
     fun quit()
     /** The Quit row's name, from Controls > Hotkeys > Quit game ("Quit to library" or "Quit and exit Joey64"). */
-    val quitLabel: String get() = "Quit to library"
+    val quitLabelRes: Int get() = R.string.pause_quit_to_library
     /**
      * RetroAchievements Hardcore for this play (approved part B mockup 2026-11-16, option A): null when the menu has no
      * Hardcore row (not available, not signed in, a netplay room), else whether it's on. On, Load state and Cheats are
@@ -252,7 +255,7 @@ interface PauseActions {
  *    quitting writes it). A on an empty slot when loading does nothing. B goes back to the menu.
  */
 @Composable
-fun PausePopup(screen: PauseScreen, title: String, saveSlotName: String, now: Long, actions: PauseActions) {
+fun PausePopup(screen: PauseScreen, title: String, saveSlot: Int, now: Long, actions: PauseActions) {
     if (screen is PauseScreen.GameSettings) {
         com.joeysretro.joey64.launcher.screens.InGameGameSettings(com.joeysretro.joey64.launcher.gamesettings.GameRef(screen.saveName, title), onPictureChanged = { actions.pictureChanged() }) { actions.closeGameSettings() }
         return
@@ -272,7 +275,7 @@ fun PausePopup(screen: PauseScreen, title: String, saveSlotName: String, now: Lo
     }
     if (screen is PauseScreen.Achievements) {
         com.joeysretro.joey64.launcher.screens.InGameAchievements(title, screen.focusId, focusBoard = screen.board,
-            backLabel = if (screen.toGame) "Back to the game" else "Back to pause menu") { actions.closeAchievements() }
+            backLabel = if (screen.toGame) stringResource(R.string.pause_back_game) else stringResource(R.string.pause_back_pause)) { actions.closeAchievements() }
         return
     }
     if (screen is PauseScreen.Disconnected) { DisconnectedPopup(screen, actions); return }
@@ -286,12 +289,11 @@ fun PausePopup(screen: PauseScreen, title: String, saveSlotName: String, now: Lo
     if (screen is PauseScreen.GpuTry || screen is PauseScreen.GpuNone) { GpuTrialPopup(screen, actions); return }
     if (screen is PauseScreen.HardcoreOn) {
         // Takes the menu's place (one card at a time); Cancel and B go back to the menu's Hardcore row.
-        JoeyDialog(onDismiss = { actions.hardcoreOn(false) }, hints = listOf(Hint("A", "Select"), Hint("B", "Cancel")), width = 470.dp) {
+        JoeyDialog(onDismiss = { actions.hardcoreOn(false) }, hints = listOf(Hint("A", stringResource(R.string.audio_select)), Hint("B", stringResource(R.string.pause_cancel))), width = 470.dp) {
             Column {
-                PopupTitle("Turn on Hardcore?", "${com.joeysretro.joey64.launcher.components.gameName(title)} restarts from the start. " +
-                    "Anything not saved in the game is lost. Your save states stay.")
-                com.joeysretro.joey64.launcher.components.JoeyRow("Cancel", Modifier.initialFocus(), detail = "Keep playing in Casual.") { actions.hardcoreOn(false) }
-                com.joeysretro.joey64.launcher.components.JoeyRow("Restart in Hardcore") { actions.hardcoreOn(true) }
+                PopupTitle(stringResource(R.string.pause_hardcore_confirm), stringResource(R.string.pause_hardcore_confirm_detail, com.joeysretro.joey64.launcher.components.gameName(title)))
+                com.joeysretro.joey64.launcher.components.JoeyRow(stringResource(R.string.pause_cancel), Modifier.initialFocus(), detail = stringResource(R.string.pause_casual_keep)) { actions.hardcoreOn(false) }
+                com.joeysretro.joey64.launcher.components.JoeyRow(stringResource(R.string.pause_hardcore_restart)) { actions.hardcoreOn(true) }
             }
         }
         return
@@ -302,10 +304,10 @@ fun PausePopup(screen: PauseScreen, title: String, saveSlotName: String, now: Lo
         return
     }
     if (screen is PauseScreen.NoSpace) {
-        JoeyDialog(onDismiss = { actions.closeNoSpace() }, hints = listOf(Hint("A", "OK"), Hint("B", "Back to game")), width = 470.dp) {
+        JoeyDialog(onDismiss = { actions.closeNoSpace() }, hints = listOf(Hint("A", stringResource(R.string.action_ok)), Hint("B", stringResource(R.string.pause_back_to_game))), width = 470.dp) {
             Column {
                 PopupTitle(com.joeysretro.joey64.saves.NoSpace.TITLE, screen.text)
-                JoeyOption("OK", Modifier.initialFocus()) { actions.closeNoSpace() }
+                JoeyOption(stringResource(R.string.action_ok), Modifier.initialFocus()) { actions.closeNoSpace() }
             }
         }
         return
@@ -316,11 +318,11 @@ fun PausePopup(screen: PauseScreen, title: String, saveSlotName: String, now: Lo
     // The slot the picker's focus is on: Auto while saving has no A (it's dimmed, quitting writes it).
     var pickerAt by androidx.compose.runtime.remember(picker) { androidx.compose.runtime.mutableIntStateOf(picker?.focus ?: -1) }
     val hints = when {
-        restart != null -> listOf(Hint("A", "Select"), Hint("B", "Later"))
-        picker == null -> listOf(Hint("A", "Select"), Hint("B", "Resume"))
-        pickerAt == PauseScreen.Picker.UNDO_ROW -> listOf(Hint("A", "Undo"), Hint("B", "Back"))
-        picker.save && com.joeysretro.joey64.states.StateSlots.isAuto(pickerAt) -> listOf(Hint("D-pad", "Move"), Hint("B", "Back"))
-        else -> listOf(Hint("A", if (picker.save) "Save" else "Load"), Hint("D-pad", "Move"), Hint("B", "Back"))
+        restart != null -> listOf(Hint("A", stringResource(R.string.audio_select)), Hint("B", stringResource(R.string.pause_later)))
+        picker == null -> listOf(Hint("A", stringResource(R.string.audio_select)), Hint("B", stringResource(R.string.pause_resume)))
+        pickerAt == PauseScreen.Picker.UNDO_ROW -> listOf(Hint("A", stringResource(R.string.pause_undo)), Hint("B", stringResource(R.string.audio_back)))
+        picker.save && com.joeysretro.joey64.states.StateSlots.isAuto(pickerAt) -> listOf(Hint(stringResource(R.string.ctl_dpad), stringResource(R.string.pause_move)), Hint("B", stringResource(R.string.audio_back)))
+        else -> listOf(Hint("A", if (picker.save) stringResource(R.string.pause_save_hint) else stringResource(R.string.pause_load_hint)), Hint(stringResource(R.string.ctl_dpad), stringResource(R.string.pause_move)), Hint("B", stringResource(R.string.audio_back)))
     }
     JoeyDialog(
         onDismiss = { if (restart != null) actions.restartLater() else actions.resume() },
@@ -330,7 +332,7 @@ fun PausePopup(screen: PauseScreen, title: String, saveSlotName: String, now: Lo
         width = when { restart != null -> 470.dp; picker == null -> 300.dp; picker.slots.size > 12 -> 564.dp; else -> 454.dp },
         wrap = screen is PauseScreen.Menu,
         // Hardcore on: the hint row says why Load state and Cheats are locked (approved 2026-11-04).
-        hintEnd = if (screen is PauseScreen.Menu && hardcore == true) "Loading a state is off while Hardcore is on. Saving still works." else null,
+        hintEnd = if (screen is PauseScreen.Menu && hardcore == true) stringResource(R.string.pause_hardcore_locked) else null,
     ) {
         val landing = LocalFocusLanding.current
         LaunchedEffect(screen) { landing?.arm() }
@@ -340,7 +342,7 @@ fun PausePopup(screen: PauseScreen, title: String, saveSlotName: String, now: Lo
                 else Row(verticalAlignment = Alignment.Top) {
                     // The play's mode at the title's right (approved 2026-11-04; part B mockup 2026-11-16, screens 2 and 6).
                     Column(Modifier.weight(1f)) { PopupTitle(com.joeysretro.joey64.launcher.components.gameName(title)) }
-                    Text(if (hardcore) "Hardcore" else "Casual", style = JoeyTheme.type.note,
+                    Text(if (hardcore) stringResource(R.string.pause_hardcore) else stringResource(R.string.pause_casual), style = JoeyTheme.type.note,
                         color = if (hardcore) JoeyTheme.colors.gold else JoeyTheme.colors.textDim,
                         modifier = Modifier.padding(end = JoeyTheme.spacing.rowPadH, top = 6.dp))
                 }
@@ -352,39 +354,39 @@ fun PausePopup(screen: PauseScreen, title: String, saveSlotName: String, now: Lo
                 // The rows scroll under the title: on a short screen (the Thor at 1080p) the card ran out of
                 // room and squeezed the last row, Quit, to a thin line with no text. Focus brings a row into view.
                 Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
-                JoeyOption("Resume", Modifier.initialFocus(screen.from == MenuRow.Resume)) { actions.resume() }
+                JoeyOption(stringResource(R.string.pause_resume), Modifier.initialFocus(screen.from == MenuRow.Resume)) { actions.resume() }
                 // Netplay screen 6: greyed in a room, with the pop-up's words.
                 if (room) {
-                    NetBlockedRow("Save state")
-                    NetBlockedRow("Load state")
+                    NetBlockedRow(stringResource(R.string.pause_save))
+                    NetBlockedRow(stringResource(R.string.pause_load))
                 } else {
-                JoeyOption("Save state", Modifier.initialFocus(screen.from == MenuRow.Save), value = "$saveSlotName  ▸") { actions.openSave() }
-                if (hardcore == true) com.joeysretro.joey64.launcher.components.JoeyRow("Load state", Modifier.initialFocus(screen.from == MenuRow.Load),
+                JoeyOption(stringResource(R.string.pause_save), Modifier.initialFocus(screen.from == MenuRow.Save), value = displayStateSlot(saveSlot) + "  ▸") { actions.openSave() }
+                if (hardcore == true) com.joeysretro.joey64.launcher.components.JoeyRow(stringResource(R.string.pause_load), Modifier.initialFocus(screen.from == MenuRow.Load),
                     value = "›", enabled = false, lock = true) {}
-                else JoeyOption("Load state", Modifier.initialFocus(screen.from == MenuRow.Load), value = "›") { actions.openLoad() }
+                else JoeyOption(stringResource(R.string.pause_load), Modifier.initialFocus(screen.from == MenuRow.Load), value = "›") { actions.openLoad() }
                 }
                 PopupDivider()
-                JoeyOption("Game settings", Modifier.initialFocus(screen.from == MenuRow.GameSettings),
+                JoeyOption(stringResource(R.string.pause_settings), Modifier.initialFocus(screen.from == MenuRow.GameSettings),
                     value = androidx.compose.runtime.remember(screen) { actions.gameSettingsLabel } + "  ›") { actions.openGameSettings() }
                 // No Controls row of its own (Joey 2026-11-27, 5o: "Keep Game settings only"): Game settings › Controls.
                 // Approved paksmenu mockup 2026-11-17, screen 5: Paks came after Controls; nothing else moves.
-                JoeyOption("Paks", Modifier.initialFocus(screen.from == MenuRow.Paks),
+                JoeyOption(stringResource(R.string.pause_paks), Modifier.initialFocus(screen.from == MenuRow.Paks),
                     value = androidx.compose.runtime.remember(screen) { actions.paksLabel } + "  ›") { actions.openPaks() }
-                if (room) NetBlockedRow("Cheats")
-                else if (hardcore == true) com.joeysretro.joey64.launcher.components.JoeyRow("Cheats", Modifier.initialFocus(screen.from == MenuRow.Cheats),
+                if (room) NetBlockedRow(stringResource(R.string.pause_cheats))
+                else if (hardcore == true) com.joeysretro.joey64.launcher.components.JoeyRow(stringResource(R.string.pause_cheats), Modifier.initialFocus(screen.from == MenuRow.Cheats),
                     value = "›", enabled = false, lock = true) {}
-                else JoeyOption("Cheats", Modifier.initialFocus(screen.from == MenuRow.Cheats), value = "›") { actions.openCheats() }
+                else JoeyOption(stringResource(R.string.pause_cheats), Modifier.initialFocus(screen.from == MenuRow.Cheats), value = "›") { actions.openCheats() }
                 // NEW in part B (option A): this play's Hardcore, only when it can be picked and outside a netplay room.
-                if (hardcore != null) JoeyOption("Hardcore", Modifier.initialFocus(screen.from == MenuRow.Hardcore),
-                    value = if (hardcore) "On  ›" else "Off  ›") { actions.hardcoreRow() }
+                if (hardcore != null) JoeyOption(stringResource(R.string.pause_hardcore), Modifier.initialFocus(screen.from == MenuRow.Hardcore),
+                    value = stringResource(if (hardcore) R.string.audio_choice_on else R.string.audio_choice_off) + "  ›") { actions.hardcoreRow() }
                 // Only when RetroAchievements knows the game (signed in, and it has a set).
                 val hasSet = androidx.compose.runtime.remember(screen) { com.joeysretro.joey64.achievements.RaBridge.gameInfo() != "null" ||
                     com.joeysretro.joey64.achievements.RaBridge.debugCache != null }
-                if (hasSet) JoeyOption("Achievements", Modifier.initialFocus(screen.from == MenuRow.Achievements), value = "›") { actions.openAchievements() }
+                if (hasSet) JoeyOption(stringResource(R.string.pause_achievements), Modifier.initialFocus(screen.from == MenuRow.Achievements), value = "›") { actions.openAchievements() }
                 PopupDivider()
-                if (room) NetBlockedRow("Reset") else JoeyOption("Reset") { actions.reset() }
-                if (room) JoeyOption(com.joeysretro.joey64.netplay.NetplayWords.LEAVE) { actions.netLeave() }
-                else JoeyOption(actions.quitLabel) { actions.quit() }
+                if (room) NetBlockedRow(stringResource(R.string.pause_reset)) else JoeyOption(stringResource(R.string.pause_reset)) { actions.reset() }
+                if (room) JoeyOption(stringResource(R.string.net_room_leave)) { actions.netLeave() }
+                else JoeyOption(stringResource(actions.quitLabelRes)) { actions.quit() }
                 }
             }
             is PauseScreen.Picker -> SlotGrid(screen, now, onFocus = { pickerAt = it }, onUndo = { actions.undo(screen.save) }) {
@@ -394,23 +396,25 @@ fun PausePopup(screen: PauseScreen, title: String, saveSlotName: String, now: Lo
             is PauseScreen.Restart -> if (hardcore == true) Column {
                 // PopupTitle's layout, with the Casual part brighter as drawn.
                 Column(Modifier.padding(horizontal = JoeyTheme.spacing.rowPadH).padding(bottom = 6.dp)) {
-                    Text("Restart to use the new settings?", style = JoeyTheme.type.popupTitle, color = JoeyTheme.colors.text)
+                    Text(stringResource(R.string.pause_restart_prompt), style = JoeyTheme.type.popupTitle, color = JoeyTheme.colors.text)
+                    val restartPrefix = stringResource(R.string.pause_restart_hardcore_prefix, screen.subtitle)
+                    val restartEmphasis = stringResource(R.string.pause_restart_casual_emphasis)
                     Text(buildAnnotatedString {
-                        append(screen.subtitle + " Hardcore can't go on from where you are: ")
+                        append(restartPrefix)
                         withStyle(SpanStyle(color = JoeyTheme.colors.text, fontWeight = FontWeight.SemiBold)) {
-                            append("restarting here plays the rest in Casual.")
+                            append(restartEmphasis)
                         }
                     }, style = JoeyTheme.type.note, color = JoeyTheme.colors.textDim)
                 }
-                com.joeysretro.joey64.launcher.components.JoeyRow("Later", Modifier.initialFocus(),
-                    detail = "Stay in Hardcore · the new settings start next time") { actions.restartLater() }
-                com.joeysretro.joey64.launcher.components.JoeyRow("Restart in Casual",
-                    detail = "Keeps where you are · unlocks count as softcore for this play") { actions.restartNow() }
+                com.joeysretro.joey64.launcher.components.JoeyRow(stringResource(R.string.pause_later), Modifier.initialFocus(),
+                    detail = stringResource(R.string.pause_restart_later_hardcore)) { actions.restartLater() }
+                com.joeysretro.joey64.launcher.components.JoeyRow(stringResource(R.string.pause_restart_casual),
+                    detail = stringResource(R.string.pause_restart_casual_detail)) { actions.restartNow() }
             } else Column {
-                PopupTitle("Restart to use the new settings?", screen.subtitle)
-                com.joeysretro.joey64.launcher.components.JoeyRow("Restart now", Modifier.initialFocus(),
-                    detail = "Keeps where you are, then starts again from there.") { actions.restartNow() }
-                com.joeysretro.joey64.launcher.components.JoeyRow("Later", detail = "Keep playing as it is.") { actions.restartLater() }
+                PopupTitle(stringResource(R.string.pause_restart_prompt), screen.subtitle)
+                com.joeysretro.joey64.launcher.components.JoeyRow(stringResource(R.string.pause_restart_now), Modifier.initialFocus(),
+                    detail = stringResource(R.string.pause_restart_keep)) { actions.restartNow() }
+                com.joeysretro.joey64.launcher.components.JoeyRow(stringResource(R.string.pause_later), detail = stringResource(R.string.pause_keep_playing)) { actions.restartLater() }
             }
             is PauseScreen.Paks, is PauseScreen.Cheats, is PauseScreen.Achievements, is PauseScreen.GameSettings, PauseScreen.SignIn,
             is PauseScreen.Disconnected, is PauseScreen.NewPad, is PauseScreen.NoSpace, is PauseScreen.NetPaused, is PauseScreen.NetOutOfStep, is PauseScreen.NetLeft,
@@ -426,15 +430,17 @@ private fun SlotGrid(picker: PauseScreen.Picker, now: Long, onFocus: (Int) -> Un
     Column(Modifier.padding(horizontal = 2.dp)) {
         val sel = picker.slots.firstOrNull { it.slot == focused }
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
-            PopupTitle(if (picker.save) "Save state" else "Load state")
+            PopupTitle(stringResource(if (picker.save) R.string.pause_save else R.string.pause_load))
             Spacer(Modifier.weight(1f))
             if (sel != null) {
+                val slotName = displayStateSlot(sel.slot)
+                val slotInfo = if (picker.save && com.joeysretro.joey64.states.StateSlots.isAuto(sel.slot)) {
+                    stringResource(R.string.pause_slot_on_quit)
+                } else sel.savedAt?.let { displaySlotDate(it, now) } ?: stringResource(R.string.pause_slot_empty)
                 Text(
                     buildAnnotatedString {
-                        withStyle(SpanStyle(color = c.text, fontWeight = FontWeight.Bold)) { append(sel.name) }
-                        // Auto, dimmed when saving: says why (greyed items take focus, Joey 2026-11-12: "Focus them everywhere").
-                        append(" · " + if (picker.save && com.joeysretro.joey64.states.StateSlots.isAuto(sel.slot)) "Made when you quit"
-                            else (sel.savedAt?.let { SlotDates.label(it, now) } ?: "Empty"))
+                        withStyle(SpanStyle(color = c.text, fontWeight = FontWeight.Bold)) { append(slotName) }
+                        append(" · " + slotInfo)
                     },
                     style = JoeyTheme.type.small, color = c.textDim,
                     modifier = Modifier.padding(end = 10.dp, bottom = 8.dp),
@@ -464,9 +470,9 @@ private fun SlotGrid(picker: PauseScreen.Picker, now: Long, onFocus: (Int) -> Un
         if (picker.undo != null) {
             PopupDivider()
             com.joeysretro.joey64.launcher.components.JoeyRow(
-                if (picker.save) "Undo save state" else "Undo load state",
+                if (picker.save) stringResource(R.string.pause_undo_save) else stringResource(R.string.pause_undo_load),
                 value = picker.undo,
-                detail = if (picker.save) "Puts back the save this slot had before." else "Back to where you were before loading",
+                detail = if (picker.save) stringResource(R.string.pause_undo_save_help) else stringResource(R.string.pause_undo_load_help),
                 // The header names the slot being undone (Joey 2026-11-29: "Yes, fix it"; mockup screen 3 kept the last slot
                 // passed in the grid, Slot 9 after going down through it). The hints change too.
                 onFocused = { if (it) { picker.undoSlot?.let { s -> focused = s }; onFocus(PauseScreen.Picker.UNDO_ROW) } },
@@ -503,16 +509,16 @@ private fun SlotCell(s: SlotView, off: Boolean, now: Long, initial: Boolean, onF
                     .background(Brush.verticalGradient(listOf(Color.Transparent, DarkColors.surface.copy(alpha = 0.92f))))
                     .padding(start = 6.dp, end = 6.dp, top = 12.dp, bottom = 4.dp),
             ) {
-                Text(s.name, style = JoeyTheme.type.thumbLabel, color = if (focused) c.accent else DarkColors.text)
+                Text(displayStateSlot(s.slot), style = JoeyTheme.type.thumbLabel, color = if (focused) c.accent else DarkColors.text)
             }
         } else {
             Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(s.name, style = JoeyTheme.type.thumbLabel, color = if (focused && c.isDark) c.accent else c.text,
+                Text(displayStateSlot(s.slot), style = JoeyTheme.type.thumbLabel, color = if (focused && c.isDark) c.accent else c.text,
                     textAlign = androidx.compose.ui.text.style.TextAlign.Center, maxLines = 2,
                     modifier = Modifier.padding(horizontal = 4.dp))
                 Spacer(Modifier.size(2.dp))
-                // A state with no picture beside it (one RetroArch saved without): its date in place of "Empty".
-                Text(s.savedAt?.let { SlotDates.label(it, now) } ?: "Empty", style = JoeyTheme.type.label, color = c.textDim,
+                // A state with no picture beside it (one RetroArch saved without): its date in place of stringResource(R.string.pause_slot_empty).
+                Text(s.savedAt?.let { displaySlotDate(it, now) } ?: stringResource(R.string.pause_slot_empty), style = JoeyTheme.type.label, color = c.textDim,
                     textAlign = androidx.compose.ui.text.style.TextAlign.Center, maxLines = 1,
                     overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.padding(horizontal = 4.dp))
             }
@@ -534,29 +540,29 @@ private fun DisconnectedPopup(screen: PauseScreen.Disconnected, actions: PauseAc
             fun firstFocus(): Modifier = if (first) { first = false; Modifier.initialFocus() } else Modifier
             if (screen.atStart) {
                 // Approved newpad3 mockup 2026-11-17, screen 8: the same card when the controller wasn't there at the start.
-                PopupTitle("${screen.name} isn't connected", "Player ${screen.player + 1}'s controller. Connect it and the game starts, or:")
-                val now = "for this play · nothing saved"
-                if (screen.builtIn) com.joeysretro.joey64.launcher.components.JoeyRow("Use built-in controls", firstFocus(),
-                    detail = "Player ${screen.player + 1} plays on them $now") { actions.disconnectChoice(DisconnectChoice.BuiltIn) }
-                else if (screen.touch) com.joeysretro.joey64.launcher.components.JoeyRow("Use touch controls", firstFocus(),
-                    detail = "Player 1 plays on them $now") { actions.disconnectChoice(DisconnectChoice.Touch) }
-                if (screen.player > 0) com.joeysretro.joey64.launcher.components.JoeyRow("Carry on without them", firstFocus(),
-                    detail = "Player ${screen.player + 1} sits out $now") { actions.disconnectChoice(DisconnectChoice.WithoutThem) }
-                com.joeysretro.joey64.launcher.components.JoeyRow(actions.quitLabel, firstFocus(), detail = "Back to the library") {
+                PopupTitle(stringResource(R.string.pause_controller_absent, screen.name), stringResource(R.string.pause_controller_absent_help, screen.player + 1))
+                if (screen.builtIn) com.joeysretro.joey64.launcher.components.JoeyRow(stringResource(R.string.pause_builtin), firstFocus(),
+                    detail = stringResource(R.string.pause_controller_builtin_detail, screen.player + 1)) { actions.disconnectChoice(DisconnectChoice.BuiltIn) }
+                else if (screen.touch) com.joeysretro.joey64.launcher.components.JoeyRow(stringResource(R.string.pause_touch), firstFocus(),
+                    detail = stringResource(R.string.pause_controller_touch_detail)) { actions.disconnectChoice(DisconnectChoice.Touch) }
+                if (screen.player > 0) com.joeysretro.joey64.launcher.components.JoeyRow(stringResource(R.string.pause_skip_player), firstFocus(),
+                    detail = stringResource(R.string.pause_controller_skip_detail, screen.player + 1)) { actions.disconnectChoice(DisconnectChoice.WithoutThem) }
+                com.joeysretro.joey64.launcher.components.JoeyRow(stringResource(actions.quitLabelRes), firstFocus(), detail = stringResource(R.string.pause_library_back)) {
                     actions.disconnectChoice(DisconnectChoice.Quit) }
                 return@Column
             }
+            val disconnected = stringResource(R.string.pause_controller_disconnected_help, screen.player + 1)
             val text = androidx.compose.ui.text.buildAnnotatedString {
                 pushStyle(androidx.compose.ui.text.SpanStyle(fontWeight = androidx.compose.ui.text.font.FontWeight.Bold, color = JoeyTheme.colors.text))
                 append(screen.name); pop()
-                append(" (Player ${screen.player + 1}) disconnected, so the game is paused. It carries on by itself when the controller comes back.")
+                append(disconnected)
             }
-            PopupTitle("Controller disconnected")
+            PopupTitle(stringResource(R.string.pause_controller_gone))
             com.joeysretro.joey64.launcher.components.PromptText(text)
-            if (screen.builtIn) JoeyOption("Use built-in controls", firstFocus()) { actions.disconnectChoice(DisconnectChoice.BuiltIn) }
-            else if (screen.touch) JoeyOption("Use touch controls", firstFocus()) { actions.disconnectChoice(DisconnectChoice.Touch) }
-            if (screen.player > 0) JoeyOption("Carry on without them", firstFocus()) { actions.disconnectChoice(DisconnectChoice.WithoutThem) }
-            JoeyOption(actions.quitLabel, firstFocus()) { actions.disconnectChoice(DisconnectChoice.Quit) }
+            if (screen.builtIn) JoeyOption(stringResource(R.string.pause_builtin), firstFocus()) { actions.disconnectChoice(DisconnectChoice.BuiltIn) }
+            else if (screen.touch) JoeyOption(stringResource(R.string.pause_touch), firstFocus()) { actions.disconnectChoice(DisconnectChoice.Touch) }
+            if (screen.player > 0) JoeyOption(stringResource(R.string.pause_skip_player), firstFocus()) { actions.disconnectChoice(DisconnectChoice.WithoutThem) }
+            JoeyOption(stringResource(actions.quitLabelRes), firstFocus()) { actions.disconnectChoice(DisconnectChoice.Quit) }
         }
     }
 }
@@ -564,7 +570,7 @@ private fun DisconnectedPopup(screen: PauseScreen.Disconnected, actions: PauseAc
 /** A pause menu row that does nothing in a netplay room (approved netplay mockup 2026-11-10, screen 6): greyed, with the pop-up's words. */
 @Composable
 private fun NetBlockedRow(label: String) =
-    com.joeysretro.joey64.launcher.components.JoeyRow(label, enabled = false, detail = com.joeysretro.joey64.netplay.NetplayWords.BLOCKED) {}
+    com.joeysretro.joey64.launcher.components.JoeyRow(label, enabled = false, detail = stringResource(R.string.net_game_blocked)) {}
 
 /**
  * Auto's driver trial, said on screen (approved gputry mockup 2026-11-15, scratchpad build_gputry.py, "Approve as drawn"):
@@ -576,22 +582,16 @@ private fun NetBlockedRow(label: String) =
 @Composable
 private fun GpuTrialPopup(screen: PauseScreen, actions: PauseActions) {
     val c = JoeyTheme.colors
-    val bold = SpanStyle(fontWeight = FontWeight.SemiBold, color = c.text)
     when (screen) {
         is PauseScreen.GpuTry -> JoeyDialog(onDismiss = { actions.gpuQuit() }, hints = listOf(Hint("B", "Quit to library")), width = 470.dp) {
             Column {
-                PopupTitle(if (screen.speed) GpuTrialCard.SPEED_TITLE else GpuTrialCard.TRY_TITLE)
-                com.joeysretro.joey64.launcher.components.PromptText(buildAnnotatedString {
-                    if (screen.speed) {
-                        withStyle(bold) { append(screen.failed) }; append(" didn't start. Going back to ")
-                        withStyle(bold) { append(screen.next) }; append("…")
-                        return@buildAnnotatedString
-                    }
-                    if (screen.either) { withStyle(bold) { append(screen.failed) }; append(" didn't start either. Restarting with ") }
-                    else { append("parallel-RDP didn't start with "); withStyle(bold) { append(screen.failed) }; append(". Restarting with ") }
-                    withStyle(bold) { append(screen.next) }
-                    append("…")
-                })
+                PopupTitle(stringResource(if (screen.speed) R.string.pause_gpu_speed else R.string.pause_gpu_try))
+                val message = stringResource(when {
+                    screen.speed -> R.string.pause_gpu_speed_body
+                    screen.either -> R.string.pause_gpu_try_again
+                    else -> R.string.pause_gpu_try_body
+                }, screen.failed, screen.next)
+                com.joeysretro.joey64.launcher.components.PromptText(androidx.compose.ui.text.AnnotatedString(message))
                 GpuSteps(screen.steps)
                 Box(Modifier.padding(start = 8.dp, end = 8.dp, top = 2.dp, bottom = 10.dp).fillMaxWidth().height(4.dp)
                     .clip(RoundedCornerShape(2.dp)).background(c.separator)) {
@@ -604,16 +604,15 @@ private fun GpuTrialPopup(screen: PauseScreen, actions: PauseActions) {
         // B = Start with GLideN64, the safe answer (Joey 2026-11-29, TV audit: the card swallowed Back).
         is PauseScreen.GpuNone -> JoeyDialog(onDismiss = { actions.gpuStart(false) }, hints = listOf(Hint("A", if (screen.reportsOn) "Start" else "Select"), Hint("B", "Start")), width = 470.dp) {
             Column {
-                PopupTitle(GpuTrialCard.NONE_TITLE)
-                com.joeysretro.joey64.launcher.components.PromptText(buildAnnotatedString {
-                    append("None of the drivers got a picture from it. Starting with ")
-                    withStyle(bold) { append(GpuTrialCard.GLIDE) }
-                    append(", which runs most games well.")
-                    if (screen.reportsOn) append("\nA report of what happened goes with your next report, so we can look at it.")
-                })
+                PopupTitle(stringResource(R.string.pause_gpu_none))
+                val message = stringResource(R.string.pause_gpu_fallback, GpuTrialCard.GLIDE)
+                val report = if (screen.reportsOn) stringResource(R.string.pause_gpu_report) else null
+                com.joeysretro.joey64.launcher.components.PromptText(
+                    androidx.compose.ui.text.AnnotatedString(listOfNotNull(message, report).joinToString("\n"))
+                )
                 GpuSteps(screen.steps)
-                JoeyOption("Start with GLideN64", Modifier.initialFocus()) { actions.gpuStart(false) }
-                if (!screen.reportsOn) JoeyOption("Send what happened, then start") { actions.gpuStart(true) }
+                JoeyOption(stringResource(R.string.pause_gpu_start), Modifier.initialFocus()) { actions.gpuStart(false) }
+                if (!screen.reportsOn) JoeyOption(stringResource(R.string.pause_gpu_send)) { actions.gpuStart(true) }
             }
         }
         else -> {}
@@ -646,15 +645,13 @@ private fun GpuSteps(steps: List<GpuStep>) {
  */
 @Composable
 private fun NetplayPopup(screen: PauseScreen, actions: PauseActions) {
-    val w = com.joeysretro.joey64.netplay.NetplayWords
     when (screen) {
         is PauseScreen.NetPaused -> JoeyDialog(onDismiss = { actions.netMenu() }, hints = listOf(Hint("B", "Menu")), width = 470.dp) {
             Column {
-                PopupTitle(w.pausedTitle(screen.player))
-                com.joeysretro.joey64.launcher.components.PromptText(buildAnnotatedString {
-                    withStyle(SpanStyle(fontWeight = FontWeight.Bold, color = JoeyTheme.colors.text)) { append(screen.name ?: "They") }
-                    append(w.PAUSED_TEXT)
-                })
+                PopupTitle(stringResource(R.string.net_game_paused_title, screen.player))
+                val message = screen.name?.let { stringResource(R.string.net_game_paused_text, it) }
+                    ?: stringResource(R.string.net_game_paused_unknown)
+                com.joeysretro.joey64.launcher.components.PromptText(androidx.compose.ui.text.AnnotatedString(message))
                 // Something has to hold focus so B reaches the dialog; nothing to press.
                 // TalkBack skips it: the clear comes before pressable, so pressable's button goes too (code audit 3, M33).
                 Box(Modifier.size(1.dp).initialFocus().clearAndSetSemantics { }.pressable(rememberFocusState().first, onClick = {}))
@@ -662,18 +659,19 @@ private fun NetplayPopup(screen: PauseScreen, actions: PauseActions) {
         }
         is PauseScreen.NetOutOfStep -> JoeyDialog(onDismiss = {}, hints = listOf(Hint("A", "Select")), width = 470.dp) {
             Column {
-                PopupTitle(w.OUT_OF_STEP_TITLE)
-                com.joeysretro.joey64.launcher.components.PromptText(androidx.compose.ui.text.AnnotatedString(w.OUT_OF_STEP_TEXT))
-                JoeyOption("Keep playing", Modifier.initialFocus()) { actions.netCarryOn() }
-                JoeyOption(if (screen.host) w.END_FOR_EVERYONE else w.LEAVE) { actions.netLeave() }
+                PopupTitle(stringResource(R.string.net_game_desync_title))
+                com.joeysretro.joey64.launcher.components.PromptText(androidx.compose.ui.text.AnnotatedString(stringResource(R.string.net_game_desync_text)))
+                JoeyOption(stringResource(R.string.net_game_keep_playing), Modifier.initialFocus()) { actions.netCarryOn() }
+                JoeyOption(stringResource(if (screen.host) R.string.net_game_end_all else R.string.net_room_leave)) { actions.netLeave() }
             }
         }
         is PauseScreen.NetLeft -> JoeyDialog(onDismiss = {}, hints = listOf(Hint("A", "Select")), width = 470.dp) {
             Column {
-                PopupTitle(w.leftTitle(screen.player, screen.name))
-                com.joeysretro.joey64.launcher.components.PromptText(androidx.compose.ui.text.AnnotatedString(w.leftText(screen.player)))
-                JoeyOption("Carry on without them", Modifier.initialFocus()) { actions.netCarryOn() }
-                JoeyOption(w.LEAVE) { actions.netLeave() }
+                val name = screen.name ?: stringResource(R.string.net_game_player, screen.player)
+                PopupTitle(stringResource(R.string.net_game_left_title, name))
+                com.joeysretro.joey64.launcher.components.PromptText(androidx.compose.ui.text.AnnotatedString(stringResource(R.string.net_game_left_text, screen.player)))
+                JoeyOption(stringResource(R.string.net_game_carry_on), Modifier.initialFocus()) { actions.netCarryOn() }
+                JoeyOption(stringResource(R.string.net_room_leave)) { actions.netLeave() }
             }
         }
         else -> {}

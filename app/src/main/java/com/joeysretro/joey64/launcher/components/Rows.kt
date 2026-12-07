@@ -413,7 +413,7 @@ fun ThinBar(fraction: Float, modifier: Modifier = Modifier, height: androidx.com
 
 /** The Experimental tag (Joey 2026-11-08, the WIP tag's look): [JoeyRow]'s `experimental`. */
 @Composable
-fun ExperimentalTag() = RowTag("Experimental", JoeyTheme.colors.gold, JoeyTheme.colors.chip)
+fun ExperimentalTag() = RowTag(androidx.compose.ui.res.stringResource(com.joeysretro.joey64.R.string.video_experimental), JoeyTheme.colors.gold, JoeyTheme.colors.chip)
 
 /** A small tag after an achievement's name (approved ach3.html): "Missable" orange with a warning sign. */
 @Composable

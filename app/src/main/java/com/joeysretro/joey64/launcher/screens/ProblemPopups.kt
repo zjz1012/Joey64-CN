@@ -9,12 +9,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.joeysretro.joey64.R
 import com.joeysretro.joey64.launcher.LibraryModel
 import com.joeysretro.joey64.launcher.components.Hint
 import com.joeysretro.joey64.launcher.components.InfoRow
@@ -48,26 +47,30 @@ internal fun StartFailedPopup(model: LibraryModel) {
             LandAgain()
             if (!details) {
                 val where = (listOf(f.file) + listOfNotNull(f.folders.joinToString(" › ").ifEmpty { null })).joinToString(" · ")
-                PopupTitle("${com.joeysretro.joey64.launcher.components.gameName(f.game.title)} won't start",
-                    (if (f.damaged) "The file looks damaged: it doesn't match any known copy of the game. Copying it again usually fixes this."
-                    else "Joey64 couldn't start it.") + "\n" + where)
-                JoeyOption("OK", Modifier.initialFocus()) { model.startFailedSeen() }
-                JoeyOption("Details") { details = true }
+                PopupTitle(stringResource(R.string.problem_start_title, com.joeysretro.joey64.launcher.components.gameName(f.game.title)),
+                    (if (f.damaged) stringResource(R.string.problem_broken_rom)
+                    else stringResource(R.string.problem_cannot_start)) + "\n" + where)
+                JoeyOption(stringResource(R.string.net_room_ok), Modifier.initialFocus()) { model.startFailedSeen() }
+                JoeyOption(stringResource(R.string.net_room_details)) { details = true }
             } else {
-                PopupTitle(com.joeysretro.joey64.launcher.components.gameName(f.game.title), "Why it didn't start")
+                PopupTitle(com.joeysretro.joey64.launcher.components.gameName(f.game.title), stringResource(R.string.problem_why_title))
                 @Composable
                 fun Row(label: String, value: String, code: Boolean = false) =
                     InfoRow(label, value, labelColor = c.textDim, valueColor = c.text,
                         valueStyle = if (code) JoeyTheme.type.code else JoeyTheme.type.row,
                         // The reason and a long file name wrap rather than cut (code audit 4, E1-M4).
                         valueLines = if (code) 1 else 3)
-                Row("File", f.file)
+                Row(stringResource(R.string.problem_file), f.file)
                 val folder = (listOfNotNull(f.place) + f.folders).joinToString(" › ")
-                if (folder.isNotEmpty()) Row("Folder", folder)
-                DetailsText.size(f.size).takeIf { it.isNotEmpty() }?.let { Row("Size", it) }
+                if (folder.isNotEmpty()) Row(stringResource(R.string.problem_folder), folder)
+                DetailsText.size(f.size).takeIf { it.isNotEmpty() }?.let { Row(stringResource(R.string.problem_size), it) }
                 Row("MD5", f.game.md5, code = true)
-                Row("What happened", f.why.text)
-                JoeyOption("OK", Modifier.initialFocus()) { model.startFailedSeen() }
+                Row(stringResource(R.string.problem_reason), stringResource(when (f.why) {
+                    com.joeysretro.joey64.launcher.GameStartFailed.Why.Unreadable -> R.string.problem_unreadable
+                    com.joeysretro.joey64.launcher.GameStartFailed.Why.Refused -> R.string.problem_refused
+                    com.joeysretro.joey64.launcher.GameStartFailed.Why.Stopped -> R.string.problem_stopped
+                }))
+                JoeyOption(stringResource(R.string.net_room_ok), Modifier.initialFocus()) { model.startFailedSeen() }
             }
         } }
     }
@@ -100,59 +103,56 @@ internal fun NetEndedPopup(model: LibraryModel) {
     ) {
         key(details) { Column {
             LandAgain()
-            fun bold(s: String) = SpanStyle(fontWeight = FontWeight.Bold, color = c.text)
             when {
                 details && n.game != null -> {
-                    PopupTitle(com.joeysretro.joey64.launcher.components.gameName(n.game.title), "Your copy")
-                    InfoRow("File", n.file, labelColor = c.textDim, valueColor = c.text)
+                    PopupTitle(com.joeysretro.joey64.launcher.components.gameName(n.game.title), stringResource(R.string.net_room_your_copy))
+                    InfoRow(stringResource(R.string.net_room_file), n.file, labelColor = c.textDim, valueColor = c.text)
                     InfoRow("MD5", n.game.md5, labelColor = c.textDim, valueColor = c.text, valueStyle = JoeyTheme.type.code)
-                    JoeyOption("OK", Modifier.initialFocus()) { model.netEndedSeen() }
+                    JoeyOption(stringResource(R.string.net_room_ok), Modifier.initialFocus()) { model.netEndedSeen() }
                 }
                 n.need == com.joeysretro.joey64.launcher.GameStartFailed.Need.NetLost -> {
-                    PopupTitle("The netplay game ended")
-                    PromptText(AnnotatedStringOf("Joey64 lost the connection to the room. The room may have closed, or the Wi-Fi dropped."))
-                    JoeyOption("OK", Modifier.initialFocus()) { model.netEndedSeen() }
+                    PopupTitle(stringResource(R.string.net_room_game_ended))
+                    PromptText(AnnotatedStringOf(stringResource(R.string.net_room_connection_lost)))
+                    JoeyOption(stringResource(R.string.net_room_ok), Modifier.initialFocus()) { model.netEndedSeen() }
                 }
                 // Joey 2026-11-12: when the host leaves on purpose, say so.
                 n.need == com.joeysretro.joey64.launcher.GameStartFailed.Need.NetHostClosed -> {
-                    PopupTitle("The netplay game ended")
-                    PromptText(AnnotatedStringOf("The host closed the room."))
-                    JoeyOption("OK", Modifier.initialFocus()) { model.netEndedSeen() }
+                    PopupTitle(stringResource(R.string.net_room_game_ended))
+                    PromptText(AnnotatedStringOf(stringResource(R.string.net_room_closed_by_host)))
+                    JoeyOption(stringResource(R.string.net_room_ok), Modifier.initialFocus()) { model.netEndedSeen() }
                 }
                 turned -> {
-                    val host = n.hostName ?: "the host"
-                    PopupTitle(if (n.hostName != null) "Couldn't join ${n.hostName}'s room" else "Couldn't join the room")
-                    PromptText(AnnotatedStringOf("The room has no place for you: all its players are taken. If someone left, ${host} can free their place on the room screen, then join again."))
-                    JoeyOption("Try again", Modifier.initialFocus()) { model.netTryAgain { context.startActivity(it) } }
-                    JoeyOption("OK") { model.netEndedSeen() }
+                    val host = n.hostName ?: stringResource(R.string.net_room_host)
+                    PopupTitle(if (n.hostName != null) stringResource(R.string.net_room_full_named, n.hostName) else stringResource(R.string.net_room_full))
+                    PromptText(AnnotatedStringOf(stringResource(R.string.net_room_full_help, host)))
+                    JoeyOption(stringResource(R.string.net_room_retry), Modifier.initialFocus()) { model.netTryAgain { context.startActivity(it) } }
+                    JoeyOption(stringResource(R.string.net_room_ok)) { model.netEndedSeen() }
                 }
                 n.need == com.joeysretro.joey64.launcher.GameStartFailed.Need.NetUnreachable -> {
-                    PopupTitle(if (n.hostName != null) "Couldn't reach ${n.hostName}'s room" else "Couldn't reach the room")
+                    PopupTitle(if (n.hostName != null) stringResource(R.string.net_room_unreachable_named, n.hostName) else stringResource(R.string.net_room_unreachable))
                     val h = n.hostName
                     // A room picked from a list had no code typed (Joey 2026-11-10: "That room didn't answer...").
                     PromptText(AnnotatedStringOf(when {
-                        !n.fromCode -> "That room didn't answer. It may have just closed."
-                        h != null -> "The code is right, but $h's router isn't letting players from outside in. On the same Wi-Fi as $h, it works."
-                        else -> "The code is right, but the host's router isn't letting players from outside in. On the same Wi-Fi as the host, it works."
+                        !n.fromCode -> stringResource(R.string.net_room_no_answer)
+                        h != null -> stringResource(R.string.net_room_router_named, h)
+                        else -> stringResource(R.string.net_room_router)
                     }))
-                    JoeyOption("OK", Modifier.initialFocus()) { model.netEndedSeen() }
+                    JoeyOption(stringResource(R.string.net_room_ok), Modifier.initialFocus()) { model.netEndedSeen() }
                 }
                 else -> {
-                    PopupTitle("Your copy doesn't match the host's")
+                    PopupTitle(stringResource(R.string.net_room_mismatch))
                     // As approved (v2 screen f): "The host has <theirs>; yours is <mine>." once the room says its copy.
                     val named = com.joeysretro.joey64.launcher.components.gameName(n.hostGame ?: n.game?.title ?: "")
-                    PromptText(buildAnnotatedString {
-                        append("Everyone needs the same copy of ")
-                        pushStyle(bold("")); append(com.joeysretro.joey64.launcher.library.LibraryArrange.shortTitle(named)); pop()
-                        append(" or the games fall out of step. ")
-                        if (n.hostGame != null) {
-                            append("The host has "); pushStyle(bold("")); append(n.hostGame); pop()
-                            if (n.game != null) { append("; yours is "); pushStyle(bold("")); append(n.file); pop(); append(".") }
-                            else append(", which isn't in your library.")
-                        } else { append("Yours is "); pushStyle(bold("")); append(n.file); pop(); append(".") }
-                    })
-                    JoeyOption("OK", Modifier.initialFocus()) { model.netEndedSeen() }
-                    if (n.game != null) JoeyOption("Details") { details = true }
+                    val title = com.joeysretro.joey64.launcher.library.LibraryArrange.shortTitle(named)
+                    val explanation = stringResource(R.string.net_room_mismatch_help, title)
+                    val copies = when {
+                        n.hostGame != null && n.game != null -> stringResource(R.string.net_room_both_copies, n.hostGame, n.file)
+                        n.hostGame != null -> stringResource(R.string.net_room_missing_copy, n.hostGame)
+                        else -> stringResource(R.string.net_room_own_copy, n.file)
+                    }
+                    PromptText(AnnotatedStringOf(explanation + " " + copies))
+                    JoeyOption(stringResource(R.string.net_room_ok), Modifier.initialFocus()) { model.netEndedSeen() }
+                    if (n.game != null) JoeyOption(stringResource(R.string.net_room_details)) { details = true }
                 }
             }
         } }
@@ -176,15 +176,11 @@ internal fun LostFolderPopup(model: LibraryModel) {
     JoeyDialog(onDismiss = { model.lostNotNow() }, hints = listOf(Hint("A", "Select"), Hint("B", "Not now")), width = 470.dp) {
         key(ask) { Column {
             LandAgain()
-            PopupTitle("Can't reach your ROMs folder")
-            PromptText(buildAnnotatedString {
-                append("Android stopped letting Joey64 open ")
-                pushStyle(SpanStyle(fontWeight = FontWeight.Bold, color = JoeyTheme.colors.text)); append(ask.path); pop()
-                append(". If the SD card was taken out, put it back. Games from that folder are greyed out until then.")
-            })
-            JoeyOption("Try again", Modifier.initialFocus()) { model.lostTryAgain(folders) }
-            JoeyOption("Choose the folder again") { picker.launch(null) }
-            JoeyOption("Not now") { model.lostNotNow() }
+            PopupTitle(stringResource(R.string.problem_lost_folder))
+            PromptText(AnnotatedStringOf(stringResource(R.string.problem_lost_help, ask.path)))
+            JoeyOption(stringResource(R.string.net_room_retry), Modifier.initialFocus()) { model.lostTryAgain(folders) }
+            JoeyOption(stringResource(R.string.problem_choose_again)) { picker.launch(null) }
+            JoeyOption(stringResource(R.string.problem_later)) { model.lostNotNow() }
         } }
     }
 }

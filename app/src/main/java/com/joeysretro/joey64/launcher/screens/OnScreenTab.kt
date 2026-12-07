@@ -1,5 +1,7 @@
 package com.joeysretro.joey64.launcher.screens
 
+import com.joeysretro.joey64.R
+import androidx.compose.ui.res.stringResource
 import com.joeysretro.joey64.launcher.components.TwoColumns
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusGroup
@@ -106,15 +108,16 @@ fun OnScreenTab(onHints: (List<Hint>) -> Unit, onControl: (((Control) -> Boolean
     val panel = com.joeysretro.joey64.launcher.components.rememberListPanel()
     val (title, text) = describe(focused)
     val help = if (focused == "what" && !custom) "Pick Custom in Stats to choose the lines." else text
-    fun <T> pick(all: List<T>, cur: T, label: (T) -> String, detail: (T) -> String?, set: (T) -> Unit) =
+    @Composable
+    fun <T> pick(all: List<T>, cur: T, label: @Composable (T) -> String, detail: @Composable (T) -> String?, set: (T) -> Unit) =
         com.joeysretro.joey64.launcher.components.PanelInfo(title, help,
             all.map { com.joeysretro.joey64.launcher.components.PanelChoice(label(it), detail(it), it == cur) }) { i -> set(all[i]) }
     val info = when (focused) {
-        "stats" -> pick(StatsMode.entries, o.stats, { it.label }, { it.detail }) { set(o.copy(stats = it)) }
-        "layout" -> pick(StatsLayout.entries, o.layout, { it.label }, { it.detail }) { set(o.copy(layout = it)) }
-        "pos" -> pick(StatsCorner.entries, o.corner, { it.label }, { null }) { set(o.copy(corner = it)) }
+        "stats" -> pick(StatsMode.entries, o.stats, { stringResource(it.labelRes) }, { it.detailRes?.let { id -> stringResource(id) } }) { set(o.copy(stats = it)) }
+        "layout" -> pick(StatsLayout.entries, o.layout, { stringResource(it.labelRes) }, { it.detailRes?.let { id -> stringResource(id) } }) { set(o.copy(layout = it)) }
+        "pos" -> pick(StatsCorner.entries, o.corner, { stringResource(it.labelRes) }, { null }) { set(o.copy(corner = it)) }
         "what" -> com.joeysretro.joey64.launcher.components.PanelInfo(title, help,
-            lines = if (custom) StatsLine.entries.map { it.label to (if (it in o.custom) "On" else "Off") } else emptyList())
+            lines = if (custom) StatsLine.entries.map { it.label to (stringResource(if (it in o.custom) R.string.value_on else R.string.value_off)) } else emptyList())
         else -> covers(focused).let { (items, always) ->
             com.joeysretro.joey64.launcher.components.PanelInfo(title, help,
                 bottom = if (items.isEmpty()) null else { { SwitchCovers(items, always, heading = focused != "always") } })
@@ -124,46 +127,46 @@ fun OnScreenTab(onHints: (List<Hint>) -> Unit, onControl: (((Control) -> Boolean
     com.joeysretro.joey64.launcher.components.ListPanel(panel, info, hints, onHints, modifier) {
         @Composable
         fun toggle(key: String, label: String, on: Boolean, change: () -> Unit) =
-            JoeyRow(label, value = if (on) "On" else "Off", sideways = true, onFocused = { if (it) focused = key }) { change() }
+            JoeyRow(label, value = stringResource(if (on) R.string.value_on else R.string.value_off), sideways = true, onFocused = { if (it) focused = key }) { change() }
         run {
-            SectionLabel("Stats overlay")
-            JoeyRow("Stats", Modifier.initialFocus(), value = o.stats.label + "  ›", sideways = true,
+            SectionLabel(stringResource(R.string.audit_display_overlay))
+            JoeyRow(stringResource(R.string.audit_display_stats), Modifier.initialFocus(), value = stringResource(o.stats.labelRes) + "  ›", sideways = true,
                 onFocused = { if (it) focused = "stats" }) { if (!panel.enter()) popup = "stats" }
-            JoeyRow("Layout", value = o.layout.label + "  ›", sideways = true, onFocused = { if (it) focused = "layout" }) { if (!panel.enter()) popup = "layout" }
+            JoeyRow(stringResource(R.string.audit_display_layout), value = stringResource(o.layout.labelRes) + "  ›", sideways = true, onFocused = { if (it) focused = "layout" }) { if (!panel.enter()) popup = "layout" }
             val graphs = StatsGraph.entries
-            StepRow("Graph", o.graph.label, graphs.indices.toList(), o.graph.ordinal, focused == "graph", first = false,
+            StepRow(stringResource(R.string.audit_display_graph), stringResource(o.graph.labelRes), graphs.indices.toList(), o.graph.ordinal, focused == "graph", first = false,
                 onFocused = { if (it) focused = "graph" }) { set(o.copy(graph = graphs[it])) }
-            JoeyRow("Position", value = o.corner.label + "  ›", sideways = true, onFocused = { if (it) focused = "pos" }) { if (!panel.enter()) popup = "pos" }
+            JoeyRow(stringResource(R.string.audit_display_position), value = stringResource(o.corner.labelRes) + "  ›", sideways = true, onFocused = { if (it) focused = "pos" }) { if (!panel.enter()) popup = "pos" }
             val sizes = StatsSize.entries
-            StepRow("Size", o.size.label, sizes.indices.toList(), o.size.ordinal, focused == "size", first = false,
+            StepRow(stringResource(R.string.audit_display_size), stringResource(o.size.labelRes), sizes.indices.toList(), o.size.ordinal, focused == "size", first = false,
                 onFocused = { if (it) focused = "size" }) { set(o.copy(size = sizes[it])) }
-            JoeyRow("What it shows", value = if (custom) "${o.custom.size} of ${StatsLine.entries.size}  ›" else "Custom only",
+            JoeyRow(stringResource(R.string.audit_display_what), value = if (custom) "${o.custom.size} of ${StatsLine.entries.size}  ›" else stringResource(R.string.detail_stats_custom),
                 enabled = custom, sideways = true, onFocused = { if (it) focused = "what" }) { popup = "what" }
-            SectionLabel("Pop-ups")
-            toggle("st", "Save states", o.popStates) { set(o.copy(popStates = !o.popStates)) }
-            toggle("sh", "Screenshots", o.popScreenshots) { set(o.copy(popScreenshots = !o.popScreenshots)) }
-            toggle("rs", "Reset", o.popReset) { set(o.copy(popReset = !o.popReset)) }
-            toggle("hk", "Hotkey changes", o.popHotkeys) { set(o.copy(popHotkeys = !o.popHotkeys)) }
-            toggle("sp", "Speed", o.popSpeed) { set(o.copy(popSpeed = !o.popSpeed)) }
-            toggle("pc", "Controller connected", o.popPads) { set(o.copy(popPads = !o.popPads)) }
-            toggle("su", "Start-up notes", o.popStartup) { set(o.copy(popStartup = !o.popStartup)) }
-            toggle("gd", "GPU driver notes", o.popGpu) { set(o.copy(popGpu = !o.popGpu)) }
-            toggle("ach", "Achievement unlocks", r.popUnlocks) { setRa { it.copy(popUnlocks = !it.popUnlocks) } }
-            toggle("pr", "Achievement progress", r.popProgress) { setRa { it.copy(popProgress = !it.popProgress) } }
-            toggle("gm", "Game start banner", r.popSummary) { setRa { it.copy(popSummary = !it.popSummary) } }
-            JoeyRow("Always shown", value = "${com.joeysretro.joey64.onscreen.PopSwitch.always.size} kinds", sideways = true,
+            SectionLabel(stringResource(R.string.audit_display_popups))
+            toggle("st", stringResource(R.string.display_save_states), o.popStates) { set(o.copy(popStates = !o.popStates)) }
+            toggle("sh", stringResource(R.string.display_screenshots), o.popScreenshots) { set(o.copy(popScreenshots = !o.popScreenshots)) }
+            toggle("rs", stringResource(R.string.display_reset), o.popReset) { set(o.copy(popReset = !o.popReset)) }
+            toggle("hk", stringResource(R.string.display_hotkeys), o.popHotkeys) { set(o.copy(popHotkeys = !o.popHotkeys)) }
+            toggle("sp", stringResource(R.string.display_speed), o.popSpeed) { set(o.copy(popSpeed = !o.popSpeed)) }
+            toggle("pc", stringResource(R.string.display_connected), o.popPads) { set(o.copy(popPads = !o.popPads)) }
+            toggle("su", stringResource(R.string.display_startup), o.popStartup) { set(o.copy(popStartup = !o.popStartup)) }
+            toggle("gd", stringResource(R.string.display_driver), o.popGpu) { set(o.copy(popGpu = !o.popGpu)) }
+            toggle("ach", stringResource(R.string.display_unlocks), r.popUnlocks) { setRa { it.copy(popUnlocks = !it.popUnlocks) } }
+            toggle("pr", stringResource(R.string.display_progress), r.popProgress) { setRa { it.copy(popProgress = !it.popProgress) } }
+            toggle("gm", stringResource(R.string.display_game_banner), r.popSummary) { setRa { it.copy(popSummary = !it.popSummary) } }
+            JoeyRow(stringResource(R.string.display_always), value = stringResource(R.string.display_always_count, com.joeysretro.joey64.onscreen.PopSwitch.always.size), sideways = true,
                 onFocused = { if (it) focused = "always" }) { }
         }
     }
 
     when (popup) {
-        "stats" -> ChoiceList("Stats", StatsMode.entries.map { Triple(it.label, it.detail, it == o.stats) }, { popup = null }, sub = describe("stats").second) {
+        "stats" -> ChoiceList(stringResource(R.string.audit_display_stats), StatsMode.entries.map { Triple(stringResource(it.labelRes), it.detailRes?.let { id -> stringResource(id) }, it == o.stats) }, { popup = null }, sub = describe("stats").second) {
             set(o.copy(stats = StatsMode.entries[it])); popup = null
         }
-        "layout" -> ChoiceList("Layout", StatsLayout.entries.map { Triple(it.label, it.detail, it == o.layout) }, { popup = null }, sub = describe("layout").second) {
+        "layout" -> ChoiceList(stringResource(R.string.audit_display_layout), StatsLayout.entries.map { Triple(stringResource(it.labelRes), it.detailRes?.let { id -> stringResource(id) }, it == o.layout) }, { popup = null }, sub = describe("layout").second) {
             set(o.copy(layout = StatsLayout.entries[it])); popup = null
         }
-        "pos" -> ChoiceList("Position", StatsCorner.entries.map { Triple(it.label, null, it == o.corner) }, { popup = null }, sub = describe("pos").second) {
+        "pos" -> ChoiceList(stringResource(R.string.audit_display_position), StatsCorner.entries.map { Triple(stringResource(it.labelRes), null, it == o.corner) }, { popup = null }, sub = describe("pos").second) {
             set(o.copy(corner = StatsCorner.entries[it])); popup = null
         }
         "what" -> LinesPopup(o.custom, { popup = null }) { line ->
@@ -172,13 +175,14 @@ fun OnScreenTab(onHints: (List<Hint>) -> Unit, onControl: (((Control) -> Boolean
     }
 }
 
+@Composable
 private fun describe(row: String): Pair<String, String> = when (row) {
-    "stats" -> "Stats" to "Off, Simple (one line), Full (everything) or Custom (the lines you pick). The Stats overlay hotkey steps through them in game."
-    "layout" -> "Layout" to "How the stats are laid out: down the side of the picture, or in the corner."
-    "graph" -> "Graph" to "The frame times graph: a line, or bars."
-    "pos" -> "Position" to "The corner the stats sit in. Pop-ups in the same corner move to the other side."
-    "size" -> "Size" to "How big the stats' text is."
-    "what" -> "What it shows" to "The lines Custom shows."
+    "stats" -> stringResource(R.string.audit_display_stats) to stringResource(R.string.later_stats_mode_help)
+    "layout" -> stringResource(R.string.audit_display_layout) to stringResource(R.string.later_stats_layout_help)
+    "graph" -> stringResource(R.string.audit_display_graph) to stringResource(R.string.later_stats_graph_help)
+    "pos" -> stringResource(R.string.audit_display_position) to stringResource(R.string.later_stats_pos_help)
+    "size" -> stringResource(R.string.audit_display_size) to stringResource(R.string.detail_stats_size)
+    "what" -> stringResource(R.string.audit_display_what) to stringResource(R.string.later_stats_lines_help)
     "st" -> "Save states" to "Saved, loaded and the slot when you change it. A state that didn't save or load always shows."
     "sh" -> "Screenshots" to "Screenshot saved. One that wasn't saved always shows."
     "rs" -> "Reset" to "Game reset."
@@ -259,13 +263,13 @@ private fun LinesPopup(on: Set<StatsLine>, onDismiss: () -> Unit, onToggle: (Sta
     val c = JoeyTheme.colors
     JoeyDialog(onDismiss = onDismiss, hints = listOf(Hint("A", "On / Off"), Hint("B", "Close")), width = 640.dp) {
         Column {
-            PopupTitle("What it shows")
+            PopupTitle(stringResource(R.string.audit_display_what))
             Text("The lines of the stats overlay, top to bottom.", style = JoeyTheme.type.note, color = c.textDim,
                 modifier = Modifier.padding(start = 8.dp, bottom = 6.dp))
             val lines = StatsLine.entries
             val half = (lines.size + 1) / 2
             @Composable
-            fun line(l: StatsLine) = JoeyRow(l.label, Modifier.initialFocus(l == lines.first()), value = if (l in on) "On" else "Off",
+            fun line(l: StatsLine) = JoeyRow(l.label, Modifier.initialFocus(l == lines.first()), value = stringResource(if (l in on) R.string.value_on else R.string.value_off),
                 sideways = true) { onToggle(l) }
             TwoColumns(Modifier.weight(1f, fill = false), gap = 18.dp, left = { for (l in lines.take(half)) line(l) }) { for (l in lines.drop(half)) line(l) }
         }

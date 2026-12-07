@@ -1,23 +1,27 @@
 package com.joeysretro.joey64.launcher.library
 
 import android.content.Context
+import androidx.annotation.StringRes
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.stringResource
+import com.joeysretro.joey64.R
 import com.joeysretro.joey64.launcher.data.GameCollection
 import com.joeysretro.joey64.launcher.data.LibraryGame
 
 /** The filters that fill themselves (approved Show popup, 2026-11-04). */
-enum class AutoFilter(val label: String) {
+enum class AutoFilter(val label: String, @StringRes val labelRes: Int) {
     /** Games that take four players or more, from libretro-database's player counts. */
-    FourPlayers("4 players"),
+    FourPlayers("4 players", R.string.ui_four_players),
     /** Games not in No-Intro's list (the box-art table): hacks, translations, homebrew. */
-    Hacks("Hacks and translations"),
-    NeverPlayed("Never played"),
+    Hacks("Hacks and translations", R.string.ui_hacks),
+    NeverPlayed("Never played", R.string.ui_never),
     /** Games with a RetroAchievements set ([com.joeysretro.joey64.achievements.RaGameList]); listed while signed in. */
-    HasAchievements("Has achievements"),
+    HasAchievements("Has achievements", R.string.ui_achievements),
     /** A widescreen code in the game's cheat lists (the kept index's flags), or a 16:9 mode of its own
      *  ([com.joeysretro.joey64.video.OwnWidescreen]). Queue 5aa, approved mockup widescreen5aa.png. */
-    HasWidescreen("Has widescreen"),
+    HasWidescreen("Has widescreen", R.string.ui_widescreen),
     /** A 60 fps code in the game's cheat lists. */
-    HasFps("Has 60 fps"),
+    HasFps("Has 60 fps", R.string.ui_fps),
 }
 
 /** What the library shows: one at a time, named on the Filter button (blue when it isn't All games). */
@@ -29,6 +33,15 @@ sealed interface LibraryView {
     data class Filter(val filter: AutoFilter) : LibraryView { override val label get() = filter.label }
     /** The hidden games (approved D7 2026-11-11, hidden_mock.png): the Show popup's last filter while one is hidden. */
     data object Hidden : LibraryView { override val label = "Hidden" }
+}
+
+@Composable
+internal fun LibraryView.displayLabel(): String = when (this) {
+    LibraryView.All -> stringResource(R.string.ui_all_games)
+    LibraryView.Favourites -> stringResource(R.string.ui_favourites)
+    LibraryView.Hidden -> stringResource(R.string.audit_lib_hidden)
+    is LibraryView.Collection -> name
+    is LibraryView.Filter -> stringResource(filter.labelRes)
 }
 
 /** What the filters need beyond the games themselves. */

@@ -14,8 +14,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.joeysretro.joey64.R
 import com.joeysretro.joey64.launcher.LibraryModel
 import com.joeysretro.joey64.launcher.LibraryModel.NeedsVoice.Phase
 import com.joeysretro.joey64.launcher.components.Hint
@@ -44,34 +46,37 @@ internal fun NeedsVoicePopup(model: LibraryModel, start: (Intent) -> Unit) {
             LandAgain()
             when (ask.phase) {
                 Phase.Ask -> {
-                    PopupTitle("Talk to Pikachu",
-                        "Hey You, Pikachu! listens to you through its microphone unit. To hear you, Joey64 needs an " +
-                            "${m.name} speech model: ${m.mb} MB, downloaded once. After that it works offline, and what you " +
-                            "say never leaves this device.")
+                    PopupTitle(
+                        stringResource(R.string.voice_title),
+                        stringResource(R.string.voice_ask_body, m.name, m.mb),
+                    )
                     // Audit 0.2.12 app 4 (Joey 2026-12-01: "Drop the sentence"): no "remove it in the game's options ›
                     // Speech model" line until that row is designed and built.
-                    JoeyOption("Download and play · ${m.mb} MB", modifier = Modifier.initialFocus()) { model.voiceDownload(start) }
-                    JoeyOption("Play without voice") { model.voiceSkipped(start) }
+                    JoeyOption(stringResource(R.string.voice_download_and_play, m.mb), modifier = Modifier.initialFocus()) { model.voiceDownload(start) }
+                    JoeyOption(stringResource(R.string.voice_play_without)) { model.voiceSkipped(start) }
                 }
                 Phase.Downloading -> {
-                    PopupTitle("Talk to Pikachu", "Downloading the ${m.name} speech model. The game starts when it's done.")
+                    PopupTitle(
+                        stringResource(R.string.voice_title),
+                        stringResource(R.string.voice_downloading_body, m.name),
+                    )
                     Column(Modifier.padding(horizontal = JoeyTheme.spacing.rowPadH).padding(bottom = 10.dp)) {
                         Row(Modifier.fillMaxWidth().padding(bottom = 6.dp)) {
-                            Text("${m.name} speech model", style = JoeyTheme.type.note, color = JoeyTheme.colors.text,
+                            Text(stringResource(R.string.voice_model_label, m.name), style = JoeyTheme.type.note, color = JoeyTheme.colors.text,
                                 modifier = Modifier.weight(1f))
-                            Text("${ask.done / 1_000_000} of ${m.mb} MB", style = JoeyTheme.type.note, color = JoeyTheme.colors.textSecondary)
+                            Text(stringResource(R.string.voice_progress_mb, ask.done / 1_000_000, m.mb), style = JoeyTheme.type.note, color = JoeyTheme.colors.textSecondary)
                         }
                         val f = if (m.bytes > 0) (ask.done.toFloat() / m.bytes).coerceIn(0f, 1f) else 0f
                         Box(Modifier.fillMaxWidth().height(4.dp).background(JoeyTheme.colors.chip, RoundedCornerShape(2.dp))) {
                             Box(Modifier.fillMaxWidth(f).fillMaxHeight().background(JoeyTheme.colors.value, RoundedCornerShape(2.dp)))
                         }
                     }
-                    JoeyOption("Cancel", modifier = Modifier.initialFocus()) { model.voiceCancelled() }
+                    JoeyOption(stringResource(R.string.pause_cancel), modifier = Modifier.initialFocus()) { model.voiceCancelled() }
                 }
                 Phase.Failed -> {
-                    PopupTitle("Couldn't download the speech model", ask.why ?: com.joeysretro.joey64.voice.SpeechModels.NO_NET)
-                    JoeyOption("Try again", modifier = Modifier.initialFocus()) { model.voiceDownload(start) }
-                    JoeyOption("Play without voice") { model.voiceSkipped(start) }
+                    PopupTitle(stringResource(R.string.voice_failed_title), ask.why ?: com.joeysretro.joey64.voice.SpeechModels.NO_NET)
+                    JoeyOption(stringResource(R.string.voice_try_again), modifier = Modifier.initialFocus()) { model.voiceDownload(start) }
+                    JoeyOption(stringResource(R.string.voice_play_without)) { model.voiceSkipped(start) }
                 }
             }
         } }

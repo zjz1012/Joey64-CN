@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="audit_display_overlay">Stats overlay</string>
+    <string name="audit_display_stats">Stats</string>
+    <string name="audit_display_layout">Layout</string>
+    <string name="audit_display_graph">Graph</string>
+    <string name="audit_display_position">Position</string>
+    <string name="audit_display_size">Size</string>
+    <string name="audit_display_what">What it shows</string>
+    <string name="audit_display_popups">Pop-ups</string>
+    <string name="detail_stats_size">How big the stats\' text is.</string>
+    <string name="detail_stats_custom">Custom only</string>
+    <string name="later_stats_mode_help">Off, Simple (one line), Full (everything) or Custom (the lines you pick). The Stats overlay hotkey steps through them in game.</string>
+    <string name="later_stats_layout_help">How the stats are laid out: down the side of the picture, or in the corner.</string>
+    <string name="later_stats_graph_help">The frame times graph: a line, or bars.</string>
+    <string name="later_stats_pos_help">The corner the stats sit in. Pop-ups in the same corner move to the other side.</string>
+    <string name="later_stats_lines_help">The lines Custom shows.</string>
+    <string name="display_save_states">Save states</string>
+    <string name="display_screenshots">Screenshots</string>
+    <string name="display_reset">Reset</string>
+    <string name="display_hotkeys">Hotkey changes</string>
+    <string name="display_speed">Speed</string>
+    <string name="display_connected">Controller connected</string>
+    <string name="display_startup">Start-up notes</string>
+    <string name="display_driver">GPU driver notes</string>
+    <string name="display_unlocks">Achievement unlocks</string>
+    <string name="display_progress">Achievement progress</string>
+    <string name="display_game_banner">Game start banner</string>
+    <string name="display_always">Always shown</string>
+    <string name="display_always_count">%1$d kinds</string>
+</resources>

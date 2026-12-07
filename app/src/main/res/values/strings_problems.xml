@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="problem_why_title">Why it didn\'t start</string>
+    <string name="problem_broken_rom">The file looks damaged: it doesn\'t match any known copy of the game. Copying it again usually fixes this.</string>
+    <string name="problem_cannot_start">Joey64 couldn\'t start it.</string>
+    <string name="problem_file">File</string>
+    <string name="problem_folder">Folder</string>
+    <string name="problem_size">Size</string>
+    <string name="problem_reason">What happened</string>
+    <string name="problem_lost_folder">Can\'t reach your ROMs folder</string>
+    <string name="problem_choose_again">Choose the folder again</string>
+    <string name="problem_later">Not now</string>
+    <string name="problem_unreadable">Joey64 couldn\'t read an N64 game in the file.</string>
+    <string name="problem_refused">The emulator couldn\'t load it.</string>
+    <string name="problem_stopped">The emulator stopped while loading it.</string>
+    <string name="problem_start_title">%1$s won\'t start</string>
+    <string name="problem_lost_help">Android stopped letting Joey64 open %1$s. If the SD card was taken out, put it back. Games from that folder are greyed out until then.</string>
+</resources>

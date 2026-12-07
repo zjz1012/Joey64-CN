@@ -19,7 +19,7 @@ object NetPlayers {
     fun parse(s: String?): List<NetPlayer> = s.orEmpty().split(';').mapNotNull { e ->
         val f = e.split('|')
         val n = f.getOrNull(0)?.trim()?.toIntOrNull()?.takeIf { it in 1..4 } ?: return@mapNotNull null
-        NetPlayer(n, f.getOrNull(1)?.trim().orEmpty().ifEmpty { "Player $n" }, f.getOrNull(2)?.trim()?.toIntOrNull() ?: 0)
+        NetPlayer(n, f.getOrNull(1)?.trim().orEmpty(), f.getOrNull(2)?.trim()?.toIntOrNull() ?: 0)
     }.sortedBy { it.player }
 
     /** A ping the chip shows orange (the mockup: 18 and 24 ms green, 140 ms orange; home Wi-Fi 1-34 ms, cellular 88-165). */

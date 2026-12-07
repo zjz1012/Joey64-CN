@@ -32,6 +32,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
+import androidx.compose.ui.res.stringResource
+import com.joeysretro.joey64.R
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -408,26 +410,28 @@ private fun setupOf(e: ShEntry, ctx: PictureCtx): ShaderSetup = when (e) {
     ShEntry.Advanced -> ctx.setup
 }
 
+@Composable
 private fun entryLabel(e: ShEntry, v: VideoSettings? = null): String = when (e) {
-    ShEntry.Auto -> "Auto"
-    ShEntry.None -> "None"
-    is ShEntry.BuiltIn -> e.def.label
+    ShEntry.Auto -> stringResource(R.string.value_auto)
+    ShEntry.None -> stringResource(R.string.pad_none)
+    is ShEntry.BuiltIn -> builtInShaderLabel(e.def)
     is ShEntry.Preset -> e.p.name
-    ShEntry.Own -> v?.get(VideoKey.Shader)?.takeIf { Slang.isSlang(it) }?.let { "Your own: " + Slang.name(it) } ?: "Your own RetroArch preset"
-    ShEntry.Advanced -> "Advanced"
+    ShEntry.Own -> v?.get(VideoKey.Shader)?.takeIf { Slang.isSlang(it) }?.let { stringResource(R.string.picture_ui_shader_named, Slang.name(it)) } ?: stringResource(R.string.picture_ui_shader_own)
+    ShEntry.Advanced -> stringResource(R.string.audio_advanced)
 }
 
+@Composable
 private fun entryText(e: ShEntry, ctx: PictureCtx): String = when (e) {
-    ShEntry.Auto -> "Picks by screen: Sharp pixels when the game is drawn at Native (1x) and the screen isn't a whole number of times taller, None otherwise. ${Picture.autoLabel(ctx.autoSharp)}."
-    ShEntry.None -> "The picture scaled smoothly to the screen, with nothing added."
-    is ShEntry.BuiltIn -> e.def.detail
-    is ShEntry.Preset -> "${e.p.setup.label}, with your settings. Start: Rename or Delete."
+    ShEntry.Auto -> stringResource(R.string.picture_ui_shader_auto_help, shaderAutoLabel(ctx.autoSharp))
+    ShEntry.None -> stringResource(R.string.picture_ui_shader_none_help)
+    is ShEntry.BuiltIn -> builtInShaderDetail(e.def)
+    is ShEntry.Preset -> stringResource(R.string.picture_ui_shader_preset_help, e.p.setup.label)
     ShEntry.Own -> ctx.v[VideoKey.Shader].takeIf { Slang.isSlang(it) }?.let { v ->
         val from = Slang.folder(v.removePrefix(Slang.PREFIX).substringAfter('/', "")).ifEmpty { null }
         "RetroArch preset" + (from?.let { ", from $it" } ?: "") + ". X shows its own settings, A picks another."
-    } ?: if (slangAvailable()) "A RetroArch shader preset (.slangp) from a folder you pick, drawn by librashader."
-        else "A RetroArch shader preset (.slangp). This build doesn't have librashader, which draws them."
-    ShEntry.Advanced -> "Up to four shaders one after the other, and the size the shaders draw at."
+    } ?: if (slangAvailable()) stringResource(R.string.picture_ui_shader_own_help)
+        else stringResource(R.string.picture_ui_shader_own_disabled)
+    ShEntry.Advanced -> stringResource(R.string.picture_ui_shader_advanced_help)
 }
 
 private fun isOn(e: ShEntry, v: VideoSettings): Boolean {
@@ -482,22 +486,22 @@ private fun ShaderPopup(ctx: PictureCtx, rows: MutableMap<PicPage, String>, onPa
             }
         }) {
         Column {
-            PopupTitle("Shader", com.joeysretro.joey64.launcher.components.gameName(ctx.who))
+            PopupTitle(stringResource(R.string.picture_label_shader), com.joeysretro.joey64.launcher.components.gameName(ctx.who))
             // What's left of the card, so the description line shows on a short screen too (it was cut off on the Thor).
             Row(Modifier.weight(1f, fill = false), verticalAlignment = Alignment.Top) {
                 Column(Modifier.weight(1f).heightIn(max = 400.dp).verticalScroll(rememberScrollState())) {
                     for (e in list) {
-                        if (e is ShEntry.Preset && e == list.first { it is ShEntry.Preset }) SectionLabel("Your presets")
+                        if (e is ShEntry.Preset && e == list.first { it is ShEntry.Preset }) SectionLabel(stringResource(R.string.picture_ui_shader_saved))
                         if (e == ShEntry.Own) PopupDivider()
                         val on = isOn(e, ctx.v)
                         JoeyRow(entryLabel(e, ctx.v), Modifier.initialFocus(if (back != null) e.key == back else on || (e == ShEntry.Auto && list.none { isOn(it, ctx.v) })),
                             detail = when (e) {
-                                ShEntry.Auto -> Picture.autoLabel(ctx.autoSharp)
-                                is ShEntry.Preset -> e.p.setup.label + ", your settings"
+                                ShEntry.Auto -> shaderAutoLabel(ctx.autoSharp)
+                                is ShEntry.Preset -> stringResource(R.string.picture_ui_shader_preset_detail, e.p.setup.label)
                                 ShEntry.Own -> if (on) "RetroArch preset" else null
                                 else -> null
                             },
-                            value = when (e) { ShEntry.Own -> if (on) null else "›"; ShEntry.Advanced -> "Stack, scale  ›"; else -> null },
+                            value = when (e) { ShEntry.Own -> if (on) null else "›"; ShEntry.Advanced -> stringResource(R.string.picture_ui_shader_advanced_value); else -> null },
                             enabled = e != ShEntry.Own || slangAvailable(), sideways = true,
                             trailing = if (on && e != ShEntry.Advanced) { _ -> PickerTick() } else null,
                             onFocused = { if (it) { focused = e; rows[PicPage.Shader] = e.key } }) { pick(e, ctx, onPage) }
@@ -614,17 +618,17 @@ private fun AdvancedShaderPopup(ctx: PictureCtx, rows: MutableMap<PicPage, Strin
             }
         }) {
         Column {
-            PopupTitle("Shader, advanced", com.joeysretro.joey64.launcher.components.gameName(ctx.who))
+            PopupTitle(stringResource(R.string.picture_ui_advanced_title), com.joeysretro.joey64.launcher.components.gameName(ctx.who))
             SectionLabel("Stack, drawn in this order")
             for ((i, id) in stack.withIndex()) {
                 JoeyRow("${i + 1} · ${Shaders.of(id)?.label ?: id}", Modifier.initialFocus(i == landRow), value = "›", sideways = true,
                     onFocused = { if (it) row = i }) { onPage(PicPage.StackPick(i)) }
             }
             if (stack.size < Shaders.MAX_STACK)
-                JoeyRow("Add a shader", Modifier.initialFocus(landRow == stack.size), detail = "Up to four", value = "+", sideways = true,
+                JoeyRow(stringResource(R.string.picture_ui_add_shader), Modifier.initialFocus(landRow == stack.size), detail = stringResource(R.string.picture_ui_shader_limit), value = "+", sideways = true,
                     onFocused = { if (it) row = stack.size }) { onPage(PicPage.StackPick(-1)) }
             PopupDivider()
-            JoeyRow("Shader scale", Modifier.initialFocus(landRow == 99), detail = "The size the shaders draw at", value = Picture.SCALES.firstOrNull { it.value == setup.scale }?.label ?: "Auto",
+            JoeyRow(stringResource(R.string.picture_ui_shader_scale), Modifier.initialFocus(landRow == 99), detail = stringResource(R.string.picture_ui_scale_help), value = Picture.SCALES.firstOrNull { it.value == setup.scale }?.label ?: stringResource(R.string.value_auto),
                 sideways = true, onFocused = { if (it) row = 99 }) { onPage(PicPage.Scale) }
             Spacer(Modifier.height(6.dp))
             when {
@@ -642,12 +646,12 @@ private fun AdvancedSlangPopup(ctx: PictureCtx, onDone: () -> Unit) {
     var row by remember { mutableIntStateOf(0) }
     JoeyDialog(onDismiss = onDone, width = 520.dp, hints = listOf(Hint("B", "Close"))) {
         Column {
-            PopupTitle("Shader, advanced", com.joeysretro.joey64.launcher.components.gameName(ctx.who))
+            PopupTitle(stringResource(R.string.picture_ui_advanced_title), com.joeysretro.joey64.launcher.components.gameName(ctx.who))
             SectionLabel("Stack, drawn in this order")
-            JoeyRow("1 · ${Slang.name(ctx.setup.slang ?: "")}", Modifier.initialFocus(), detail = "Off with a RetroArch preset", enabled = false,
+            JoeyRow("1 · ${Slang.name(ctx.setup.slang ?: "")}", Modifier.initialFocus(), detail = stringResource(R.string.picture_state_preset_off), enabled = false,
                 onFocused = { if (it) row = 0 })
             PopupDivider()
-            JoeyRow("Shader scale", detail = "Off with a RetroArch preset", value = "Its own", enabled = false, onFocused = { if (it) row = 1 })
+            JoeyRow(stringResource(R.string.picture_ui_shader_scale), detail = stringResource(R.string.picture_state_preset_off), value = stringResource(R.string.picture_ui_own_scale), enabled = false, onFocused = { if (it) row = 1 })
             Spacer(Modifier.height(6.dp))
             if (row == 0) DescriptionLine("Stack", "A RetroArch preset is already its own stack of shaders. Pick a built-in shader to stack them here again.")
             else DescriptionLine("Shader scale", "A RetroArch preset sets the size each of its shaders draws at.")
@@ -685,7 +689,7 @@ private fun SavePresetPopup(setup: ShaderSetup, initial: String, onDismiss: () -
     JoeyDialog(onDismiss = onDismiss, hints = listOf(Hint("A", "Type"), Hint("Start", "Save"), Hint("B", "Cancel")), width = 500.dp,
         atTop = true, onOptions = ::save) {
         Column {
-            PopupTitle("Save as preset", "${setup.label} with your settings. Any game can pick it.")
+            PopupTitle(stringResource(R.string.picture_ui_save_preset), stringResource(R.string.picture_ui_preset_help, setup.label))
             ControllerTextField(name, { name = it }, "Name", Modifier.initialFocus().padding(horizontal = 4.dp), startTyping = true, onSubmit = ::save)
             ButtonRow(Modifier.padding(horizontal = 10.dp).padding(top = 12.dp, bottom = 2.dp)) {
                 JoeyButton("Save", primary = true, onClick = ::save)
@@ -731,17 +735,19 @@ private fun SidesPopup(ctx: PictureCtx, rows: MutableMap<PicPage, String>, onPag
     var focused by remember { mutableStateOf(back ?: v[VideoKey.Sides]) }
     JoeyDialog(onDismiss = { onPage(null) }, hints = listOf(Hint("A", "Pick"), Hint("B", "Close")), width = 760.dp) {
         Column {
-            PopupTitle("Sides of the picture", if (Picture.noSides(v, ctx.widescreenOn)) "${com.joeysretro.joey64.launcher.components.gameName(ctx.who)} · None at this shape: Widescreen or Stretch fills the screen" else com.joeysretro.joey64.launcher.components.gameName(ctx.who))
+            PopupTitle(stringResource(R.string.picture_label_sides), if (Picture.noSides(v, ctx.widescreenOn)) stringResource(R.string.picture_ui_sides_shape, com.joeysretro.joey64.launcher.components.gameName(ctx.who)) else com.joeysretro.joey64.launcher.components.gameName(ctx.who))
             Row(verticalAlignment = Alignment.Top) {
                 Column(Modifier.weight(1f)) {
                     for (ch in Picture.SIDES) {
                         val on = v[VideoKey.Sides] == ch.value && (ch.value != "image" || image != null) && (ch.value != "retroarch" || raSel.isNotEmpty())
-                        JoeyRow(ch.label, Modifier.initialFocus(if (back != null) back == ch.value else v[VideoKey.Sides] == ch.value),
-                            detail = when {
-                                ch.value == "image" && image != null -> image
-                                ch.value == "retroarch" && raSel.isNotEmpty() -> Picture.raLabel(raSel).removePrefix("RetroArch: ")
-                                else -> ch.detail
-                            },
+                        val detail = when {
+                            ch.value == "image" && image != null -> image
+                            ch.value == "retroarch" && raSel.isNotEmpty() -> Picture.raLabel(raSel).removePrefix("RetroArch: ")
+                            ch.value == "none" -> null
+                            else -> sidesChoiceDetail(ch.value)
+                        }
+                        JoeyRow(sidesChoiceLabel(ch.value), Modifier.initialFocus(if (back != null) back == ch.value else v[VideoKey.Sides] == ch.value),
+                            detail = detail,
                             value = if (ch.value == "image" || ch.value == "retroarch") "›" else null, sideways = true,
                             trailing = if (on) { _ -> PickerTick() } else null, onFocused = { if (it) { focused = ch.value; rows[PicPage.Sides] = ch.value } }) {
                             when (ch.value) {
@@ -752,7 +758,7 @@ private fun SidesPopup(ctx: PictureCtx, rows: MutableMap<PicPage, String>, onPag
                         }
                     }
                     PopupDivider()
-                    JoeyRow("Place the game", Modifier.initialFocus(back == "place"), detail = "Your own image or a RetroArch overlay", value = "›",
+                    JoeyRow(stringResource(R.string.picture_ui_place), Modifier.initialFocus(back == "place"), detail = stringResource(R.string.picture_ui_place_help), value = "›",
                         enabled = canPlace, sideways = true, onFocused = { if (it) { focused = "place"; rows[PicPage.Sides] = "place" } }) { if (canPlace) openPlace() }
                 }
                 Spacer(Modifier.width(12.dp))
@@ -763,11 +769,11 @@ private fun SidesPopup(ctx: PictureCtx, rows: MutableMap<PicPage, String>, onPag
             }
             Spacer(Modifier.height(6.dp))
             when (focused) {
-                "none" -> DescriptionLine("None", "Black beside the picture.")
-                "blur" -> DescriptionLine("Blurred game", "The sides show the game itself, blurred, so the colours carry on to the edges.")
-                "frame" -> DescriptionLine("Joey64 frame", "Navy with faint stripes, and a thin yellow edge beside the game.")
-                "image" -> DescriptionLine("Your own image", "A PNG you pick fills the screen, and the game sits in its middle at its shape, or where Place the game puts it.")
-                "retroarch" -> DescriptionLine("RetroArch overlay", "A bezel or border from a RetroArch pack, over the game. A picks one from your folder.")
+                "none" -> DescriptionLine(stringResource(R.string.pad_none), stringResource(R.string.picture_ui_sides_none_help))
+                "blur" -> DescriptionLine(sidesChoiceLabel("blur"), sidesChoiceDetail("blur"))
+                "frame" -> DescriptionLine(sidesChoiceLabel("frame"), sidesChoiceDetail("frame"))
+                "image" -> DescriptionLine(sidesChoiceLabel("image"), sidesChoiceDetail("image"))
+                "retroarch" -> DescriptionLine(sidesChoiceLabel("retroarch"), sidesChoiceDetail("retroarch"))
                 else -> DescriptionLine("Place the game", if (v[VideoKey.Sides] == "retroarch" && ctx.target == null && com.joeysretro.joey64.video.RaOverlay.isMatch(v[VideoKey.SidesRa]))
                     "With Match each game, pick a game in the chip to place it in that game's overlay."
                     else "Where the game sits in your image and how big, so a bezel made for a 4:3 hole fits.")
@@ -930,15 +936,15 @@ private fun OverlayPopup(ctx: PictureCtx, onDone: () -> Unit) {
     val opacity = v.int(VideoKey.OverlayOpacity)
     JoeyDialog(onDismiss = onDone, hints = listOf(Hint("A", "Pick"), Hint("◀▶", "Change"), Hint("B", "Close")), width = 720.dp) {
         Column {
-            PopupTitle("Overlay", com.joeysretro.joey64.launcher.components.gameName(ctx.who))
+            PopupTitle(stringResource(R.string.picture_label_overlay), com.joeysretro.joey64.launcher.components.gameName(ctx.who))
             Row(verticalAlignment = Alignment.Top) {
                 Column(Modifier.weight(1f)) {
-                    JoeyRow("Off", Modifier.initialFocus(!on), trailing = if (!on) { _ -> PickerTick() } else null,
+                    JoeyRow(stringResource(R.string.value_off), Modifier.initialFocus(!on), trailing = if (!on) { _ -> PickerTick() } else null,
                         onFocused = { if (it) row = "off" }) { ctx.set(VideoKey.Overlay, "off") }
-                    JoeyRow("Your own image", Modifier.initialFocus(on), detail = image ?: "A PNG you pick", value = "›", sideways = true,
+                    JoeyRow(stringResource(R.string.picture_ui_image), Modifier.initialFocus(on), detail = image ?: stringResource(R.string.picture_ui_image_help), value = "›", sideways = true,
                         trailing = if (on) { _ -> PickerTick() } else null, onFocused = { if (it) row = "image" }) { picker.launch(arrayOf("image/png")) }
                     PopupDivider()
-                    StepRow("Opacity", "$opacity%", Picture.OPACITY_STEPS, opacity, focused = row == "opacity", first = false, enabled = on,
+                    StepRow(stringResource(R.string.picture_ui_opacity), "$opacity%", Picture.OPACITY_STEPS, opacity, focused = row == "opacity", first = false, enabled = on,
                         onFocused = { if (it) row = "opacity" }) { ctx.set(VideoKey.OverlayOpacity, it.toString()) }
                 }
                 Spacer(Modifier.width(12.dp))
@@ -947,9 +953,9 @@ private fun OverlayPopup(ctx: PictureCtx, onDone: () -> Unit) {
             }
             Spacer(Modifier.height(6.dp))
             when (row) {
-                "off" -> DescriptionLine("Off", "No image over the game.")
-                "image" -> DescriptionLine("Your own image", "A PNG drawn over the game and its shader, such as a screen-glass, grid or scanline picture.")
-                else -> DescriptionLine("Opacity", "0% hides the image, 100% shows it fully.")
+                "off" -> DescriptionLine(stringResource(R.string.value_off), stringResource(R.string.picture_ui_overlay_off))
+                "image" -> DescriptionLine(stringResource(R.string.picture_ui_image), stringResource(R.string.picture_ui_overlay_image))
+                else -> DescriptionLine(stringResource(R.string.picture_ui_opacity), stringResource(R.string.picture_ui_opacity_help))
             }
         }
     }
@@ -1028,7 +1034,7 @@ internal fun PicturePanel(saveName: String, row: String, onChanged: () -> Unit, 
             }
         }) {
         Column(Modifier.verticalScroll(rememberScrollState())) {
-            PopupTitle("Picture", "Game settings › Video")
+            PopupTitle("Picture", stringResource(R.string.picture_ui_video_settings))
             Row(Modifier.padding(horizontal = 8.dp).padding(bottom = 4.dp)) {
                 com.joeysretro.joey64.launcher.components.PageChip("This game", null, on = !allGames, onFocused = { if (it) focused = null }) { allGames = false }
                 Spacer(Modifier.width(6.dp))
@@ -1061,18 +1067,62 @@ internal fun PicturePanel(saveName: String, row: String, onChanged: () -> Unit, 
                 }
             }
             if (canPlace)
-                JoeyRow("Place the game", Modifier.initialFocus(backTo == "place"), value = "›", sideways = true,
+                JoeyRow(stringResource(R.string.picture_ui_place), Modifier.initialFocus(backTo == "place"), value = "›", sideways = true,
                     onFocused = { if (it) { focused = null; back = "place" } }) { openPlace() }
             SectionLabel("Overlay")
             val ovOn = v[VideoKey.Overlay] == "image" && overlay != null
-            JoeyRow("Off", Modifier.initialFocus(backTo == null && row == "ov" && !ovOn), trailing = if (!ovOn) { _ -> PickerTick() } else null,
+            JoeyRow(stringResource(R.string.value_off), Modifier.initialFocus(backTo == null && row == "ov" && !ovOn), trailing = if (!ovOn) { _ -> PickerTick() } else null,
                 onFocused = { if (it) focused = null }) { ctx.set(VideoKey.Overlay, "off") }
-            JoeyRow("Your own image", Modifier.initialFocus(backTo == null && row == "ov" && ovOn), detail = overlay, value = "›", sideways = true,
+            JoeyRow(stringResource(R.string.picture_ui_image), Modifier.initialFocus(backTo == null && row == "ov" && ovOn), detail = overlay, value = "›", sideways = true,
                 trailing = if (ovOn) { _ -> PickerTick() } else null, onFocused = { if (it) focused = null }) { overlayPicker.launch(arrayOf("image/png")) }
             if (ovOn) {
                 val op = v.int(VideoKey.OverlayOpacity)
-                StepRow("Opacity", "$op%", Picture.OPACITY_STEPS, op, focused = opFocus, first = false, onFocused = { opFocus = it; if (it) focused = null }) { ctx.set(VideoKey.OverlayOpacity, it.toString()) }
+                StepRow(stringResource(R.string.picture_ui_opacity), "$op%", Picture.OPACITY_STEPS, op, focused = opFocus, first = false, onFocused = { opFocus = it; if (it) focused = null }) { ctx.set(VideoKey.OverlayOpacity, it.toString()) }
             }
         }
     }
 }
+
+@Composable
+private fun shaderAutoLabel(sharp: Boolean) =
+    stringResource(if (sharp) R.string.picture_ui_shader_auto_sharp else R.string.picture_ui_shader_auto_none)
+
+@Composable
+private fun builtInShaderLabel(def: ShaderDef): String = when (def.id) {
+    "sharp" -> stringResource(R.string.picture_ui_shader_sharp)
+    "smooth" -> stringResource(R.string.picture_ui_shader_smooth)
+    "crt_light" -> stringResource(R.string.picture_ui_shader_crt_light)
+    "crt_heavy" -> stringResource(R.string.picture_ui_shader_crt_heavy)
+    "lcd" -> stringResource(R.string.picture_ui_shader_lcd)
+    "ntsc" -> stringResource(R.string.picture_ui_shader_ntsc)
+    else -> def.label
+}
+
+@Composable
+private fun builtInShaderDetail(def: ShaderDef): String = when (def.id) {
+    "sharp" -> stringResource(R.string.picture_ui_shader_sharp_help)
+    "smooth" -> stringResource(R.string.picture_ui_shader_smooth_help)
+    "crt_light" -> stringResource(R.string.picture_ui_shader_crt_light_help)
+    "crt_heavy" -> stringResource(R.string.picture_ui_shader_crt_heavy_help)
+    "lcd" -> stringResource(R.string.picture_ui_shader_lcd_help)
+    "ntsc" -> stringResource(R.string.picture_ui_shader_ntsc_help)
+    else -> def.detail
+}
+
+@Composable
+private fun sidesChoiceLabel(value: String): String = stringResource(when (value) {
+    "blur" -> R.string.picture_ui_sides_blur
+    "frame" -> R.string.picture_ui_sides_frame
+    "image" -> R.string.picture_ui_image
+    "retroarch" -> R.string.picture_ui_sides_ra
+    else -> R.string.pad_none
+})
+
+@Composable
+private fun sidesChoiceDetail(value: String): String = stringResource(when (value) {
+    "blur" -> R.string.picture_ui_sides_blur_help
+    "frame" -> R.string.picture_ui_sides_frame_help
+    "image" -> R.string.picture_ui_sides_image_help
+    "retroarch" -> R.string.picture_ui_sides_ra_help
+    else -> R.string.picture_ui_sides_none_help
+})

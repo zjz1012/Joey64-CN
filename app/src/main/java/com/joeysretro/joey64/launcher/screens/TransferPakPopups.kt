@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
+import androidx.compose.ui.res.stringResource
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -56,13 +57,12 @@ internal fun TransferSetupPopup(gameTitle: String, setup: PlayerSetup, row: Stri
                                 onGame: () -> Unit, onSave: () -> Unit) {
     JoeyDialog(onDismiss = onDismiss, hints = listOf(Hint("A", "Change"), Hint("B", "Close")), width = 470.dp) {
         Column {
-            PopupTitle("Transfer Pak", "Pick the Game Boy game and its save for $gameTitle.")
-            JoeyRow("Game Boy game", Modifier.initialFocus(row == "game"),
-                value = (setup.gbGame?.let { GameBoyFiles.title(it.name) } ?: "None") + "  ›", onClick = onGame)
-            JoeyRow("Game Boy save", Modifier.initialFocus(row == "save"),
-                value = (setup.gbSave?.name ?: "New save") + "  ›", onClick = onSave)
-            PopupNote("Joey64 looks in your ROMs folder's gb and gbc folders. It plays a copy of the save in its own folder, " +
-                "so the original isn't changed. Takes effect when the game next starts.")
+            PopupTitle(stringResource(R.string.pad_transfer_pak), stringResource(R.string.transfer_pick, gameTitle))
+            JoeyRow(stringResource(R.string.transfer_game), Modifier.initialFocus(row == "game"),
+                value = (setup.gbGame?.let { GameBoyFiles.title(it.name) } ?: stringResource(R.string.pad_none)) + "  ›", onClick = onGame)
+            JoeyRow(stringResource(R.string.transfer_save), Modifier.initialFocus(row == "save"),
+                value = (setup.gbSave?.name ?: stringResource(R.string.transfer_new_save)) + "  ›", onClick = onSave)
+            PopupNote(stringResource(R.string.transfer_setup_help))
         }
     }
 }
@@ -136,11 +136,11 @@ internal fun GameBoyListPopup(games: Boolean, setup: PlayerSetup,
     JoeyDialog(onDismiss = onDismiss, hints = listOf(Hint("A", "Select"), Hint("B", "Close")), width = 470.dp) {
         val scroll = rememberScrollState()
         Column(Modifier.heightIn(max = 460.dp).verticalScroll(scroll)) {
-            PopupTitle(if (games) "Game Boy game" else "Game Boy save", subtitle)
-            if (found == null) PopupNote("Looking…")
-            else if (none && picker != null) JoeyRow(if (games) "Choose your Game Boy folder" else "Choose your saves folder", Modifier.initialFocus(true),
-                detail = if (games) "Your gb or gbc folder, or the ROMs folder that holds them"
-                    else "Where your Game Boy saves are, like RetroArch's saves folder") {
+            PopupTitle(if (games) stringResource(R.string.transfer_game) else stringResource(R.string.transfer_save), subtitle)
+            if (found == null) PopupNote(stringResource(R.string.transfer_searching))
+            else if (none && picker != null) JoeyRow(if (games) stringResource(R.string.transfer_game_folder) else stringResource(R.string.transfer_save_folder), Modifier.initialFocus(true),
+                detail = if (games) stringResource(R.string.transfer_game_folder_help)
+                    else stringResource(R.string.transfer_save_folder_help)) {
                 picker.launch(if (games) gamesPickerStart(context, romFolders) else SAVES_START)
             }
             for (f in list.orEmpty()) {
@@ -150,11 +150,11 @@ internal fun GameBoyListPopup(games: Boolean, setup: PlayerSetup,
                     trailing = if (on) { _ -> TickMark() } else null) { pick(f) }
             }
             if (!none) PopupDivider()
-            JoeyRow(if (games) "None" else "New save", Modifier.initialFocus(current == null && !(none && picker != null)),
-                detail = if (games) "No game in the Transfer Pak" else "A blank save for this game",
+            JoeyRow(if (games) stringResource(R.string.pad_none) else stringResource(R.string.transfer_new_save), Modifier.initialFocus(current == null && !(none && picker != null)),
+                detail = if (games) stringResource(R.string.transfer_no_game) else stringResource(R.string.transfer_blank),
                 trailing = if (current == null) { _ -> TickMark() } else null) { pick(null) }
             if (canPick) ChooseFileRow(games) { pick(it) }
-            if (gbFolders.isNotEmpty()) JoeyRow("Game Boy folders",
+            if (gbFolders.isNotEmpty()) JoeyRow(stringResource(R.string.transfer_folders),
                 value = (if (gbFolders.size == 1) placeLabel(context, gbFolders[0]) else "${gbFolders.size} folders") + "  ›", onClick = onFolders)
         }
     }
@@ -185,9 +185,9 @@ internal fun GameBoyFoldersPopup(onDismiss: () -> Unit) {
         val name = placeLabel(context, tree)
         JoeyDialog(onDismiss = { removing = null }, hints = listOf(Hint("A", "Select"), Hint("B", "Close")), width = 470.dp) {
             Column {
-                PopupTitle("Remove $name?", "Joey64 stops looking there for Game Boy games and saves. Nothing in it is deleted.")
-                JoeyRow("Keep it", Modifier.initialFocus(true)) { removing = null }
-                JoeyRow("Remove") {
+                PopupTitle(stringResource(R.string.transfer_remove_named, name), stringResource(R.string.transfer_remove_help))
+                JoeyRow(stringResource(R.string.transfer_keep), Modifier.initialFocus(true)) { removing = null }
+                JoeyRow(stringResource(R.string.transfer_remove)) {
                     removing = null
                     scope.launch {
                         store.removeGbFolder(tree)
@@ -203,11 +203,11 @@ internal fun GameBoyFoldersPopup(onDismiss: () -> Unit) {
     }
     JoeyDialog(onDismiss = onDismiss, hints = listOf(Hint("A", "Select"), Hint("B", "Close")), width = 470.dp) {
         Column {
-            PopupTitle("Game Boy folders", "Where Joey64 looks for Game Boy games and saves.")
+            PopupTitle(stringResource(R.string.transfer_folders), stringResource(R.string.transfer_folder_help))
             folders?.forEachIndexed { i, tree ->
                 JoeyRow(placeLabel(context, tree), Modifier.initialFocus(i == 0), detail = placeDetail(places[tree])) { removing = tree }
             }
-            if (picker != null) JoeyRow("Add a folder", Modifier.initialFocus(folders?.isEmpty() == true)) { picker.launch(gamesPickerStart(context, romFolders)) }
+            if (picker != null) JoeyRow(stringResource(R.string.transfer_add_folder), Modifier.initialFocus(folders?.isEmpty() == true)) { picker.launch(gamesPickerStart(context, romFolders)) }
         }
     }
 }
@@ -308,5 +308,5 @@ private fun ChooseFileRow(games: Boolean, onPicked: (GameBoyFiles.Found) -> Unit
         catch (e: Exception) { JLog.w("Joey64GameBoy", "no lasting permission for $name: $e") }
         onPicked(GameBoyFiles.Found(uri.toString(), name))
     }
-    JoeyRow("Choose a file", detail = wrong?.let { "$it isn't a Game Boy ${if (games) "game" else "save"}." }, detailWarn = true) { picker.launch(arrayOf("*/*")) }
+    JoeyRow(stringResource(R.string.transfer_choose_file), detail = wrong?.let { stringResource(if (games) R.string.transfer_wrong_game else R.string.transfer_wrong_save, it) }, detailWarn = true) { picker.launch(arrayOf("*/*")) }
 }

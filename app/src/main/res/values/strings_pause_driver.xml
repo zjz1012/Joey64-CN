@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pause_gpu_speed">Trying a faster driver</string>
+    <string name="pause_gpu_try">Getting parallel-RDP going on this device</string>
+    <string name="pause_gpu_none">parallel-RDP can\'t run on this device yet</string>
+    <string name="pause_gpu_speed_body">%1$s didn\'t start. Going back to %2$s…</string>
+    <string name="pause_gpu_try_again">%1$s didn\'t start either. Restarting with %2$s…</string>
+    <string name="pause_gpu_try_body">parallel-RDP didn\'t start with %1$s. Restarting with %2$s…</string>
+    <string name="pause_gpu_fallback">None of the drivers got a picture from it. Starting with %1$s, which runs most games well.</string>
+    <string name="pause_gpu_report">A report of what happened goes with your next report, so we can look at it.</string>
+    <string name="pause_gpu_start">Start with GLideN64</string>
+    <string name="pause_gpu_send">Send what happened, then start</string>
+</resources>

@@ -1,0 +1,78 @@
+<resources>
+    <!-- Shared import -->
+    <string name="import_looking">正在查找存档和即时存档</string>
+    <string name="import_found">找到 %1$s</string>
+    <string name="import_copying">正在复制 %1$s</string>
+    <string name="import_copy_to_joey64">复制到 Joey64</string>
+    <string name="import_choose_another">选择其他文件夹</string>
+    <string name="import_nothing_copied">未复制任何内容</string>
+    <string name="import_kept_own">Joey64 保留了原有的存档和即时存档。</string>
+    <string name="import_later_hint">您也可以稍后在“设置 › 存档”中操作。</string>
+    <string name="import_back">返回</string>
+    <string name="import_next">下一步</string>
+    <string name="import_done">完成</string>
+    <string name="import_skip">跳过</string>
+    <string name="import_continue">继续</string>
+
+    <!-- FzImportScreen -->
+    <string name="fz_offer_title">从 M64Plus FZ 复制存档</string>
+    <string name="fz_offer_where">请选择 M64Plus FZ 存放游戏数据的文件夹（对应其“设置 › 数据 › 外部游戏数据位置”）。如果数据保存在应用内部，请先导出（工具 › 导入/导出数据 › 导出游戏数据），再选择导出目标文件夹。</string>
+    <string name="fz_copies_only">仅执行复制，不会修改 M64Plus FZ 的原始文件。</string>
+    <string name="fz_none_in_folder">该文件夹中未找到 M64Plus FZ 存档</string>
+    <string name="fz_none_in_library">这些游戏都不在您的游戏库中</string>
+    <string name="fz_none_in_folder_body">请选择包含 FZ 游戏子文件夹的目录，名称形如“Banjo-Kazooie (U) B29599651A13F681C9923D69354BF4A3”。</string>
+    <string name="fz_none_in_library_body">M64Plus FZ 中有 %1$s 的存档，但您的游戏库中没有对应的 ROM 版本。</string>
+    <string name="fz_for_games">来自 M64Plus FZ 文件夹，对应%1$s：</string>
+    <plurals name="fz_games_count">
+        <item quantity="other">您的 %1$d 个游戏</item>
+    </plurals>
+    <string name="fz_done_title">已从 M64Plus FZ 复制</string>
+    <string name="fz_done_in_joey64_one">%1$s 已复制到 Joey64。</string>
+    <string name="fz_done_in_joey64_other">%1$s 已复制到 Joey64。</string>
+    <string name="fz_done_kept_count"> 另有 %1$d 项保留了 Joey64 原有文件。</string>
+    <plurals name="fz_done_failed">
+        <item quantity="other"> %1$d 个文件复制失败，M64Plus FZ 中仍保留着它们。</item>
+    </plurals>
+    <string name="fz_also_retroarch">同时从 RetroArch 导入</string>
+    <string name="fz_item_save">存档</string>
+    <plurals name="fz_item_states">
+        <item quantity="other">%1$d 个即时存档</item>
+    </plurals>
+    <string name="fz_more_games">以及另外 %1$d 个游戏</string>
+    <string name="fz_not_in_library_line">不在游戏库中，已跳过：%1$s</string>
+    <string name="fz_kept_how">如需改用 M64Plus FZ 的文件，请重新运行导入并选择“使用 M64Plus FZ 的文件”。</string>
+    <string name="fz_use_save">使用 M64Plus FZ 的存档</string>
+    <string name="fz_use_state">使用 M64Plus FZ 的即时存档</string>
+
+    <!-- ImportScreen (RetroArch) -->
+    <string name="ra_import_both_title">从其他模拟器复制存档？</string>
+    <string name="ra_import_both_body">Joey64 可以从 RetroArch 或 M64Plus FZ 复制您的 N64 存档和即时存档，方便您接着上次的进度游玩。</string>
+    <string name="ra_import_from_ra">从 RetroArch 导入</string>
+    <string name="ra_import_from_fz">从 M64Plus FZ 导入</string>
+    <string name="ra_import_title">从 RetroArch 复制存档？</string>
+    <string name="ra_import_body">Joey64 可以从 RetroArch 复制您的 N64 存档和即时存档，让游戏接着上次的进度继续。不会修改 RetroArch 的原始文件。</string>
+    <string name="ra_import_choose_folder">选择 RetroArch 文件夹</string>
+    <string name="ra_import_kind_saves">存档</string>
+    <string name="ra_import_kind_states">即时存档</string>
+    <string name="ra_import_is_sub_folder">这是 RetroArch 的%1$s文件夹</string>
+    <string name="ra_import_inside_sub_folder">此文件夹位于 RetroArch 的%1$s文件夹内</string>
+    <string name="ra_import_pick_root_body">请改选包含存档和即时存档的 RetroArch 根目录，以便一并复制您的%1$s。</string>
+    <string name="ra_import_use_this_folder">使用此文件夹</string>
+    <string name="ra_import_none_found">未找到 N64 存档或即时存档</string>
+    <string name="ra_import_copies_only">仅执行复制，不会修改 RetroArch 的原始文件。</string>
+    <string name="ra_import_copied">已复制 %1$s</string>
+    <plurals name="ra_import_failed">
+        <item quantity="other">%1$d 个文件复制失败，RetroArch 中仍保留着它们。</item>
+    </plurals>
+    <string name="ra_import_done_body">现在可以在 Joey64 中接着这些存档继续游玩。</string>
+    <string name="ra_import_also_fz">同时从 M64Plus FZ 导入</string>
+
+    <!-- LicencesPopups & ControllerDiagram -->
+    <string name="oss_title">开源许可</string>
+    <string name="oss_subtitle">选择一项以查看其许可协议与版权声明。</string>
+    <string name="oss_group_emulator">模拟器</string>
+    <string name="oss_group_app">应用</string>
+    <string name="oss_group_data">数据</string>
+    <string name="controller_diagram_title">玩家 %1$d · %2$s</string>
+    <string name="controller_diagram_sub">N64 按键及其映射按键。“未设置”表示尚未映射</string>
+</resources>

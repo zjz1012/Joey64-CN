@@ -1040,7 +1040,7 @@ class LibraryModel(app: Application, private val saved: SavedStateHandle) : Andr
 
     /** The options' Game settings value: "3 changed" or "Global"; null when the game has no readable file. */
     suspend fun gameSettingsLabel(game: LibraryGame): String? = withContext(Dispatchers.IO) {
-        launcher.saveNameFor(game)?.let { com.joeysretro.joey64.launcher.gamesettings.GameSettingsModel(getApplication<Application>()).summary(it).label }
+        launcher.saveNameFor(game)?.let { com.joeysretro.joey64.launcher.gamesettings.GameSettingsModel(getApplication<Application>()).summary(it).displayLabel(getApplication<Application>()) }
     }
 
     private val _achievementsFor = MutableStateFlow<com.joeysretro.joey64.launcher.screens.AchievementsGame?>(null)

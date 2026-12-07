@@ -1,0 +1,153 @@
+<resources>
+    <!-- VoicePopups -->
+    <string name="voice_title">与皮卡丘对话</string>
+    <string name="voice_ask_body">《你好，皮卡丘！》需要通过麦克风听取语音。Joey64 需要下载 %1$s 语音模型（%2$d MB，仅需下载一次）。完成后可离线使用，语音内容不会上传到设备之外。</string>
+    <string name="voice_download_and_play">下载并开始游戏 · %1$d MB</string>
+    <string name="voice_play_without">不使用语音直接游玩</string>
+    <string name="voice_downloading_body">正在下载 %1$s 语音模型，完成后将自动开始游戏。</string>
+    <string name="voice_model_label">%1$s 语音模型</string>
+    <string name="voice_progress_mb">%1$d / %2$d MB</string>
+    <string name="voice_failed_title">无法下载语音模型</string>
+    <string name="voice_try_again">重试</string>
+
+    <!-- UpdatePopups -->
+    <string name="update_available_title">发现新版本</string>
+    <string name="update_testing_tag">测试版</string>
+    <string name="update_available_testing_body">Joey64 %1$s 已就绪（当前版本 %2$s）。测试版会优先获得修复，但也可能存在新问题；您的存档和设置都会保留。</string>
+    <string name="update_available_body_size">Joey64 %1$s 已就绪（当前版本 %2$s），大小约 %3$s MB；您的游戏、存档和设置都会保留。</string>
+    <string name="update_available_body">Joey64 %1$s 已就绪（当前版本 %2$s）；您的游戏、存档和设置都会保留。</string>
+    <string name="update_whats_new">%1$s 更新内容</string>
+    <string name="update_action">立即更新</string>
+    <string name="update_downloading_title">正在更新 Joey64</string>
+    <string name="update_downloading_body">正在下载 %1$s，完成后 Android 会提示您确认安装。</string>
+    <string name="update_permission_title">允许 Joey64 安装更新</string>
+    <string name="update_permission_source">允许来自此来源的应用</string>
+    <string name="update_permission_body">Android 仅询问一次。请在下一界面开启“%1$s”，然后返回即可自动安装更新。</string>
+    <string name="update_open_android_settings">打开 Android 设置</string>
+    <string name="update_not_now">暂不</string>
+    <string name="update_failed_title">无法下载更新</string>
+    <string name="update_failed_dropped">连接在 %1$s / %2$s MB 处中断。未做任何更改，您仍在使用 %3$s。</string>
+    <string name="update_failed_not_started">下载未能开始。未做任何更改，您仍在使用 %1$s。</string>
+
+    <!-- NewControllerPopup -->
+    <string name="new_pad_seen_prompt">这次要分配给哪位玩家？</string>
+    <string name="new_pad_layout_known">自动映射已识别：%1$s。要分配给哪位玩家？</string>
+    <string name="new_pad_layout_default">按键已按物理位置映射。要分配给哪位玩家？</string>
+    <string name="new_pad_section_all">适用于所有手柄</string>
+    <string name="new_pad_when_connects">手柄连接时</string>
+    <string name="new_pad_built_in">内置按键</string>
+    <string name="new_pad_built_in_detail">当外接手柄接管该玩家时</string>
+
+    <!-- HardcorePopups -->
+    <string name="hardcore_play_state_title">从这个即时存档开始？</string>
+    <string name="hardcore_play_state_body">硬核模式不允许读取即时存档。%1$s</string>
+    <string name="hardcore_play_casual">以普通模式从此处开始</string>
+    <string name="hardcore_play_casual_detail">仅限本次游玩；下次仍保持硬核模式。</string>
+    <string name="hardcore_start_fresh">以硬核模式重新开始</string>
+    <string name="hardcore_start_fresh_detail">从开机画面开始；游戏内存档仍会正常加载。</string>
+
+    <!-- BiosPopups -->
+    <string name="bios_missing_folder">该文件夹中未找到 64DD BIOS</string>
+    <string name="bios_choose_again">重新选择</string>
+    <string name="bios_needed_title">此游戏需要 64DD BIOS</string>
+    <string name="bios_needed_body">64DD 磁盘游戏需要通过 64DD BIOS 启动。请选择包含日版 v1.2 文件的文件夹，Joey64 会保存一份副本。</string>
+    <string name="bios_choose_folder">选择文件夹</string>
+    <string name="cart_missing_folder">该文件夹中未找到 %1$s</string>
+    <string name="cart_needed_title">此磁盘需要 %1$s</string>
+    <string name="cart_needed_body">%1$s 需要配合 %2$s 卡带运行。请选择包含该卡带的文件夹，Joey64 会将其添加到游戏库。</string>
+
+    <!-- DriverPopups -->
+    <string name="driver_field_from">来源</string>
+    <string name="driver_field_file">驱动文件</string>
+    <string name="driver_field_version">版本</string>
+    <string name="driver_field_needs">系统要求</string>
+    <string name="driver_field_added">添加日期</string>
+    <string name="driver_use_it">使用此驱动</string>
+    <string name="driver_use_it_detail">下次启动时生效，并与其他驱动一样经过兼容测试</string>
+    <string name="driver_remove">移除</string>
+    <string name="driver_remove_detail">删除 Joey64 中的副本 · 使用它的游戏将恢复为自动</string>
+    <string name="driver_invalid_title">该文件不是 GPU 驱动</string>
+    <string name="driver_pick_another">选择其他文件</string>
+    <string name="driver_pick_another_detail">重新打开文件选择器</string>
+    <string name="driver_close">关闭</string>
+    <string name="driver_close_detail">返回 GPU 驱动列表</string>
+
+    <!-- TvPopups -->
+    <string name="tv_connect_controller_title">请连接手柄</string>
+    <string name="tv_connect_controller_body">N64 游戏需要手柄游玩。请在电视的蓝牙设置中配对手柄，连接后 %1$s 会立即启动。</string>
+    <string name="tv_bluetooth_settings">蓝牙设置</string>
+    <string name="tv_bluetooth_settings_detail">打开电视设置以配对手柄。</string>
+
+    <!-- ReportsPopups -->
+    <string name="reports_whats_sent_title">发送内容说明</string>
+    <string name="reports_send_title">发送报告</string>
+    <string name="reports_send_sub">帮助为各设备匹配最佳驱动与设置、补全缺失封面并修复崩溃问题。</string>
+    <string name="reports_off_detail">Joey64 不会发送任何数据。</string>
+    <string name="reports_on_detail">最多每天一次，在打开游戏库时发送</string>
+    <string name="reports_send_now">立即发送</string>
+    <string name="reports_sending">正在发送…</string>
+    <string name="reports_turn_on_first">请先开启发送报告。</string>
+    <string name="reports_last_sent">上次发送：%1$s</string>
+    <string name="reports_nothing_sent">尚未发送过</string>
+    <string name="reports_rest_tomorrow">其余内容将在明天发送。</string>
+    <string name="reports_try_minute">请一分钟后再试。</string>
+    <string name="reports_outcome_sent">已发送</string>
+    <string name="reports_outcome_none">没有可发送的内容</string>
+    <string name="reports_outcome_failed">发送失败，无网络连接</string>
+    <string name="reports_outcome_day_limit">今日发送次数已达上限</string>
+    <string name="reports_outcome_slow_down">发送过于频繁</string>
+    <string name="reports_outcome_already">正在发送中</string>
+    <string name="reports_id_title">报告 ID</string>
+    <string name="reports_id_made">已生成新 ID</string>
+    <string name="reports_id_reset">重置  ›</string>
+    <string name="reports_id_detail">一串随机编号，不关联您的个人身份或设备</string>
+    <string name="reports_ask_title">帮助改进 Joey64？</string>
+    <string name="reports_ask_body">是否允许发送游戏运行情况、缺失封面与崩溃报告？不包含个人隐私信息，您随时可在“设置 › 关于”中关闭。</string>
+    <string name="reports_no_thanks">不了，谢谢</string>
+
+    <!-- StateRequestPopup -->
+    <string name="state_req_title">能否发送一份即时存档给我们？</string>
+    <string name="state_req_sub">来自您刚游玩的《%1$s》</string>
+    <string name="state_req_yes">好的，发送</string>
+    <string name="state_req_yes_detail">约 2 MB，在后台静默上传</string>
+    <string name="state_req_no_detail">下次游玩后可能会再次询问。</string>
+    <string name="state_req_not_game">不再询问此游戏</string>
+    <string name="state_req_never">不再询问</string>
+    <string name="state_req_never_detail">适用于所有游戏</string>
+    <string name="state_req_why_problem">%1$s。您的实战即时存档有助于我们排查原因。</string>
+    <string name="state_req_why_60">我们正在为这款游戏制作 60 帧补丁，需要一份实际游玩的即时存档用于测试。</string>
+    <string name="state_req_why_compat">我们尚未确认这款游戏在开场之后的运行情况，您的即时存档能帮助我们验证兼容性。</string>
+    <string name="state_req_why_widescreen">我们正在为这款游戏制作宽屏补丁，需要一份实际游玩的即时存档用于测试。</string>
+    <string name="state_req_why_other">我们正在改进这款游戏的兼容表现，需要一份实际游玩的即时存档用于测试。</string>
+    <plurals name="state_req_from_min">
+        <item quantity="other">本次游玩第 %1$d 分钟时的即时存档</item>
+    </plurals>
+    <string name="state_req_panel_no">不会发送任何内容。如果您再次游玩此游戏满 3 分钟，我们可能会再询问一次。</string>
+    <string name="state_req_panel_not_game">不会发送任何内容，且 Joey64 不会再询问《%1$s》。其他游戏仍可能询问。</string>
+    <string name="state_req_panel_never">不会发送任何内容，且 Joey64 不会再询问任何游戏的即时存档。您可随时在“设置 › 关于 › 请求即时存档”中重新开启。</string>
+    <string name="state_req_sent_heading">发送内容</string>
+    <string name="state_req_sent_save">此游戏的游戏内存档</string>
+    <string name="state_req_sent_version">Joey64 版本号。不包含姓名、账号或设备信息</string>
+    <string name="state_req_help_with">帮助 Joey64 改进《%1$s》</string>
+
+    <!-- GamePickers -->
+    <string name="game_picker_remove_title">移除此游戏的%1$s设置？</string>
+    <plurals name="game_picker_remove_body">
+        <item quantity="other">将清除 %1$s 的 %2$d 项更改，并恢复使用全局设置。</item>
+    </plurals>
+    <string name="game_picker_keep_them">保留</string>
+    <string name="game_picker_global_detail">适用于所有未单独设置的游戏</string>
+    <plurals name="game_picker_changes">
+        <item quantity="other">%1$d 项更改</item>
+    </plurals>
+    <string name="game_picker_pick">选择游戏</string>
+    <string name="game_picker_cant_read">%1$s：无法访问其 ROM 文件夹。</string>
+    <string name="game_picker_reading">正在读取游戏库</string>
+    <string name="game_picker_empty">游戏库中还没有游戏。</string>
+    <string name="game_picker_chosen_cd">已选中</string>
+
+    <!-- SavesTabs & FzAgainPopup -->
+    <string name="saves_tab_screenshots_none">截图 · 无</string>
+    <string name="fz_again_title">从 M64Plus FZ 复制剩余内容？</string>
+    <string name="fz_again_choose">选择 FZ 文件夹</string>
+</resources>

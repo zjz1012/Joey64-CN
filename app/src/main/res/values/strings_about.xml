@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="about_ask">Ask for save states</string>
+    <string name="about_license">Licence</string>
+    <string name="about_free">Joey64 is free software</string>
+    <string name="about_gpl">GPL 3.0 or later ›</string>
+    <string name="about_source">Source code</string>
+    <string name="about_credits">Credits</string>
+    <string name="about_oss">Open-source licences</string>
+    <string name="about_art">Box art</string>
+    <string name="about_games">Game list</string>
+    <string name="about_cheats">Cheats</string>
+    <string name="about_controllers">Controllers</string>
+    <string name="about_copied">Copied</string>
+    <string name="about_renderer_help">What draws the games on this device, picked when a game starts.</string>
+    <string name="about_reports_help">Off: Joey64 sends nothing. On: how games run on this device, games with no cover, and crashes, to help make Joey64 better.</string>
+    <string name="about_ask_help">On: after you play a game we need a save state of, Joey64 may ask whether to send one. Off: it never asks.</string>
+    <string name="about_license_help">Under the GNU General Public License 3.0 or later: use it, share it, change it. Select to read it.</string>
+    <string name="about_oss_help">The projects Joey64 is built from, and the licence each one is under.</string>
+    <string name="about_art_help">Covers come from ScreenScraper (screenscraper.fr), downloaded once per game. A hack without a cover of its own gets the original game\'s.</string>
+    <string name="about_games_help">Game names from No-Intro\'s lists, through libretro-database.</string>
+    <string name="about_cheats_help">From Project64, Rosalie\'s Mupen GUI, M64Plus FZ (retroben\'s codes) and libretro-database, each under its own licence.</string>
+    <string name="about_controls_help">Auto map\'s controller table is built from SDL_GameControllerDB and RetroArch\'s joypad autoconfig.</string>
+    <string name="about_logs_help">Puts the logs of the last times Joey64 ran in one zip and opens Android\'s share sheet, to send with a bug report.</string>
+    <string name="about_copy_help">Copies the version, core, renderer and device, for a bug report.</string>
+    <string name="about_checking">Checking</string>
+    <string name="about_current">Up to date</string>
+    <string name="about_never_checked">Not checked yet</string>
+    <string name="about_just_checked">Checked just now</string>
+    <string name="about_contacting">Asking GitHub for the newest build.</string>
+    <string name="about_testing_help">Testing builds are on for this device: pre-releases are offered too.</string>
+    <string name="about_check_schedule">Also checked when Joey64 starts, and every 15 minutes in the library.</string>
+    <string name="about_github">joey64 on GitHub ›</string>
+    <string name="about_new">What\'s new in %1$s</string>
+    <string name="about_core_help">The emulator core this build runs: %1$s.</string>
+    <string name="about_source_help">The code this build is made from: %1$s, and its emulator core: %2$s.</string>
+    <string name="about_current_test">You have the newest build, %1$s. Testing builds are on for this device: pre-releases are offered too.</string>
+    <string name="about_current_public">You have the newest public build, %1$s. Checked just now.</string>
+    <string name="about_testing_status">%1$s · Testing builds on</string>
+    <string name="about_more">%1$s ›</string>
+    <plurals name="about_log_sessions">
+        <item quantity="one">%1$d session ›</item>
+        <item quantity="other">%1$d sessions ›</item>
+    </plurals>
+    <plurals name="about_checked_minutes">
+        <item quantity="one">Checked %1$d minute ago</item>
+        <item quantity="other">Checked %1$d minutes ago</item>
+    </plurals>
+    <plurals name="about_checked_hours">
+        <item quantity="one">Checked %1$d hour ago</item>
+        <item quantity="other">Checked %1$d hours ago</item>
+    </plurals>
+    <plurals name="about_checked_days">
+        <item quantity="one">Checked %1$d day ago</item>
+        <item quantity="other">Checked %1$d days ago</item>
+    </plurals>
+    <plurals name="about_enable_testing">
+        <item quantity="one">%1$s · %2$d more tap to enable testing builds</item>
+        <item quantity="other">%1$s · %2$d more taps to enable testing builds</item>
+    </plurals>
+    <plurals name="about_disable_testing">
+        <item quantity="one">%1$s · %2$d more tap to disable testing builds</item>
+        <item quantity="other">%1$s · %2$d more taps to disable testing builds</item>
+    </plurals>
+    <string name="settings_global_help">These settings are for every game. Pick a game to give it its own.</string>
+    <string name="about_renderer_after_play">After the first game</string>
+</resources>
