@@ -5,8 +5,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
+import com.joeysretro.joey64.R
 import com.joeysretro.joey64.launcher.components.Hint
 import com.joeysretro.joey64.launcher.components.JoeyDialog
 import com.joeysretro.joey64.launcher.components.JoeyOption
@@ -28,12 +30,12 @@ fun FzAgainPopup(lastImport: Long, onAnswer: (Boolean) -> Unit) {
     val c = JoeyTheme.colors
     JoeyDialog(onDismiss = { onAnswer(false) }, hints = listOf(Hint("A", "Select"), Hint("B", "Not now")), width = 470.dp) {
         Column {
-            PopupTitle("Copy the rest from M64Plus FZ?")
+            PopupTitle(stringResource(R.string.fz_again_title))
             PromptText(AnnotatedString(ImportText.fzAgain(ImportText.day(lastImport, ZoneId.systemDefault()))))
             Text(ImportText.FZ_AGAIN_LATER, style = JoeyTheme.type.small, color = c.textDim,
                 modifier = Modifier.padding(start = 2.dp, top = 2.dp, bottom = 8.dp))
-            JoeyOption("Choose FZ folder", modifier = Modifier.initialFocus()) { onAnswer(true) }
-            JoeyOption("Not now") { onAnswer(false) }
+            JoeyOption(stringResource(R.string.fz_again_choose), modifier = Modifier.initialFocus()) { onAnswer(true) }
+            JoeyOption(stringResource(R.string.update_not_now)) { onAnswer(false) }
         }
     }
 }

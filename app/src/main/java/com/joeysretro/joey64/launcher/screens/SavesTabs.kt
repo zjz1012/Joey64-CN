@@ -6,6 +6,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import com.joeysretro.joey64.R
 import com.joeysretro.joey64.launcher.components.Hint
 import com.joeysretro.joey64.launcher.controls.Control
 import com.joeysretro.joey64.launcher.controls.ControlBus
@@ -51,8 +53,14 @@ fun SavesTabsHost(g: SavesGame, on: Int, onTab: (Int) -> Unit, onHints: (List<Hi
     }
     androidx.compose.runtime.CompositionLocalProvider(com.joeysretro.joey64.launcher.components.LocalTabsTakePageKeys provides true) {
         content(hints) {
-            SettingsTabs(listOf("Saves", if (shots == null || count > 0) "Screenshots" else "Screenshots · None"), on,
-                counts = listOf(null, count.takeIf { it > 0 })) { go(it) }
+            SettingsTabs(
+                listOf(
+                    stringResource(R.string.settings_tab_saves),
+                    if (shots == null || count > 0) stringResource(R.string.screenshots_title) else stringResource(R.string.saves_tab_screenshots_none),
+                ),
+                on,
+                counts = listOf(null, count.takeIf { it > 0 }),
+            ) { go(it) }
         }
     }
 }

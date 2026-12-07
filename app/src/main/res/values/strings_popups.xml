@@ -77,4 +77,80 @@
     <string name="tv_connect_controller_body">N64 games need a controller. Pair one in the TV\'s Bluetooth settings, and %1$s starts as soon as it connects.</string>
     <string name="tv_bluetooth_settings">Bluetooth settings</string>
     <string name="tv_bluetooth_settings_detail">Opens the TV\'s settings to pair a controller.</string>
+
+    <!-- ReportsPopups -->
+    <string name="reports_whats_sent_title">What\'s sent</string>
+    <string name="reports_send_title">Send reports</string>
+    <string name="reports_send_sub">Helps find the best driver and settings for each device, the games that need box art, and crashes to fix.</string>
+    <string name="reports_off_detail">Joey64 sends nothing.</string>
+    <string name="reports_on_detail">At most once a day, when the library opens</string>
+    <string name="reports_send_now">Send now</string>
+    <string name="reports_sending">Sending…</string>
+    <string name="reports_turn_on_first">Turn reports on first.</string>
+    <string name="reports_last_sent">Last sent %1$s</string>
+    <string name="reports_nothing_sent">Nothing sent yet</string>
+    <string name="reports_rest_tomorrow">The rest go tomorrow.</string>
+    <string name="reports_try_minute">Try again in a minute.</string>
+    <string name="reports_outcome_sent">Sent</string>
+    <string name="reports_outcome_none">Nothing to send</string>
+    <string name="reports_outcome_failed">Couldn\'t send, no internet</string>
+    <string name="reports_outcome_day_limit">Sent enough for today</string>
+    <string name="reports_outcome_slow_down">Sending too often</string>
+    <string name="reports_outcome_already">Already sending</string>
+    <string name="reports_id_title">Report ID</string>
+    <string name="reports_id_made">New ID made</string>
+    <string name="reports_id_reset">Reset  ›</string>
+    <string name="reports_id_detail">A random number, not tied to you or this device</string>
+    <string name="reports_ask_title">Help make Joey64 better?</string>
+    <string name="reports_ask_body">Send reports on how games run on this device, games without box art, and crashes? Nothing about you, and you can turn it off any time in Settings › About.</string>
+    <string name="reports_no_thanks">No thanks</string>
+
+    <!-- StateRequestPopup -->
+    <string name="state_req_title">Can you send us a save state?</string>
+    <string name="state_req_sub">For %1$s, the game you just played</string>
+    <string name="state_req_yes">Yes, send it</string>
+    <string name="state_req_yes_detail">About 2 MB, in the background</string>
+    <string name="state_req_no_detail">We may ask after another play.</string>
+    <string name="state_req_not_game">Don\'t ask for this game</string>
+    <string name="state_req_never">Don\'t ask again</string>
+    <string name="state_req_never_detail">For any game</string>
+    <string name="state_req_why_problem">%1$s. A save state from your play helps us find the cause.</string>
+    <string name="state_req_why_60">We\'re making a 60 fps code for this game and need a save state from real play to test it on.</string>
+    <string name="state_req_why_compat">We haven\'t seen this game past its start yet. A save state from real play helps us check it runs right.</string>
+    <string name="state_req_why_widescreen">We\'re making a widescreen code for this game and need a save state from real play to test it on.</string>
+    <string name="state_req_why_other">We\'re working on this game and need a save state from real play to test it on.</string>
+    <plurals name="state_req_from_min">
+        <item quantity="one">A save state from %1$d minute into this play</item>
+        <item quantity="other">A save state from %1$d minutes into this play</item>
+    </plurals>
+    <string name="state_req_panel_no">Nothing is sent. If you play this game again for 3 minutes or more, we may ask once more.</string>
+    <string name="state_req_panel_not_game">Nothing is sent, and Joey64 won\'t ask about %1$s again. Other games may still ask.</string>
+    <string name="state_req_panel_never">Nothing is sent, and Joey64 won\'t ask for a save state of any game again. You can turn it back on in Settings › About › Ask for save states.</string>
+    <string name="state_req_sent_heading">WHAT\'S SENT</string>
+    <string name="state_req_sent_save">Your in-game save for this game</string>
+    <string name="state_req_sent_version">The Joey64 version. No name, account or device details</string>
+    <string name="state_req_help_with">Help Joey64 with %1$s</string>
+
+    <!-- GamePickers -->
+    <string name="game_picker_remove_title">Remove the game\'s %1$s settings?</string>
+    <plurals name="game_picker_remove_body">
+        <item quantity="one">%1$s\'s %2$d change goes, and it uses global again.</item>
+        <item quantity="other">%1$s\'s %2$d changes go, and it uses global again.</item>
+    </plurals>
+    <string name="game_picker_keep_them">Keep them</string>
+    <string name="game_picker_global_detail">Every game without its own</string>
+    <plurals name="game_picker_changes">
+        <item quantity="one">%1$d change</item>
+        <item quantity="other">%1$d changes</item>
+    </plurals>
+    <string name="game_picker_pick">Pick a game</string>
+    <string name="game_picker_cant_read">%1$s: its ROMs folder can\'t be reached.</string>
+    <string name="game_picker_reading">Reading the library</string>
+    <string name="game_picker_empty">The library has no games yet.</string>
+    <string name="game_picker_chosen_cd">Chosen</string>
+
+    <!-- SavesTabs & FzAgainPopup -->
+    <string name="saves_tab_screenshots_none">Screenshots · None</string>
+    <string name="fz_again_title">Copy the rest from M64Plus FZ?</string>
+    <string name="fz_again_choose">Choose FZ folder</string>
 </resources>

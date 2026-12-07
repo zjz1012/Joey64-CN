@@ -8,8 +8,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
+import com.joeysretro.joey64.R
 import com.joeysretro.joey64.launcher.components.Hint
 import com.joeysretro.joey64.launcher.components.JoeyDialog
 import com.joeysretro.joey64.launcher.components.JoeyOption
@@ -61,7 +63,7 @@ Crashes
 Never sent: your name, accounts or RetroAchievements sign-in, folders, ROMs, saves, location. The server sees your IP address to stop floods. It keeps only a scrambled part of it, for one day."""
 
 @Composable
-fun WhatsSentPopup(onDismiss: () -> Unit) = TextBoxPopup("What's sent", null, whatsSent(com.joeysretro.joey64.BuildConfig.VERSION_NAME), onDismiss)
+fun WhatsSentPopup(onDismiss: () -> Unit) = TextBoxPopup(stringResource(R.string.reports_whats_sent_title), null, whatsSent(com.joeysretro.joey64.BuildConfig.VERSION_NAME), onDismiss)
 
 /** [WHATS_SENT], and in a testing build (ReportSender sends every session's log there) the line that says so. */
 internal fun whatsSent(version: String): String =
@@ -78,10 +80,10 @@ fun SendReportsPopup(on: Boolean, onDismiss: () -> Unit, onSet: (Boolean) -> Uni
     if (whatsSent) { WhatsSentPopup { whatsSent = false; fromSent = true }; return }
     JoeyDialog(onDismiss = onDismiss, hints = listOf(Hint("A", "Select"), Hint("B", "Close")), width = 470.dp) {
         Column {
-            PopupTitle("Send reports", "Helps find the best driver and settings for each device, the games that need box art, and crashes to fix.")
-            JoeyRow("Off", Modifier.initialFocus(!fromSent && !on), detail = "Joey64 sends nothing.",
+            PopupTitle(stringResource(R.string.reports_send_title), stringResource(R.string.reports_send_sub))
+            JoeyRow(stringResource(R.string.touch_off), Modifier.initialFocus(!fromSent && !on), detail = stringResource(R.string.reports_off_detail),
                 trailing = if (!on) { _ -> PickerTick() } else null) { onSet(false) }
-            JoeyRow("On", Modifier.initialFocus(!fromSent && on), detail = "At most once a day, when the library opens",
+            JoeyRow(stringResource(R.string.touch_on), Modifier.initialFocus(!fromSent && on), detail = stringResource(R.string.reports_on_detail),
                 trailing = if (on) { _ -> PickerTick() } else null) { onSet(true) }
             // Send now (approved feedback1 screen 7): what's waiting goes at once, even if a report already went today.
             val ctx = androidx.compose.ui.platform.LocalContext.current
@@ -92,37 +94,48 @@ fun SendReportsPopup(on: Boolean, onDismiss: () -> Unit, onSet: (Boolean) -> Uni
             // The day limit's second half goes on the grey line: the value is one line of 220 dp at most (the Duo cut
             // "Sent enough for today · the rest go tomorrow" at "the rest g…").
             var resultLine by remember { mutableStateOf<String?>(null) }
-            androidx.compose.runtime.LaunchedEffect(result) { if (result != null && result != "Sending…") { kotlinx.coroutines.delay(4_000L); result = null; resultLine = null } }
-            JoeyRow("Send now", enabled = on, value = result,
-                detail = if (!on) "Turn reports on first." else resultLine ?: if (sentAt == 0L) sentDay?.let { "Last sent $it" } ?: "Nothing sent yet"
-                    else "Last sent " + com.joeysretro.joey64.launcher.ingame.SlotDates.withTime(sentAt, System.currentTimeMillis())
-                        .replaceFirstChar { it.lowercase() }) {
-                if (on && result != "Sending…") {
-                    result = "Sending…"
+            val sendingText = stringResource(R.string.reports_sending)
+            androidx.compose.runtime.LaunchedEffect(result) { if (result != null && result != sendingText) { kotlinx.coroutines.delay(4_000L); result = null; resultLine = null } }
+            val sendNowDetail = when {
+                !on -> stringResource(R.string.reports_turn_on_first)
+                resultLine != null -> resultLine
+                sentAt == 0L -> sentDay?.let { stringResource(R.string.reports_last_sent, it) } ?: stringResource(R.string.reports_nothing_sent)
+                else -> stringResource(
+                    R.string.reports_last_sent,
+                    com.joeysretro.joey64.launcher.ingame.SlotDates.withTime(sentAt, System.currentTimeMillis()).replaceFirstChar { it.lowercase() },
+                )
+            }
+            JoeyRow(stringResource(R.string.reports_send_now), enabled = on, value = result, detail = sendNowDetail) {
+                if (on && result != sendingText) {
+                    result = sendingText
                     scope.launch {
                         val out = com.joeysretro.joey64.reports.ReportSender.maybeSend(ctx, force = true)
                         sentAt = com.joeysretro.joey64.reports.ReportPrefs.lastSentAt(ctx)
                         resultLine = when (out) {
-                            com.joeysretro.joey64.reports.ReportSender.Outcome.DayLimit -> "The rest go tomorrow."
-                            com.joeysretro.joey64.reports.ReportSender.Outcome.SlowDown -> "Try again in a minute."
+                            com.joeysretro.joey64.reports.ReportSender.Outcome.DayLimit -> ctx.getString(R.string.reports_rest_tomorrow)
+                            com.joeysretro.joey64.reports.ReportSender.Outcome.SlowDown -> ctx.getString(R.string.reports_try_minute)
                             else -> null
                         }
                         result = when (out) {
-                            com.joeysretro.joey64.reports.ReportSender.Outcome.Sent -> "Sent"
-                            com.joeysretro.joey64.reports.ReportSender.Outcome.NothingToSend -> "Nothing to send"
-                            com.joeysretro.joey64.reports.ReportSender.Outcome.Failed -> "Couldn't send, no internet"
+                            com.joeysretro.joey64.reports.ReportSender.Outcome.Sent -> ctx.getString(R.string.reports_outcome_sent)
+                            com.joeysretro.joey64.reports.ReportSender.Outcome.NothingToSend -> ctx.getString(R.string.reports_outcome_none)
+                            com.joeysretro.joey64.reports.ReportSender.Outcome.Failed -> ctx.getString(R.string.reports_outcome_failed)
                             // Joey 2026-11-17: "Yes, that wording"
-                            com.joeysretro.joey64.reports.ReportSender.Outcome.DayLimit -> "Sent enough for today"
+                            com.joeysretro.joey64.reports.ReportSender.Outcome.DayLimit -> ctx.getString(R.string.reports_outcome_day_limit)
                             // The per-minute 429 (Joey 2026-11-17: "Yes, word it").
-                            com.joeysretro.joey64.reports.ReportSender.Outcome.SlowDown -> "Sending too often"
-                            null -> "Already sending"
+                            com.joeysretro.joey64.reports.ReportSender.Outcome.SlowDown -> ctx.getString(R.string.reports_outcome_slow_down)
+                            null -> ctx.getString(R.string.reports_outcome_already)
                         }
                     }
                 }
             }
             PopupDivider()
-            JoeyOption("What's sent", Modifier.initialFocus(fromSent), value = "›") { whatsSent = true }
-            JoeyRow("Report ID", value = if (reset) "New ID made" else "Reset  ›", detail = "A random number, not tied to you or this device") {
+            JoeyOption(stringResource(R.string.reports_whats_sent_title), Modifier.initialFocus(fromSent), value = "›") { whatsSent = true }
+            JoeyRow(
+                stringResource(R.string.reports_id_title),
+                value = if (reset) stringResource(R.string.reports_id_made) else stringResource(R.string.reports_id_reset),
+                detail = stringResource(R.string.reports_id_detail),
+            ) {
                 onResetId(); reset = true
             }
         }
@@ -137,13 +150,12 @@ fun AskReportsPopup(onAnswer: (Boolean) -> Unit) {
     if (whatsSent) { WhatsSentPopup { whatsSent = false; fromSent = true }; return }
     JoeyDialog(onDismiss = { onAnswer(false) }, hints = listOf(Hint("A", "Select"), Hint("B", "No thanks")), width = 470.dp) {
         Column {
-            PopupTitle("Help make Joey64 better?")
-            PromptText(AnnotatedString("Send reports on how games run on this device, games without box art, and crashes? " +
-                "Nothing about you, and you can turn it off any time in Settings › About."))
-            JoeyOption("Send reports") { onAnswer(true) }
-            JoeyOption("No thanks", modifier = Modifier.initialFocus(!fromSent)) { onAnswer(false) }
+            PopupTitle(stringResource(R.string.reports_ask_title))
+            PromptText(AnnotatedString(stringResource(R.string.reports_ask_body)))
+            JoeyOption(stringResource(R.string.reports_send_title)) { onAnswer(true) }
+            JoeyOption(stringResource(R.string.reports_no_thanks), modifier = Modifier.initialFocus(!fromSent)) { onAnswer(false) }
             PopupDivider()
-            JoeyOption("What's sent", Modifier.initialFocus(fromSent), value = "›") { whatsSent = true }
+            JoeyOption(stringResource(R.string.reports_whats_sent_title), Modifier.initialFocus(fromSent), value = "›") { whatsSent = true }
         }
     }
 }
