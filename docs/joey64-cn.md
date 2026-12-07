@@ -19,7 +19,7 @@
 
 ## 翻译与测试
 
-默认英文资源放在 values，简体中文放在 values-zh-rCN。提交由 GitHub Actions 运行 `python3 devtools/check-cn-strings.py`。用 `python -X utf8 devtools/list-cn-candidates.py` 列出带文件行号的候选，再逐屏核实尚未资源化的文案。扫描结果也包含日志、协议和内部键，不能用原始行数衡量用户界面覆盖。游戏标题、ROM 文件名、设置键和核心参数值保留原始数据。术语：Library＝游戏库，Save state＝即时存档，Load state＝读取即时存档，Saves＝存档，Renderer＝渲染器，Expansion Pak＝内存扩展卡，Hardcore＝硬核模式。
+默认英文资源放在 values，简体中文放在 values-zh-rCN。提交由 GitHub Actions 运行 `python3 devtools/check-cn-strings.py` 与 `python3 devtools/extract-cn-catalog.py --against <base>`。本地排查未资源化文案优先运行 `python3 devtools/extract-cn-catalog.py --out catalog.json`（按 `direct`/`model`/`review` 分级），再结合 `devtools/cn-catalog-rules.json` 逐屏核实。游戏标题、ROM 文件名、设置键和核心参数值保留原始数据。术语：Library＝游戏库，Save state＝即时存档，Load state＝读取即时存档，Saves＝存档，Renderer＝渲染器，Expansion Pak＝内存扩展卡，Hardcore＝硬核模式。
 
 官方版曾在 Retroid Pocket Duo Lite Plus 上验证首次启动。中文分支的 GitHub Actions 在 Android 35 模拟器上各跑一次简体中文与英文。脚本通过实际页面导航检查首次启动、设置九个标签、材质包、手柄及快捷键、联机和成就；登录后页面使用调试模拟账号。暂停菜单及存档选择器使用调试入口渲染正式界面组件，测试不加载 ROM。构建会保留截图和界面文字，全部断言通过后上传测试 APK。检查 Android 13+ 的应用语言入口、中文/英文/跟随系统，及 Android 10–12 的系统语言回退。使用合法自备或自制的测试 ROM，在 16:9、4:3、窄屏和电视布局检查游戏库、首次启动、标签页、帮助面板、暂停菜单的中文缺字、截断和字号。用方向键、A/B、肩键遍历焦点，再核对存读档、恢复游戏及第三方前端启动。未验证项不得视作通过。
 

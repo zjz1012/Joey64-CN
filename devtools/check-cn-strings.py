@@ -4,6 +4,11 @@ import xml.etree.ElementTree as ET
 
 res = Path(__file__).resolve().parents[1] / "app/src/main/res"
 
+def format_args(text, locale, key):
+    if re.search(r"(?<!%)%[a-zA-Z]", text):
+        raise SystemExit(f"{locale}: non-positional format specifier in {key}: {text!r}")
+    return sorted(re.findall(r"%\d+\$[a-zA-Z]", text))
+
 def read(locale):
     strings = {}
     resources = [node for path in sorted((res / locale).glob("strings*.xml"))
@@ -12,10 +17,10 @@ def read(locale):
         key = node.attrib["name"]
         if key in strings:
             raise SystemExit(f"{locale}: duplicate {key}")
-        strings[key] = sorted(re.findall(r"%\d+\$[a-zA-Z]", "".join(node.itertext())))
+        strings[key] = format_args("".join(node.itertext()), locale, key)
     for node in (node for node in resources if node.tag == "plurals"):
         key = "plurals/" + node.attrib["name"]
-        variants = {item.attrib["quantity"]: sorted(re.findall(r"%\d+\$[a-zA-Z]", "".join(item.itertext())))
+        variants = {item.attrib["quantity"]: format_args("".join(item.itertext()), locale, key)
                     for item in node.findall("item")}
         if key in strings or "other" not in variants:
             raise SystemExit(f"{locale}: duplicate plural or missing other: {key}")

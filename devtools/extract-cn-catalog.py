@@ -52,7 +52,7 @@ def end_string(text, start, triple=False):
         if not triple and text[pos] == "\\":
             pos += 2
             continue
-        if text.startswith("\${", pos):
+        if text.startswith("${", pos):
             pos = end_template(text, pos + 2)
         else:
             pos += 1
@@ -264,8 +264,8 @@ def main():
     ]
     counts = Counter(item["status"] for item in entries)
     regression = [
-        x for x in entries if args.against and x["status"] == "direct"
-        and len(x["sources"]) > len(before.get(("direct", x["module"], x["english"]), ()))
+        x for x in entries if args.against and x["status"] in {"direct", "model"}
+        and len(x["sources"]) > len(before.get((x["status"], x["module"], x["english"]), ()))
     ]
     catalog = {
         "scope": "Grouped source candidates; direct is sink evidence, not proof of runtime visibility.",

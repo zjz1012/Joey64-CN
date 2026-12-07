@@ -110,9 +110,6 @@
     <string name="ui_sort_most">Most played</string>
     <string name="ui_sort_added">Recently added</string>
     <string name="ui_global">Global</string>
-    <string name="ui_no_states">No save states</string>
-    <string name="ui_never_time">Never</string>
-    <string name="ui_none_yet">None yet</string>
     <string name="ui_options">Options</string>
     <string name="ui_open">Open</string>
     <string name="ui_choices">Choices</string>

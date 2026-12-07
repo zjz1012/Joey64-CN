@@ -110,9 +110,6 @@
     <string name="ui_sort_most">最多游玩</string>
     <string name="ui_sort_added">最近添加</string>
     <string name="ui_global">全局设置</string>
-    <string name="ui_no_states">没有即时存档</string>
-    <string name="ui_never_time">从未</string>
-    <string name="ui_none_yet">暂无</string>
     <string name="ui_options">选项</string>
     <string name="ui_open">打开</string>
     <string name="ui_choices">可选项</string>
