@@ -9,270 +9,46 @@
   <a href="https://joeysrh.link/discord"><img src="https://img.shields.io/badge/Discord-Join%20us-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Join the Discord"></a>
 </p>
 
-A Nintendo 64 emulator for Android handhelds. It runs its own N64 core,
-[joey64-core](https://github.com/JoeysRetroHandhelds/joey64-core) (a fork of Mupen64Plus-Next, changed for handhelds),
-inside its own controller-first app: a box-art library, settings for every game, and an in-game menu, all made to
-be used with a gamepad (touch and TV remotes work too).
+# Joey64（中文区分支）
 
-**AI disclosure:** AI was used for the entire app. The code (the app and our core changes) is written with
-Anthropic's Claude through Claude Code, which also runs most of the device testing. I decide what goes in,
-design the screens and play it on real handhelds.
+> **语言切换**：**简体中文** | [English](README.en.md)
 
-**Status:** early. Releases are on this repo's Releases page as an APK to install by hand; the app tells you
-when a new one is out.
+本仓库 Fork 自 [JoeysRetroHandhelds/Joey64](https://github.com/JoeysRetroHandhelds/Joey64)，是 **Joey64**（面向 Android 掌机的 Nintendo 64 模拟器）的**中文区维护分支**，致力于协助上游持续完善 **简体中文（`zh-rCN`）** 与 **繁體中文（`zh-rTW`）** 汉化工作。
 
-## What's special
+> 原版英文说明请查看 [README.en.md](README.en.md)。
 
-- **It sets itself up for your device.** Joey64 looks at the GPU and its driver and picks the renderer
-  (parallel-RDP on Vulkan, or GLideN64), the driver (Joey64 bundles a dozen Vulkan drivers, mostly Turnip
-  builds, and uses the one that measured fastest on that GPU, or the system driver where that is best) and the
-  tuning that measured best on that kind of chip. On a GPU we haven't tested, a driver that won't start a game
-  is set aside and the next one is tried by itself, and Auto keeps looking for a faster one while you play.
-  There is nothing to configure before the first game, and every choice can still be changed.
-- **Fixes for each game, built in.** A game that needs a setting, a cheat-style patch or a different renderer
-  gets it automatically, matched by its ROM, with the reason written down in `gamedb/games.json`. That includes
-  ROM hacks, prototypes, homebrew and 64DD disk dumps that don't run as dumped.
-- **Lower lag.** Each frame is shown about one frame (~16 ms) sooner than mupen64plus normally does. Audio
-  uses an exclusive low-latency stream where the device allows it, and the audio buffer grows only when a device
-  needs it. Frame pacing's Auto picks by the screen: on 100 Hz and faster screens "Steady, less lag", where each frame is
-  timed to the screen, so motion is even without building up lag; on slower screens "Lowest lag", with each frame timed to the screen's refresh while the game keeps up. Run-ahead (1-4 frames, off
-  unless you turn it on) takes off more.
-- **Faster parallel-RDP.** Joey64 skips refreshes that would show the same picture again, and uses a "smart
-  sync" that waits for the GPU only when the game reads back what it drew. Games that need exact framebuffer
-  reads (Pokémon Snap's photos, Resident Evil 2) keep them without paying for full synchronous mode everywhere.
-  On Adreno, the GPU clock is kept up while a game runs, so frames that wait for the GPU don't run long.
-  With parallel-RDP, the RSP's recompiler does the chip's vector maths in ARM64 code of its own, and upscaled
-  pictures are read back without drawing each frame a second time at the N64's own resolution. Full-width screen
-  and depth clears are written in one go instead of drawn.
-- **Netplay built for handhelds.** Host a room on your own device and share an 8-character room code. Rooms on
-  the same Wi-Fi show up by themselves, and public rooms are listed worldwide. The router's port is opened for
-  you (NAT-PMP or UPnP). When every device in the room is fast enough, the room uses rollback: your inputs show
-  after one frame and the game corrects itself when a late input arrives; otherwise input delay adjusts to the
-  connection while you play. No relay server sits in the middle. It supports up to 4 players, and checks that
-  everyone has the same ROM.
-- **Works with RetroArch.** Joey64 reads and writes RetroArch's Mupen64Plus-Next saves and save states as they
-  are, imports a RetroArch setup on first run, and uses your RetroArch shader presets (.slangp, through
-  librashader) and overlay packs straight from their folders. Saves and states from M64Plus FZ can be imported
-  too, from either of its game data folder layouts.
-- **Transfer Pak for every player.** Each player can have their own Game Boy game and save (Pokémon Stadium 1
-  and 2), read from your Game Boy folders, including RetroArch's Gambatte or mGBA saves.
-- **64DD.** Disk games run with your own IPL BIOS, alone or with their cartridge (F-Zero X Expansion Kit,
-  Dezaemon DD), with disk saves.
-- **Talk to Pikachu.** Hey You, Pikachu! hears you through your device's microphone: hold Z and speak. The
-  first time you play it, Joey64 downloads a 41 MB English speech model; after that it works offline, and what
-  you say never leaves your device. Densha de Go! 64 and Pikachu Genki de Chuu get a 50 MB Japanese model the
-  same way.
-- **Your progress is kept safe.** A recovery state is taken every few minutes and whenever the app goes to the
-  background. If the app is ever closed or crashes mid-game, the library offers to carry on from there. On a
-  crash, the game's own save is written to disk before the app closes. Saves are backed up automatically, and
-  your saves, states and settings can live in any folder you pick, for example one you sync.
-- **One app for every screen.** Layouts adapt to 16:9, 4:3, portrait and small second screens (the AYN Thor's
-  bottom screen). Android TV is supported, with a TV-safe layout and remote-friendly controls.
+---
 
-## Features
+## 汉化维护信息
 
-### Library
-- Box-art grid of your ROM folders: .z64, .n64, .v64, plain or in .zip or .7z, plus 64DD .ndd and .d64 disks.
-  The library notices new games by itself, or only when you ask.
-- Box art from ScreenScraper, matched by the ROM's MD5. Covers ScreenScraper doesn't have come from Joey64's own
-  set. You can pick your own picture or hide a cover.
-- One tile per game: regional copies, revisions and betas fold together (USA, Europe, Japan and others), and
-  the game's options pick which version plays. A short grey line tells apart copies that share a name.
-- Search, Favourites, your own collections, and filters (4 players, hacks and translations, never played, has
-  achievements, has a widescreen or 60 fps code). Sort by name, recently played, most played or recently added. Hide games you don't want to
-  see.
-- Cover size, names under covers, short or full names, and tidy names ("The Legend of Zelda", not "Legend of
-  Zelda, The").
-- Per-game Saves page (back up, restore or delete the game's save, play from any state), with the game's
-  screenshots on a tab of their own (view, share, delete).
-- Continue where you quit, or pick where to start from a list of auto save states and slots with their
-  pictures, also for games started from another launcher (ES-DE, Cocoon, Daijisho and the like).
+- **上游主仓**：[JoeysRetroHandhelds/Joey64](https://github.com/JoeysRetroHandhelds/Joey64)
+- **官方安装包下载**：[Upstream Releases](https://github.com/JoeysRetroHandhelds/Joey64/releases)（需 Android 10+ 64 位 ARM 设备）
+- **语言文件位置**：
+  - 英文原文：[`app/src/main/res/values/strings.xml`](app/src/main/res/values/strings.xml)
+  - 简体中文：[`app/src/main/res/values-zh-rCN/strings.xml`](app/src/main/res/values-zh-rCN/strings.xml)（需同目录 `lang.xml` 中 `lang_translated` 为 `true`）
+  - 繁體中文：[`app/src/main/res/values-zh-rTW/strings.xml`](app/src/main/res/values-zh-rTW/strings.xml)（需同目录 `lang.xml` 中 `lang_translated` 为 `true`）
+- **当前汉化进度**：
+  - 简体中文（PR #20）与繁體中文（PR #21）均已合并至上游 `main`；
+  - 上游已发布版本 `v0.2.13` 安装包尚未包含中文，中文支持及应用内「设置 › 外观 › 语言」切换将随后续版本发布；
+  - 本分支将持续跟进上游新增文案并回传 PR 至上游主仓。
 
-### BIOS
-Cartridge games need no BIOS. 64DD disks need the 64DD's IPL BIOS, which you dump yourself:
-- **Japan v1.2** (MD5 `8d3d9f294b6e174bc7b1d2fd1c727530`) starts every retail disk. This is the one to have.
-- Optional: the USA prototype (`37c36e4286d36892a9fc70eafe4104be`) and the development IPL (`aad37b1492886b892f1821f37fd3ae34`), used only for disks made for them.
+## 项目简介
 
-Pick the folder in Settings › Library › BIOS › 64DD BIOS. Any file name works, plain or in a .zip or .7z. Joey64 finds the file by its MD5 and keeps a copy in the data folder's `bios/`.
+Joey64 是一款专为 Android 掌机（Retroid、Odin、AYN、Anbernic 等）设计的 Nintendo 64 模拟器，内置自研优化的 `joey64-core`（基于 Mupen64Plus-Next），主打手柄优先体验：
 
-### Video
-- Renderers: parallel-RDP (Vulkan, accurate) and GLideN64 (OpenGL ES), chosen per device and per game, or by
-  hand.
-- GPU driver: Auto, any of the bundled drivers, or on Adreno a Vulkan driver you add yourself (a driver .zip with
-  its meta.json, as other emulators use).
-- Resolution: native by default, upscaling up to 4x or 8x where the GPU allows it. On devices where the higher
-  sizes run slow, the setting says so.
-- Texture packs (on parallel-RDP): GLideN64 .hts and .htc packs and PNG packs, from a folder or a pack file, also
-  inside a .zip or .7z. Joey64 copies each one into its own storage once (converting PNG and .htc packs in the
-  background) and matches it to its game, including packs made with GLideN64's strong checksum. They work on GPUs
-  without 8-bit storage too (Adreno 650, Adreno 613).
-- Picture shape: Auto, 4:3, 16:9, stretch, integer scaling. Widescreen and 60 fps: switch them on and each game
-  that has a code for it gets one (or pick a game's version yourself); games with their own 16:9 mode get the
-  16:9 picture for it.
-- Crop edges and trim the game's own black border.
-- Look: Auto (the N64's filters at native, sharp when upscaled), the N64's filters (VI anti-aliasing, dither
-  filter, bilinear) or sharp presets, deinterlacing,
-  supersampling.
-- Colour (brightness, contrast, saturation, gamma), sharpening (AMD CAS or FSR 1), colour-blind help, black
-  frame insertion on 120 Hz screens.
-- Shaders: sharp pixels, smooth, CRT light and heavy, LCD grid, NTSC composite, up to 4 stacked, each adjustable,
-  your own saved presets, and RetroArch .slangp presets.
-- Sides of the picture: a blurred copy of the game, a Joey64 frame, your own image, or a RetroArch overlay pack
-  (bezels), matched to each game by name. An overlay image can also go over everything.
-- Previews in the settings, and a side panel in game that changes the picture live.
+- **开箱自动适配设备**：根据 GPU 与驱动自动选择渲染器（Vulkan 下的 parallel-RDP 或 GLideN64）与内置驱动，并针对机型自动调优；
+- **内置逐游戏修复**：按 ROM 校验自动匹配修复补丁、渲染器与配置（含 ROM Hack、原型版、自制程序与 64DD）；
+- **更低延迟与更稳帧率**：优化帧步调与低延迟音频输出，支持 1–4 帧 Run-ahead；
+- **掌机向联机对战**：支持局域网自动发现、房间码直连、自动端口映射（NAT-PMP / UPnP）与回滚式联机（最多 4 人）；
+- **兼容 RetroArch**：直接读写 RetroArch（Mupen64Plus-Next）的存档与即时存档，支持导入 RetroArch 着色器预设（`.slangp`）与遮罩，也支持导入 M64Plus FZ 存档；
+- **丰富外设与屏幕适配**：支持 Transfer Pak、64DD、麦克风语音游戏（《你好皮卡丘！》《电车向前走！64》等）、自动恢复存档，并适配 16:9、4:3、竖屏、双屏掌机副屏与 Android TV。
 
-### Controls
-- Up to 4 players, each with any controller, the built-in controls or touch controls. Common controllers are
-  mapped to the N64 layout automatically. On handhelds with an Xbox/Nintendo layout switch (AYN Odin, Retroid
-  Pocket, Anbernic RG477M), each N64 button stays on the same physical button either way. Handhelds without
-  sticks get the stick on the D-pad and a hold button for the C buttons.
-- Remap every button, per player and per game; one N64 button can take up to four controls. Profiles to save
-  and load a mapping.
-- A controller that connects for the first time asks which player it is (once, every time, or never).
-- Stick feel: range, response curve, octagon gate like a real N64 stick, invert, swap, dead zone and
-  anti-dead zone, trigger threshold, with a live preview. Analog-only triggers also work as L2 / R2 for hotkeys and menus.
-- Tap to hold, turbo (5-20 presses a second) and button macros.
-- Paks per player: Controller Pak, Rumble Pak (with strength, on the controller or the device), Transfer Pak,
-  chosen automatically for each game (games that only use the Controller Pak never get a Rumble Pak), and
-  changed from the game's options or the pause menu. The Bio Sensor (Tetris 64) and the N64 Mouse (Mario
-  Artist Paint Studio) are plugged in by themselves for the games that use them.
-- Touch controls with a D-pad and a layout editor (move, resize, add another D-pad, fast-forward, save or load state, screenshot
-  and macro buttons). They hide when a controller is used and come back on a touch.
-- Hotkeys (a hotkey button plus another button, or any button on its own): save and load state, change slot,
-  fast-forward, rewind, slow motion, screenshot, volume, mute, upscale, pause, frame advance, reset, turbo on or
-  off, next shader, stats overlay, the GameShark button, undo load or save state, quit.
-- A controller that disconnects pauses the game until it comes back (or another player takes over).
+## 问题反馈与协作
 
-### Playing
-- Save states: 10 slots with pictures, plus an auto save state when you quit and up to 10 older ones, all in
-  RetroArch's format. Undo the last load or save.
-- Rewind (up to 5 minutes back), fast-forward (125-400%, toggle, hold or by trigger pressure), slow motion, frame
-  advance.
-- Cheats: GameShark lists downloaded for each game, with notes, and a GameShark button for codes that need one.
-- RetroAchievements: sign in, unlock pop-ups and sounds, progress, subsets as tabs. Unlocks made offline are
-  sent later, or through RAOfflineProxy. Softcore only for now.
-- Emulation settings per game: overclock, CPU core, Expansion Pak, thermal fallback, run-ahead, frame skip
-  (when behind or every other frame, for devices that can't quite keep up).
-- Audio settings: volume, latency, mono, fast-forward sound, playing alongside music from other apps.
-- On-screen stats: frame rate, speed, a frame-time graph, CPU, GPU, battery, temperature, RAM, driver and
-  renderer, in a corner or down the side of the picture. Also pop-ups for states, screenshots, hotkeys and
-  more, each kind on or off.
+如果你在使用中文界面时发现**漏翻、误译、排版截断或术语不统一**，欢迎在本仓库 [Issues](https://github.com/zjz1012/Joey64-CN/issues) 中反馈（附带截图或英文原文更佳），也可以直接提交 Pull Request 共同完善；翻译修改在整理核对后会统一向 [上游仓库](https://github.com/JoeysRetroHandhelds/Joey64) 提交 PR。
 
-### Settings and data
-- Global or one game: Video, Emulation, Audio and Controls settings are set for every game (Global), then
-  changed for a single game, which keeps only what you changed. Game settings shows and resets what a game has of its own, and copies it to another game.
-- Search with Y: type a few letters and jump straight to the row, in Settings, a game's settings and Controls.
-- Data folder: saves, states, screenshots, the cheats you turned on, save backups, BIOS files and a copy of your
-  settings, in Joey64's own storage or any folder you pick, moved over for you. Box art and texture packs stay in
-  Joey64's own storage.
-- Save backups on every start or daily, and a full Joey64 backup (everything, saves only or settings only) to a
-  .zip you can restore.
-- First run: ROM folder, where saves go, import from RetroArch or M64Plus FZ, RetroAchievements sign-in.
-- Updates: the app checks this repo's releases and installs a new version when you say so.
-- Optional, off unless you turn it on: anonymous reports (sessions per GPU and driver, crashes, missing covers),
-  and an occasional request to send a save state for a game we're working on. Settings › About › Share logs
-  makes a zip of recent session logs to send with a bug report.
+关于模拟器本身的功能问题或 Bug，请直接前往上游 [Issues](https://github.com/JoeysRetroHandhelds/Joey64/issues) 提交。
 
-## Devices
+## 开源协议与致谢
 
-Android 10 or newer, 64-bit ARM (arm64-v8a).
-
-**Compatibility is currently known only for the devices we've tested:**
-
-| Device | Chip / GPU |
-|---|---|
-| AYN Thor | Snapdragon 8 Gen 2, Adreno 740 |
-| AYN Odin 2 Portal | Snapdragon 8 Gen 2, Adreno 740 |
-| AYN Odin 3 | Snapdragon 8 Elite, Adreno 830 |
-| AYN Odin 3 Portal | Snapdragon 8 Elite, Adreno 830 |
-| Retroid Pocket Duo | Adreno 722 |
-| Retroid Pocket Flip | Unisoc T618, Mali-G52 |
-| Retroid Pocket 5 | Snapdragon 865, Adreno 650 |
-| Anbernic RG477M | Dimensity 8300, Mali-G615 |
-| Anbernic RG 476H | Unisoc T820, Mali-G57 |
-| Anbernic RG 55G1 | Qualcomm SG4250P, Adreno 613 |
-| Anbernic RG353P | Rockchip RK3566, Mali-G52 |
-| KONKR Pocket Block | MediaTek MT8786, Mali-G52 |
-
-Joey64 may install and run on other Android devices, but nothing has been checked on them yet, and the
-per-device choices (driver, renderer, tuning) have only been measured on these. Reports from other devices
-help: Settings › About › Send reports, or Share logs with an issue here.
-
-## Game compatibility
-
-**[Game compatibility list](https://joeysretrohandhelds.github.io/joey64-data/compat/)**: how each game runs in
-Joey64 (Runs, Starts, Broken or Not checked yet), from our test runs on the devices above. It's updated after each
-full run of the library. A game that runs wrong for you: open an issue with the "Game doesn't run right" form.
-
-## Starting games from a frontend
-
-Frontends (ES-DE, Daijisho, Beacon and the like) start a game with an explicit intent:
-
-| | |
-|---|---|
-| Package | `com.joeysretro.joey64` |
-| Activity | `com.joeysretro.joey64.MainActivity` (`com.joeysretro.joey64/.MainActivity`) |
-| Action | `android.intent.action.VIEW` |
-| Data | a `content://` URI of the game file, with `FLAG_GRANT_READ_URI_PERMISSION` |
-| Files | .z64, .n64, .v64, plain or in a .zip or .7z (the first N64 ROM inside is played); 64DD .ndd and .d64 disks |
-| Extras | none: Joey64 ignores extras from other apps |
-
-- **Use a content URI, not a file path.** Joey64 doesn't ask for storage access, so it reads the game only through
-  the URI the frontend grants it (`file://` paths can't be opened). In ES-DE that's `%DATA%=%ROMPROVIDER%`; in
-  Daijisho the file's URI.
-- **Saves and settings follow the file name.** The save, save states, screenshots and the game's own settings are
-  named after the file's name as the frontend shows it, as RetroArch names them, so a game started from a
-  frontend shares them with the same file played from Joey64's library (and with RetroArch's Mupen64Plus-Next
-  saves copied in).
-- **Everything automatic still applies:** the renderer, driver and per-game fixes are picked from the ROM itself,
-  and Settings (Video, Controls, Audio, the game's own settings) are the ones set in Joey64.
-- **Continue on Play applies.** Settings › Saves › Continue on Play works as it does in the library: Ask shows Pick
-  where to start before the game starts (B goes back to the frontend), Always loads the auto save state, Never starts
-  fresh. The states are the ones saved under the file's name, so they're shared with the same file in the library.
-- **Play time counts.** A game in Joey64's library that a frontend starts gets its play time and goes to the top of
-  Recently played.
-- **Quitting goes back to the frontend.** Settings › Controls › Hotkeys' Quit game can instead close Joey64
-  altogether (Quit to: Exit Joey64).
-- **64DD:** a disk starts on its own with your IPL BIOS (set it up once in Joey64: Settings › Library › BIOS).
-  Disks that need a cartridge too (F-Zero X Expansion Kit, Dezaemon DD) start from Joey64's library, which pairs
-  them with the cartridge.
-
-From adb, for a quick check:
-
-```
-adb shell am start -a android.intent.action.VIEW -n com.joeysretro.joey64/.MainActivity -d "content://<provider>/<path to the game>" --grant-read-uri-permission
-```
-
-## Building
-
-Android Studio's JDK and the NDK (27.3); from the repo root:
-
-```
-./gradlew assembleDebug
-```
-
-The core is built separately from [JoeysRetroHandhelds/joey64-core](https://github.com/JoeysRetroHandhelds/joey64-core)
-(a fork of [libretro/mupen64plus-libretro-nx](https://github.com/libretro/mupen64plus-libretro-nx)).
-`devtools/bundle-core.sh` copies a core build into `app/src/main/jniLibs/arm64-v8a/` and records the core
-commit it came from in `core-version.txt`. Release builds: `docs/releasing.md`.
-
-## Layout
-
-```
-app/src/main/java/com/joeysretro/joey64/   the app: game screen (MainActivity), launcher/, controls/, video/, ...
-app/src/main/cpp/                          the libretro host: core loading, Vulkan/GLES video, audio, run loop
-gamedb/                                    what each game needs (games.json; see gamedb/README.md)
-server/                                    the opt-in reports server and the netplay rooms list (Cloudflare Workers)
-devtools/                                  core bundling, driver checks, shader and data builders
-branding/                                  the icon and wordmark
-```
-
-## Licence
-
-Joey64 is GPL-3.0-or-later (`LICENSE`). The core is GPLv2+ and compiles in GNU lightning (LGPLv3+); the launcher's
-AndroidX and Compose libraries are Apache-2.0, so the app as shipped is GPLv3. Third-party notices are in the app
-(Settings › About › Licences) and under `app/src/main/cpp/third_party/`.
-
-Built on mupen64plus and mupen64plus-next, parallel-RDP and parallel-RSP (with beebono's aarch64 recompiler), GLideN64, Mesa Turnip, libadrenotools,
-librashader, rcheevos, miniupnpc and libnatpmp. Box art from ScreenScraper; cheat lists and Joey64's own covers
-from [joey64-data](https://github.com/JoeysRetroHandhelds/joey64-data).
+感谢 [Joey's Retro Handhelds](https://github.com/JoeysRetroHandhelds) 打造了优秀的掌机 N64 模拟器。本仓库遵循原项目的 **GPL-3.0-or-later** 开源协议。
