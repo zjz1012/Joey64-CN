@@ -11,8 +11,10 @@ import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.platform.LocalInputModeManager
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.joeysretro.joey64.R
 import com.joeysretro.joey64.launcher.LibraryModel
 import com.joeysretro.joey64.launcher.components.Hint
 import com.joeysretro.joey64.launcher.components.JoeyDialog
@@ -67,13 +69,13 @@ internal fun NeedsBiosPopup(model: LibraryModel, start: (Intent) -> Unit) {
         key(ask.missed) { Column {
             LandAgain()
             if (ask.missed) {
-                PopupTitle(NO_BIOS)
-                JoeyOption("Choose again", modifier = Modifier.initialFocus()) { picker.launch(null) }
+                PopupTitle(stringResource(R.string.bios_missing_folder))
+                JoeyOption(stringResource(R.string.bios_choose_again), modifier = Modifier.initialFocus()) { picker.launch(null) }
             } else {
-                PopupTitle("This game needs the 64DD BIOS", "64DD disks start from the 64DD's own BIOS. Pick the folder with your Japan v1.2 file and Joey64 will keep a copy.")
-                JoeyOption("Choose folder", modifier = Modifier.initialFocus()) { picker.launch(null) }
+                PopupTitle(stringResource(R.string.bios_needed_title), stringResource(R.string.bios_needed_body))
+                JoeyOption(stringResource(R.string.bios_choose_folder), modifier = Modifier.initialFocus()) { picker.launch(null) }
             }
-            JoeyOption("Cancel") { model.biosCancelled() }
+            JoeyOption(stringResource(R.string.pause_cancel)) { model.biosCancelled() }
         } }
     }
 }
@@ -97,13 +99,13 @@ internal fun NeedsCartPopup(model: LibraryModel, start: (Intent) -> Unit) {
         key(ask.missed) { Column {
             LandAgain()
             if (ask.missed) {
-                PopupTitle("No $cart in that folder")
-                JoeyOption("Choose again", modifier = Modifier.initialFocus()) { picker.launch(null) }
+                PopupTitle(stringResource(R.string.cart_missing_folder, cart))
+                JoeyOption(stringResource(R.string.bios_choose_again), modifier = Modifier.initialFocus()) { picker.launch(null) }
             } else {
-                PopupTitle("This disk needs $cart", "$disk plays from the $cart cartridge. Pick the folder with it and Joey64 will add it to your library.")
-                JoeyOption("Choose folder", modifier = Modifier.initialFocus()) { picker.launch(null) }
+                PopupTitle(stringResource(R.string.cart_needed_title, cart), stringResource(R.string.cart_needed_body, disk, cart))
+                JoeyOption(stringResource(R.string.bios_choose_folder), modifier = Modifier.initialFocus()) { picker.launch(null) }
             }
-            JoeyOption("Cancel") { model.cartCancelled() }
+            JoeyOption(stringResource(R.string.pause_cancel)) { model.cartCancelled() }
         } }
     }
 }

@@ -1,0 +1,80 @@
+<resources>
+    <!-- VoicePopups -->
+    <string name="voice_title">与皮卡丘对话</string>
+    <string name="voice_ask_body">《你好，皮卡丘！》需要通过麦克风听取语音。Joey64 需要下载 %1$s 语音模型（%2$d MB，仅需下载一次）。完成后可离线使用，语音内容不会上传到设备之外。</string>
+    <string name="voice_download_and_play">下载并开始游戏 · %1$d MB</string>
+    <string name="voice_play_without">不使用语音直接游玩</string>
+    <string name="voice_downloading_body">正在下载 %1$s 语音模型，完成后将自动开始游戏。</string>
+    <string name="voice_model_label">%1$s 语音模型</string>
+    <string name="voice_progress_mb">%1$d / %2$d MB</string>
+    <string name="voice_failed_title">无法下载语音模型</string>
+    <string name="voice_try_again">重试</string>
+
+    <!-- UpdatePopups -->
+    <string name="update_available_title">发现新版本</string>
+    <string name="update_testing_tag">测试版</string>
+    <string name="update_available_testing_body">Joey64 %1$s 已就绪（当前版本 %2$s）。测试版会优先获得修复，但也可能存在新问题；您的存档和设置都会保留。</string>
+    <string name="update_available_body_size">Joey64 %1$s 已就绪（当前版本 %2$s），大小约 %3$s MB；您的游戏、存档和设置都会保留。</string>
+    <string name="update_available_body">Joey64 %1$s 已就绪（当前版本 %2$s）；您的游戏、存档和设置都会保留。</string>
+    <string name="update_whats_new">%1$s 更新内容</string>
+    <string name="update_action">立即更新</string>
+    <string name="update_downloading_title">正在更新 Joey64</string>
+    <string name="update_downloading_body">正在下载 %1$s，完成后 Android 会提示您确认安装。</string>
+    <string name="update_permission_title">允许 Joey64 安装更新</string>
+    <string name="update_permission_source">允许来自此来源的应用</string>
+    <string name="update_permission_body">Android 仅询问一次。请在下一界面开启“%1$s”，然后返回即可自动安装更新。</string>
+    <string name="update_open_android_settings">打开 Android 设置</string>
+    <string name="update_not_now">暂不</string>
+    <string name="update_failed_title">无法下载更新</string>
+    <string name="update_failed_dropped">连接在 %1$s / %2$s MB 处中断。未做任何更改，您仍在使用 %3$s。</string>
+    <string name="update_failed_not_started">下载未能开始。未做任何更改，您仍在使用 %1$s。</string>
+
+    <!-- NewControllerPopup -->
+    <string name="new_pad_seen_prompt">这次要分配给哪位玩家？</string>
+    <string name="new_pad_layout_known">自动映射已识别：%1$s。要分配给哪位玩家？</string>
+    <string name="new_pad_layout_default">按键已按物理位置映射。要分配给哪位玩家？</string>
+    <string name="new_pad_section_all">适用于所有手柄</string>
+    <string name="new_pad_when_connects">手柄连接时</string>
+    <string name="new_pad_built_in">内置按键</string>
+    <string name="new_pad_built_in_detail">当外接手柄接管该玩家时</string>
+
+    <!-- HardcorePopups -->
+    <string name="hardcore_play_state_title">从这个即时存档开始？</string>
+    <string name="hardcore_play_state_body">硬核模式不允许读取即时存档。%1$s</string>
+    <string name="hardcore_play_casual">以普通模式从此处开始</string>
+    <string name="hardcore_play_casual_detail">仅限本次游玩；下次仍保持硬核模式。</string>
+    <string name="hardcore_start_fresh">以硬核模式重新开始</string>
+    <string name="hardcore_start_fresh_detail">从开机画面开始；游戏内存档仍会正常加载。</string>
+
+    <!-- BiosPopups -->
+    <string name="bios_missing_folder">该文件夹中未找到 64DD BIOS</string>
+    <string name="bios_choose_again">重新选择</string>
+    <string name="bios_needed_title">此游戏需要 64DD BIOS</string>
+    <string name="bios_needed_body">64DD 磁盘游戏需要通过 64DD BIOS 启动。请选择包含日版 v1.2 文件的文件夹，Joey64 会保存一份副本。</string>
+    <string name="bios_choose_folder">选择文件夹</string>
+    <string name="cart_missing_folder">该文件夹中未找到 %1$s</string>
+    <string name="cart_needed_title">此磁盘需要 %1$s</string>
+    <string name="cart_needed_body">%1$s 需要配合 %2$s 卡带运行。请选择包含该卡带的文件夹，Joey64 会将其添加到游戏库。</string>
+
+    <!-- DriverPopups -->
+    <string name="driver_field_from">来源</string>
+    <string name="driver_field_file">驱动文件</string>
+    <string name="driver_field_version">版本</string>
+    <string name="driver_field_needs">系统要求</string>
+    <string name="driver_field_added">添加日期</string>
+    <string name="driver_use_it">使用此驱动</string>
+    <string name="driver_use_it_detail">下次启动时生效，并与其他驱动一样经过兼容测试</string>
+    <string name="driver_remove">移除</string>
+    <string name="driver_remove_detail">删除 Joey64 中的副本 · 使用它的游戏将恢复为自动</string>
+    <string name="driver_invalid_title">该文件不是 GPU 驱动</string>
+    <string name="driver_pick_another">选择其他文件</string>
+    <string name="driver_pick_another_detail">重新打开文件选择器</string>
+    <string name="driver_close">关闭</string>
+    <string name="driver_close_detail">返回 GPU 驱动列表</string>
+
+    <!-- TvPopups -->
+    <string name="tv_connect_controller_title">请连接手柄</string>
+    <string name="tv_connect_controller_body">N64 游戏需要手柄游玩。请在电视的蓝牙设置中配对手柄，连接后 %1$s 会立即启动。</string>
+    <string name="tv_bluetooth_settings">蓝牙设置</string>
+    <string name="tv_bluetooth_settings_detail">打开电视设置以配对手柄。</string>
+</resources>

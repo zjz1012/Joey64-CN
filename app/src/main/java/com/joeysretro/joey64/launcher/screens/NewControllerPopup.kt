@@ -17,8 +17,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.joeysretro.joey64.JLog
+import com.joeysretro.joey64.R
 import com.joeysretro.joey64.controls.AskWhen
 import com.joeysretro.joey64.controls.BuiltInTaken
 import com.joeysretro.joey64.controls.ConnectSettings
@@ -46,19 +48,25 @@ fun NewControllerCard(card: NewPadCard, onSettings: (ConnectSettings) -> Unit, o
     fun change(s: ConnectSettings) { settings = s; onSettings(s) }
     JoeyDialog(onDismiss = { onPick(-1) }, hints = listOf(Hint("A", "Select"), Hint("◀▶", "Change"), Hint("B", "Not now")), width = 540.dp) {
         Column {
-            PopupTitle(view.title, if (card.seen) "Which player is it this time?"
-                else (card.layout?.let { "Auto map knows it: $it." } ?: "Its buttons are set by where they sit.") + " Which player is it?")
+            PopupTitle(
+                view.title,
+                when {
+                    card.seen -> stringResource(R.string.new_pad_seen_prompt)
+                    card.layout != null -> stringResource(R.string.new_pad_layout_known, card.layout)
+                    else -> stringResource(R.string.new_pad_layout_default)
+                },
+            )
             val c = JoeyTheme.colors
             view.rows.forEachIndexed { i, r ->
                 JoeyRow(r.label, if (i == 0) Modifier.initialFocus() else Modifier, detail = r.detail,
                     trailing = { _ -> Text(r.who, style = JoeyTheme.type.note, color = c.textDim) }) { onPick(r.player) }
             }
-            JoeyRow("Not now", detail = view.notNowDetail) { onPick(-1) }
-            SectionLabel("For every controller")
-            CycleRow("When a controller connects", null, settings.ask.label) { step ->
+            JoeyRow(stringResource(R.string.update_not_now), detail = view.notNowDetail) { onPick(-1) }
+            SectionLabel(stringResource(R.string.new_pad_section_all))
+            CycleRow(stringResource(R.string.new_pad_when_connects), null, settings.ask.label) { step ->
                 change(settings.copy(ask = AskWhen.entries[(settings.ask.ordinal + step + AskWhen.entries.size) % AskWhen.entries.size]))
             }
-            CycleRow("Built-in controls", "When a controller takes their player", settings.builtIn.label) { step ->
+            CycleRow(stringResource(R.string.new_pad_built_in), stringResource(R.string.new_pad_built_in_detail), settings.builtIn.label) { step ->
                 change(settings.copy(builtIn = BuiltInTaken.entries[(settings.builtIn.ordinal + step + BuiltInTaken.entries.size) % BuiltInTaken.entries.size]))
             }
         }

@@ -1,0 +1,80 @@
+<resources>
+    <!-- VoicePopups -->
+    <string name="voice_title">Talk to Pikachu</string>
+    <string name="voice_ask_body">Hey You, Pikachu! listens to you through its microphone unit. To hear you, Joey64 needs an %1$s speech model: %2$d MB, downloaded once. After that it works offline, and what you say never leaves this device.</string>
+    <string name="voice_download_and_play">Download and play · %1$d MB</string>
+    <string name="voice_play_without">Play without voice</string>
+    <string name="voice_downloading_body">Downloading the %1$s speech model. The game starts when it\'s done.</string>
+    <string name="voice_model_label">%1$s speech model</string>
+    <string name="voice_progress_mb">%1$d of %2$d MB</string>
+    <string name="voice_failed_title">Couldn\'t download the speech model</string>
+    <string name="voice_try_again">Try again</string>
+
+    <!-- UpdatePopups -->
+    <string name="update_available_title">Update available</string>
+    <string name="update_testing_tag">Testing build</string>
+    <string name="update_available_testing_body">Joey64 %1$s is ready. You have %2$s. Testing builds get fixes first and can have new bugs; your saves and settings are kept.</string>
+    <string name="update_available_body_size">Joey64 %1$s is ready. You have %2$s. It\'s %3$s MB, and your games, saves and settings are kept.</string>
+    <string name="update_available_body">Joey64 %1$s is ready. You have %2$s. Your games, saves and settings are kept.</string>
+    <string name="update_whats_new">What\'s new in %1$s</string>
+    <string name="update_action">Update</string>
+    <string name="update_downloading_title">Updating Joey64</string>
+    <string name="update_downloading_body">Downloading %1$s. Android asks you to confirm the install when it\'s done.</string>
+    <string name="update_permission_title">Let Joey64 install its updates</string>
+    <string name="update_permission_source">Allow from this source</string>
+    <string name="update_permission_body">Android asks this once. On the next screen, turn on %1$s, then come back. The update installs as soon as you do.</string>
+    <string name="update_open_android_settings">Open Android settings</string>
+    <string name="update_not_now">Not now</string>
+    <string name="update_failed_title">Couldn\'t download the update</string>
+    <string name="update_failed_dropped">The connection dropped at %1$s of %2$s MB. Nothing was changed: you\'re still on %3$s.</string>
+    <string name="update_failed_not_started">The download didn\'t start. Nothing was changed: you\'re still on %1$s.</string>
+
+    <!-- NewControllerPopup -->
+    <string name="new_pad_seen_prompt">Which player is it this time?</string>
+    <string name="new_pad_layout_known">Auto map knows it: %1$s. Which player is it?</string>
+    <string name="new_pad_layout_default">Its buttons are set by where they sit. Which player is it?</string>
+    <string name="new_pad_section_all">For every controller</string>
+    <string name="new_pad_when_connects">When a controller connects</string>
+    <string name="new_pad_built_in">Built-in controls</string>
+    <string name="new_pad_built_in_detail">When a controller takes their player</string>
+
+    <!-- HardcorePopups -->
+    <string name="hardcore_play_state_title">Play from this state?</string>
+    <string name="hardcore_play_state_body">Hardcore doesn\'t load states. %1$s</string>
+    <string name="hardcore_play_casual">Play from here in Casual</string>
+    <string name="hardcore_play_casual_detail">This play only; Hardcore stays on for the next.</string>
+    <string name="hardcore_start_fresh">Start fresh in Hardcore</string>
+    <string name="hardcore_start_fresh_detail">From power-on; in-game saves still load.</string>
+
+    <!-- BiosPopups -->
+    <string name="bios_missing_folder">No 64DD BIOS in that folder</string>
+    <string name="bios_choose_again">Choose again</string>
+    <string name="bios_needed_title">This game needs the 64DD BIOS</string>
+    <string name="bios_needed_body">64DD disks start from the 64DD\'s own BIOS. Pick the folder with your Japan v1.2 file and Joey64 will keep a copy.</string>
+    <string name="bios_choose_folder">Choose folder</string>
+    <string name="cart_missing_folder">No %1$s in that folder</string>
+    <string name="cart_needed_title">This disk needs %1$s</string>
+    <string name="cart_needed_body">%1$s plays from the %2$s cartridge. Pick the folder with it and Joey64 will add it to your library.</string>
+
+    <!-- DriverPopups -->
+    <string name="driver_field_from">From</string>
+    <string name="driver_field_file">Driver file</string>
+    <string name="driver_field_version">Version</string>
+    <string name="driver_field_needs">Needs</string>
+    <string name="driver_field_added">Added</string>
+    <string name="driver_use_it">Use it</string>
+    <string name="driver_use_it_detail">Starts with it next time, with the same driver trial as the others</string>
+    <string name="driver_remove">Remove</string>
+    <string name="driver_remove_detail">Deletes Joey64\'s copy · games set to it go back to Auto</string>
+    <string name="driver_invalid_title">That file isn\'t a GPU driver</string>
+    <string name="driver_pick_another">Pick another file</string>
+    <string name="driver_pick_another_detail">Opens the file picker again</string>
+    <string name="driver_close">Close</string>
+    <string name="driver_close_detail">Back to GPU driver</string>
+
+    <!-- TvPopups -->
+    <string name="tv_connect_controller_title">Connect a controller</string>
+    <string name="tv_connect_controller_body">N64 games need a controller. Pair one in the TV\'s Bluetooth settings, and %1$s starts as soon as it connects.</string>
+    <string name="tv_bluetooth_settings">Bluetooth settings</string>
+    <string name="tv_bluetooth_settings_detail">Opens the TV\'s settings to pair a controller.</string>
+</resources>
