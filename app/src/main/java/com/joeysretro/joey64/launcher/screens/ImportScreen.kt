@@ -18,6 +18,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.joeysretro.joey64.R
@@ -98,69 +100,75 @@ fun ImportScreen(model: ImportModel, dataFolder: String?, debugOnly: Boolean = f
     SetupPage {
         when (val s = step) {
             ImportStep.Offer -> if (onFz != null) {
-                SetupHeading("Copy your saves from another emulator?")
-                SetupBody("Joey64 can copy your N64 saves and save states from RetroArch or M64Plus FZ, so you carry on where you left off.")
+                SetupHeading(stringResource(R.string.ra_import_both_title))
+                SetupBody(stringResource(R.string.ra_import_both_body))
                 ButtonRow(Modifier.padding(top = SetupButtonsTop)) {
                     // Back from FZ's pages lands on its button, where the user came from (TV audit 2026-11-29).
-                    JoeyButton("From RetroArch", primary = true, modifier = Modifier.initialFocus(!lastFz), onClick = choose)
-                    JoeyButton("From M64Plus FZ", primary = false, modifier = Modifier.initialFocus(lastFz), onClick = onFz)
-                    JoeyButton("Skip", primary = false, onClick = onDone)
+                    JoeyButton(stringResource(R.string.ra_import_from_ra), primary = true, modifier = Modifier.initialFocus(!lastFz), onClick = choose)
+                    JoeyButton(stringResource(R.string.ra_import_from_fz), primary = false, modifier = Modifier.initialFocus(lastFz), onClick = onFz)
+                    JoeyButton(stringResource(R.string.import_skip), primary = false, onClick = onDone)
                 }
-                if (firstRun) SetupSmall("You can do this later in Settings › Saves.")
+                if (firstRun) SetupSmall(stringResource(R.string.import_later_hint))
             } else {
-                SetupHeading("Copy your saves from RetroArch?")
-                SetupBody("Joey64 can copy your N64 saves and save states from RetroArch, so your games carry on where you left off. RetroArch's own files aren't changed.")
+                SetupHeading(stringResource(R.string.ra_import_title))
+                SetupBody(stringResource(R.string.ra_import_body))
                 ButtonRow(Modifier.padding(top = SetupButtonsTop)) {
-                    JoeyButton("Choose RetroArch folder", primary = true, modifier = Modifier.initialFocus(), onClick = choose)
-                    JoeyButton("Skip", primary = false, onClick = onDone)
+                    JoeyButton(stringResource(R.string.ra_import_choose_folder), primary = true, modifier = Modifier.initialFocus(), onClick = choose)
+                    JoeyButton(stringResource(R.string.import_skip), primary = false, onClick = onDone)
                 }
-                if (firstRun) SetupSmall("You can do this later in Settings › Saves.")
+                if (firstRun) SetupSmall(stringResource(R.string.import_later_hint))
             }
-            ImportStep.Looking -> SetupHeading("Looking for saves and save states")
+            ImportStep.Looking -> SetupHeading(stringResource(R.string.import_looking))
             is ImportStep.Found -> if (s.onlyKind != null && !useAnyway) {
                 // Picked RetroArch's saves or states folder, likely by mistake: the RetroArch folder has both.
-                val mine = if (s.onlyKind == DataKind.Saves) "saves" else "states"
-                val other = if (s.onlyKind == DataKind.Saves) "states" else "saves"
-                SetupHeading(if (s.folders.lastOrNull()?.lowercase() == mine) "This is RetroArch's $mine folder" else "This folder is inside RetroArch's $mine folder")
-                SetupBody("Choose the RetroArch folder instead, the one that holds both saves and save states, so your $other are copied too.")
+                val mineRaw = if (s.onlyKind == DataKind.Saves) "saves" else "states"
+                val mineLabel = stringResource(if (s.onlyKind == DataKind.Saves) R.string.ra_import_kind_saves else R.string.ra_import_kind_states)
+                val otherLabel = stringResource(if (s.onlyKind == DataKind.Saves) R.string.ra_import_kind_states else R.string.ra_import_kind_saves)
+                SetupHeading(
+                    stringResource(
+                        if (s.folders.lastOrNull()?.lowercase() == mineRaw) R.string.ra_import_is_sub_folder else R.string.ra_import_inside_sub_folder,
+                        mineLabel,
+                    ),
+                )
+                SetupBody(stringResource(R.string.ra_import_pick_root_body, otherLabel))
                 FolderBox(s.place, s.folders, Modifier.padding(top = 16.dp))
                 ButtonRow(Modifier.padding(top = SetupButtonsTop)) {
-                    JoeyButton("Choose RetroArch folder", primary = true, modifier = Modifier.initialFocus(), onClick = choose)
-                    JoeyButton("Use this folder", primary = false) { useAnyway = true }
+                    JoeyButton(stringResource(R.string.ra_import_choose_folder), primary = true, modifier = Modifier.initialFocus(), onClick = choose)
+                    JoeyButton(stringResource(R.string.ra_import_use_this_folder), primary = false) { useAnyway = true }
                 }
             } else if (s.total == 0) {
-                SetupHeading("No N64 saves or save states found")
+                SetupHeading(stringResource(R.string.ra_import_none_found))
                 FolderBox(s.place, s.folders, Modifier.padding(top = 16.dp), subs = s.subs)
                 ButtonRow(Modifier.padding(top = SetupButtonsTop)) {
-                    JoeyButton("Choose another folder", primary = true, modifier = Modifier.initialFocus(), onClick = choose)
-                    JoeyButton("Skip", primary = false, onClick = onDone)
+                    JoeyButton(stringResource(R.string.import_choose_another), primary = true, modifier = Modifier.initialFocus(), onClick = choose)
+                    JoeyButton(stringResource(R.string.import_skip), primary = false, onClick = onDone)
                 }
             } else {
-                SetupHeading("Found " + ImportText.counts(s.found.saves.size, s.found.states.size))
+                SetupHeading(stringResource(R.string.import_found, ImportText.counts(s.found.saves.size, s.found.states.size)))
                 FolderBox(s.place, s.folders, Modifier.padding(top = 16.dp), subs = s.subs)
                 ButtonRow(Modifier.padding(top = SetupButtonsTop)) {
-                    JoeyButton("Copy to Joey64", primary = true, modifier = Modifier.initialFocus()) {
+                    JoeyButton(stringResource(R.string.import_copy_to_joey64), primary = true, modifier = Modifier.initialFocus()) {
                         if (s.plan.clashes.isEmpty()) model.copy(s, emptySet(), dataFolder) else asking = Asking(0, emptySet())
                     }
-                    JoeyButton("Choose another folder", primary = false, onClick = choose)
+                    JoeyButton(stringResource(R.string.import_choose_another), primary = false, onClick = choose)
                 }
-                SetupSmall("Copies only. RetroArch keeps its own files.")
+                SetupSmall(stringResource(R.string.ra_import_copies_only))
             }
             is ImportStep.Copying -> {
-                SetupHeading("Copying " + ImportText.counts(s.saves, s.states))
+                SetupHeading(stringResource(R.string.import_copying, ImportText.counts(s.saves, s.states)))
                 ProgressLine(s.progress, Modifier.padding(top = 20.dp))
             }
             is ImportStep.Done -> {
                 val total = s.saves + s.states
-                SetupHeading(if (total == 0) "Nothing copied" else "Copied " + ImportText.counts(s.saves, s.states))
+                SetupHeading(if (total == 0) stringResource(R.string.import_nothing_copied) else stringResource(R.string.ra_import_copied, ImportText.counts(s.saves, s.states)))
                 SetupBody(when {
-                    s.failed > 0 -> "${if (s.failed == 1) "1 file" else "${s.failed} files"} couldn't be copied. RetroArch still has them."
-                    total == 0 -> "Joey64 kept its own saves and save states."
-                    else -> "Your games continue from them in Joey64."
+                    s.failed > 0 -> pluralStringResource(R.plurals.ra_import_failed, s.failed, s.failed)
+                    total == 0 -> stringResource(R.string.import_kept_own)
+                    else -> stringResource(R.string.ra_import_done_body)
                 })
                 ButtonRow(Modifier.padding(top = SetupButtonsTop)) {
-                    JoeyButton("Continue", primary = true, modifier = Modifier.initialFocus(), onClick = onDone)
-                    if (onFz != null) JoeyButton("Also from M64Plus FZ", primary = false, onClick = onFz)
+                    JoeyButton(stringResource(R.string.import_continue), primary = true, modifier = Modifier.initialFocus(), onClick = onDone)
+                    if (onFz != null) JoeyButton(stringResource(R.string.ra_import_also_fz), primary = false, onClick = onFz)
                 }
             }
         }

@@ -32,7 +32,9 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.joeysretro.joey64.R
 import com.joeysretro.joey64.launcher.components.Hint
 import com.joeysretro.joey64.launcher.components.JoeyDialog
 import com.joeysretro.joey64.launcher.components.JoeyRow
@@ -150,18 +152,18 @@ fun OssListPopup(onDismiss: () -> Unit) {
     reading?.let { LicenceTextPopup(it) { lastRead = it; reading = null }; return }
     JoeyDialog(onDismiss = onDismiss, hints = listOf(Hint("A", "Read licence"), Hint("D-pad", "Move"), Hint("B", "Close")), width = 600.dp) {
         Column {
-            PopupTitle("Open-source licences", "Select one to read its licence text and copyright notice.")
+            PopupTitle(stringResource(R.string.oss_title), stringResource(R.string.oss_subtitle))
             val groups = OSS_ENTRIES.groupBy { it.group }
             @Composable
-            fun group(g: String) {
-                SectionLabel(g)
+            fun group(g: String, labelRes: Int) {
+                SectionLabel(stringResource(labelRes))
                 for (e in groups[g].orEmpty()) {
                     JoeyRow(e.name, Modifier.initialFocus(e === (lastRead ?: OSS_ENTRIES.first())), value = e.licence, detail = e.note,
                         sideways = true) { reading = e }
                 }
             }
             com.joeysretro.joey64.launcher.components.TwoColumns(Modifier.heightIn(max = 330.dp).weight(1f, fill = false), gap = 16.dp,
-                left = { group("Emulator") }) { group("App"); group("Data") }
+                left = { group("Emulator", R.string.oss_group_emulator) }) { group("App", R.string.oss_group_app); group("Data", R.string.oss_group_data) }
         }
     }
 }
