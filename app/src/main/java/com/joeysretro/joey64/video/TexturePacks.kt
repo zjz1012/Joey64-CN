@@ -462,6 +462,24 @@ class TexPackStore(private val context: Context) {
     /** The .hts the core made from [p]'s PNGs (named after the ROM it was made at), or null before. */
     fun converted(p: TexPack): File? = convDir(p).listFiles { f -> f.isFile && f.name.endsWith(TexPacks.SUFFIX) }?.firstOrNull()
     fun isConverted(p: TexPack) = converted(p)?.let { TexPacks.htsWhole(it) } == true
+    /**
+     * The copy's entries were written again as LZ4, or that was tried (research idea 2, 2026-12-07): `lz4` in its folder.
+     * Copies made before it get the pass once, in the background, as a conversion step.
+     */
+    fun isRepacked(p: TexPack) = File(convDir(p), "lz4").isFile
+    fun markRepacked(p: TexPack, how: String) = try { File(convDir(p), "lz4").writeText(how) } catch (e: Exception) { }
+    /**
+     * A pass that never came back (the core crashed in it: the marker still says "trying"): its part-written copy goes
+     * and the pack keeps the file it had, so a crash happens once, not at every start (audit of batch-1207, 2026-12-07).
+     */
+    fun endCrashedRepack(p: TexPack) {
+        val m = File(convDir(p), "lz4")
+        if (!m.isFile || runCatching { m.readText() }.getOrNull() != "trying") return
+        convDir(p).listFiles { f -> f.name.endsWith(".lz4tmp") }?.forEach { it.delete() }
+        markRepacked(p, "kept: crashed")
+    }
+    /** Made, but its LZ4 pass is still to do. */
+    fun needsRepack(p: TexPack) = p.converts && isConverted(p) && !isRepacked(p)
     /** The PNG copy is in place (the core builds the .hts from it at the game's next start). */
     fun isCopied(p: TexPack) = File(convDir(p), "copied").isFile
 
@@ -473,6 +491,8 @@ class TexPackStore(private val context: Context) {
      *  and the room free.
      */
     fun room(p: TexPack): Pair<Long, Long> {
+        // The LZ4 pass writes a second copy beside the first (about as big, a little smaller) before replacing it.
+        if (needsRepack(p)) return ((converted(p)?.length() ?: 0L) + (64L shl 20)) to dir.apply { mkdirs() }.usableSpace
         if (p.copies) return (p.size + (64L shl 20)) to freeSpace()
         if (p.takenOut) return (p.size + (64L shl 20)) to dir.apply { mkdirs() }.usableSpace
         if (p.htc) return (p.size + p.size / 20 + (if (p.archiveUri != null) p.size else 0L) + (64L shl 20)) to dir.apply { mkdirs() }.usableSpace

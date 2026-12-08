@@ -630,6 +630,20 @@ std::atomic<float> g_sessHeadroomMax{-1};
 std::chrono::steady_clock::time_point g_loadStart;   // loadGame's start, for the time to the first frame
 std::atomic<double> g_firstFrameMs{-1};
 std::atomic<int> g_sessInterpreter{-1};             // the CPU core loadGame chose: 1 interpreter, 0 dynarec
+int g_sessStatWindows = 0;                          // stats windows since the load (the first two aren't counted)
+
+// Every game starts its numbers at nothing. A quit to the library keeps the process (only a switch, a restart or a stuck
+// core starts a fresh one), and these were never reset: each later game in the process reported the totals of every game
+// before it (report 1326, RP5, Pokemon Stadium 2: 22072, 22074, 22078, 22148 underruns in four sessions of 112-950 s,
+// the one bad play's 22 thousand carried along; its plays from a restart had 0).
+void resetSessionStats() {
+    for (auto& b : g_sessFrameHist) b.store(0, std::memory_order_relaxed);
+    g_sessSlowFrames = 0;
+    g_sessUnderruns = 0; g_sessLatWindows = 0; g_sessThermalMax = -1; g_sessGovernorDrops = 0;
+    g_sessLatSum = 0; g_sessLatMax = 0; g_sessHeadroomMax = -1;
+    g_firstFrameMs = -1;
+    g_sessStatWindows = 0;
+}
 
 // Tester logs (Joey 2026-11-14): the stats window's frames over 33 ms with when they came (seconds since the game
 // started loading) and how long they took, the first kSlowList of them, so a dip in a session log can be put next to
@@ -1173,12 +1187,11 @@ void logStats() {
     Thermal::update();
     // Reports: underruns and lag from the third window on. The first 10 s are the boot and the audio buffer
     // settling (Super Mario 64 on the Thor 2026-11-08: 89 + 40 underruns and a 486 ms lag max, then none).
-    static int windows = 0;
     // Only windows at the game's own speed: fast-forward drops sound by design, and rewind / slow motion empty the ring
     // (refill), so their underruns aren't the player's crackle (player reports 161 + 176, 2026-11-30, Star Fox 64:
     // 1331 underruns in one fast-forward window, 0 in every normal one; the session read as crackling at full speed).
     const bool normalSpeed = !g_fastForward && refill == 0 && g_statRuns / secs <= 1.05 * g_av.timing.fps;
-    const bool settled = ++windows > 2 && normalSpeed;
+    const bool settled = ++g_sessStatWindows > 2 && normalSpeed;
     if (settled) g_sessUnderruns += underruns;
     if (settled && lat[0]) {
         g_sessLatSum = g_sessLatSum.load() + latMean; ++g_sessLatWindows;
@@ -1847,7 +1860,7 @@ void runLoop() {
         s.frame = frame;
         rbMarkFn(s.np);
         size_t n = core.serialize_size();
-        s.st.resize(n);
+        sizeState(s.st, n);
         g_rbState = true;
         s.ok = n > 0 && core.serialize(s.st.data(), n);
         g_rbState = false;
@@ -1888,7 +1901,19 @@ void runLoop() {
     // Windows the judging waited because the lower level reached less than the level before: it is still compiling
     // pipelines after the rebuild (a first 2x: reached 1.03x against 4x's 1.74x, then 4.00x once settled).
     int ffJudgeWaits = 0;
+    // ... and windows it waited while the core's pipelines were compiling (a compile running, or one finished since
+    // the last window): with an empty cache the lower level keeps climbing while they finish (Odin 3 Portal 2026-12-07,
+    // ql25c-o3p: 2x reached 1.00, 1.10, 1.21, 1.33x and was judged "no faster" against 4x's 1.30x, then 4x ran with 222
+    // of 889 frames late). Up to 12 (6 s); [ffCompSeen] the counter at the last window.
+    int ffCompileWaits = 0; uint64_t ffCompSeen = 0;
     int ffLate = 0, ffFrames = 0;
+    // Late frames in the 0.5 s window, and a level kept by "no faster": [ffKeptAt] when, [ffKeptLate]/[ffKeptFrames]
+    // the counts then, [ffRetries] how often it tried again this fast-forward (2 at most). A judgment made while a cold
+    // cache was still building kept 4x for the rest of a long press with 19-25% of frames late, where 2x ran with none
+    // (Odin 3 Portal 2026-12-07, ql25d-o3p); now a window with over 10% late counts as one that can't hold, and a kept
+    // level still that late 5 s on tries the step down again.
+    int ffWinLate = 0, ffKeptLate = 0, ffKeptFrames = 0, ffRetries = 0;
+    std::chrono::steady_clock::time_point ffKeptAt{};
     int rewindTick = 0;
     bool rewindStepped = false;
     if (!g_vulkan) g_egl.makeCurrent();
@@ -2062,7 +2087,8 @@ void runLoop() {
             ffNext = std::chrono::steady_clock::now();
             // each fast-forward starts again from the chosen speed (even pacing, below)
             ffWorkEma = 0; ffPace = 0; ffLate = 0; ffFrames = 0; ffShort = 0; ffWinFrames = 0;
-            ffHoldsBefore = 0; ffJudgeStep = false; ffStepsOff = false; ffReachedBefore = 0; ffJudgeWaits = 0;
+            ffHoldsBefore = 0; ffJudgeStep = false; ffStepsOff = false; ffReachedBefore = 0; ffJudgeWaits = 0; ffCompileWaits = 0;
+            ffWinLate = 0; ffRetries = 0;
             ffLastWake = ffStepAt = ffLogAt = ffNext;
         }
         if (ff) {
@@ -2080,7 +2106,7 @@ void runLoop() {
             const double work = std::chrono::duration<double, std::milli>(now - lastWake).count();
             const double slotMs = 1e3 / (g_av.timing.fps * pace);
             if (frames > 0 && work < 250) workEma = workEma > 0 ? workEma * 0.9 + work * 0.1 : work;
-            if (frames > 0 && work > slotMs * 1.5) late++;
+            if (frames > 0 && work > slotMs * 1.5) { late++; ffWinLate++; }
             frames++; ffWinFrames++;
             if (!even) pace = want;
             else if (now - stepAt >= std::chrono::milliseconds(500) && workEma > 0) {
@@ -2088,26 +2114,43 @@ void runLoop() {
                 // (Perfect Dark at 2x on the Odin 2 Portal, 2026-11-14: work 3.1 ms, paced 2.9x of 4x) hold it back.
                 const double winS = std::chrono::duration<double>(now - stepAt).count();
                 const double reached = ffWinFrames / (winS * g_av.timing.fps);
-                ffWinFrames = 0;
+                const bool winLate = ffWinFrames >= 8 && ffWinLate * 10 > ffWinFrames;
+                ffWinFrames = 0; ffWinLate = 0;
                 stepAt = now;
                 const double holds = 1e3 / (g_av.timing.fps * workEma);
                 pace = std::max(1.0, std::min({want, holds * 0.9, pace * 1.1}));
                 // Step the resolution down one level after 1 s that can't hold, or doesn't reach, 90% of the chosen
                 // speed; it goes on down to 1x while that lasts.
-                ffShort = (holds < want * 0.9 || reached < want * 0.9) ? ffShort + 1 : 0;
+                ffShort = (holds < want * 0.9 || reached < want * 0.9 || winLate) ? ffShort + 1 : 0;
+                if (ffStepsOff && ffRetries < 2 && now - ffKeptAt >= std::chrono::seconds(5)) {
+                    const int lt = late - ffKeptLate, fr = frames - ffKeptFrames;
+                    if (fr >= 30 && lt * 10 > fr) {
+                        ffStepsOff = false; ffRetries++; ffShort = 0;
+                        LOGI("fast-forward: %s still late (%d of %d frames in 5 s): trying the step down again", g_optionOverrides[kUpscaleKey].c_str(), lt, fr);
+                    } else { ffKeptAt = now; ffKeptLate = late; ffKeptFrames = frames; }
+                }
                 // The last step down, once settled: less than 10% more speed held means the GPU wasn't what held it
                 // back, so it goes back up and stays there for this fast-forward.
-                if (ffJudgeStep && ffShort >= 0 && reached < ffReachedBefore && ffJudgeWaits < 4) {
+                const uint64_t comp = g_rdpCompiling ? g_rdpCompiling() : 0;
+                const bool compiling = g_rdpCompiling && ((comp & 0xffff) != 0 || (comp >> 16) != (ffCompSeen >> 16));
+                ffCompSeen = comp;
+                if (ffJudgeStep && ffShort >= 0 && compiling && ffCompileWaits < 12) {
+                    ffCompileWaits++; ffShort = -1; workEma = 0;
+                    LOGI("fast-forward: %s reached %.2fx while pipelines compile: judged in 0.5 s", g_optionOverrides[kUpscaleKey].c_str(), reached);
+                } else if (ffJudgeStep && ffShort >= 0 && reached < ffReachedBefore && ffJudgeWaits < 4) {
                     ffJudgeWaits++; ffShort = -1; workEma = 0;
                     LOGI("fast-forward: %s reached %.2fx, less than %.2fx before: still settling, judged in 0.5 s", g_optionOverrides[kUpscaleKey].c_str(), reached, ffReachedBefore);
                 } else if (ffJudgeStep && ffShort >= 0) {
-                    ffJudgeStep = false; ffJudgeWaits = 0;
+                    ffJudgeStep = false; ffJudgeWaits = 0; ffCompileWaits = 0;
                     LOGI("fast-forward: step judged: work holds %.2fx -> %.2fx, reached %.2fx -> %.2fx", ffHoldsBefore, holds, ffReachedBefore, reached);
                     // Back up only when neither the work nor the speed reached got 10% better.
-                    if (holds < ffHoldsBefore * 1.1 && reached < ffReachedBefore * 1.1) { ffStepUp(); ffStepsOff = true; ffShort = -2; workEma = 0; pace = want; }
+                    if (holds < ffHoldsBefore * 1.1 && reached < ffReachedBefore * 1.1) {
+                        ffStepUp(); ffStepsOff = true; ffShort = -2; workEma = 0; pace = want;
+                        ffKeptAt = now; ffKeptLate = late; ffKeptFrames = frames;
+                    }
                 }
                 if (!ffStepsOff && ffShort >= 2 && ffStepDown()) {
-                    ffHoldsBefore = holds; ffReachedBefore = reached; ffJudgeStep = true;
+                    ffHoldsBefore = holds; ffReachedBefore = reached; ffJudgeStep = true; ffCompileWaits = 0;
                     ffShort = -2; // the renderer rebuilds: give the new level 1 s more before judging it
                     workEma = 0; pace = want; // not 0: this frame's sleep divides by it (review 2026-11-15)
                 }
@@ -2481,7 +2524,7 @@ void runLoop() {
             if (ms < 0) continue;
             auto s0 = clk::now();
             size_t n = core.serialize_size();
-            raState.resize(n);
+            sizeState(raState, n);
             g_raState = true;
             bool saved = n > 0 && core.serialize(raState.data(), n);
             g_raState = false;
@@ -2580,7 +2623,7 @@ void runLoop() {
         if (stateWait > 0 && --stateWait == 0) {
             std::vector<char> s;
             if (FILE* f = fopen(statePath, "rb")) {
-                fseek(f, 0, SEEK_END); s.resize(ftell(f)); fseek(f, 0, SEEK_SET);
+                fseek(f, 0, SEEK_END); sizeState(s, (size_t)ftell(f)); fseek(f, 0, SEEK_SET);
                 s.resize(fread(s.data(), 1, s.size(), f)); fclose(f);
             }
             bool ok = !s.empty() && core.unserialize(s.data(), s.size());
@@ -3203,6 +3246,7 @@ JNIEXPORT void JNICALL JNI(setTransferPak)(JNIEnv* env, jobject, jobjectArray ro
 }
 
 JNIEXPORT jboolean JNICALL JNI(loadGame)(JNIEnv* env, jobject, jstring rom, jstring saveName) {
+    resetSessionStats();
     g_loadStart = std::chrono::steady_clock::now();
     vruGameLoading();   // Hey You, Pikachu!'s speech model, off this thread
     g_coreShutDown = false;
@@ -3884,7 +3928,7 @@ JNIEXPORT jboolean JNICALL JNI(loadState)(JNIEnv* env, jobject, jbyteArray data,
     StateRequest req;
     req.save = false;
     jsize n = env->GetArrayLength(data);
-    req.data.resize((size_t)n);
+    sizeState(req.data, (size_t)n);
     env->GetByteArrayRegion(data, 0, n, reinterpret_cast<jbyte*>(req.data.data()));
     if (achv) {
         jsize a = env->GetArrayLength(achv);
