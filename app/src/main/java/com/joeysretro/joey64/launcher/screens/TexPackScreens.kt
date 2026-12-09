@@ -87,6 +87,7 @@ data class TexConv(val htsName: String?, val htsSize: Long?, val gameMakesIt: Bo
 fun readTexState(context: Context, target: String?, rescan: Boolean): TexState {
     val store = TexPackStore(context)
     if (rescan) store.tidy() else store.migrate()
+    try { store.adoptKept() } catch (e: Exception) { }
     val index = store.index().orEmpty()
     val db = com.joeysretro.joey64.launcher.data.LibraryDb.get(context)
     val library = try { db.libraryGames().filter { !it.packName.isNullOrEmpty() } } catch (e: Exception) { emptyList() }
@@ -96,8 +97,8 @@ fun readTexState(context: Context, target: String?, rescan: Boolean): TexState {
     TexConvert.kick(context)
     TexConvert.refresh(context)
     val conv = index.filter { it.converts }.associate { p ->
-        val hts = store.converted(p)?.takeIf { TexPacks.htsWhole(it) }
-        p.id to TexConv(hts?.name, hts?.length(), store.isCopied(p))
+        val hts = store.made(p)
+        p.id to TexConv(hts?.first, hts?.second, store.isCopied(p))
     }
     return TexState(store.oldFolders(), index, games, name, conv)
 }
@@ -361,8 +362,15 @@ fun TexAddPopup(s: TexState, look: TexPackStore.Look, onAdd: (List<TexPack>) -> 
     val c = JoeyTheme.colors
     val n = look.packs.size
     val need = look.needs.sum()
-    val short = need > look.free
-    val fit = if (short) TexPacks.fits(look.needs, look.free) else look.packs.indices.toSet()
+    // Made here (Joey64's storage needs the working room), then moved to a picked data folder's textures/ (it needs their size).
+    val herShort = need > look.free
+    val placeShort = look.placeShort(look.packs.indices.toList())
+    val short = herShort || placeShort
+    val fit = if (!short) look.packs.indices.toSet() else {
+        val here = TexPacks.fits(look.needs, look.free)
+        if (look.placeFree == null || look.place == null) here
+        else here.intersect(TexPacks.fits(look.packs.map { it.size }, look.placeFree))
+    }
     val pad = Modifier.padding(horizontal = JoeyTheme.spacing.rowPadH)
     val words = com.joeysretro.joey64.launcher.text.rememberWords()
     val no = stringResource(if (look.old) R.string.texpack_not_now else R.string.texpack_cancel)
@@ -372,9 +380,14 @@ fun TexAddPopup(s: TexState, look: TexPackStore.Look, onAdd: (List<TexPack>) -> 
                 PopupTitle(stringResource(R.string.texpack_none_in, look.name), stringResource(R.string.texpack_none_in_note))
             } else {
                 Text(pluralStringResource(R.plurals.texpack_add_title, n, n, look.name), style = JoeyTheme.type.popupTitle, color = c.text, modifier = pad)
-                Text(if (short) stringResource(if (n > 1 && fit.isNotEmpty()) R.string.texpack_short_smaller else R.string.texpack_short, TexPacks.sizeLabel(need), TexPacks.sizeLabel(look.free))
+                val total = look.packs.sumOf { it.size }
+                Text(if (placeShort && !herShort) stringResource(if (n > 1 && fit.isNotEmpty()) R.string.texpack_short_place_smaller else R.string.texpack_short_place,
+                        TexPacks.sizeLabel(total), TexPacks.sizeLabel(look.placeFree ?: 0L), look.place ?: "")
+                    else if (short) stringResource(if (n > 1 && fit.isNotEmpty()) R.string.texpack_short_smaller else R.string.texpack_short, TexPacks.sizeLabel(need), TexPacks.sizeLabel(look.free))
+                    else if (look.place != null) pluralStringResource(if (look.file) R.plurals.texpack_add_note_file_place else R.plurals.texpack_add_note_folder_place, n,
+                        TexPacks.sizeLabel(total), look.placeFree?.let { TexPacks.sizeLabel(it) } ?: "?", look.place)
                     else pluralStringResource(if (look.file) R.plurals.texpack_add_note_file else R.plurals.texpack_add_note_folder, n,
-                        TexPacks.sizeLabel(look.packs.sumOf { it.size }), TexPacks.sizeLabel(look.free)),
+                        TexPacks.sizeLabel(total), TexPacks.sizeLabel(look.free)),
                     style = JoeyTheme.type.note, color = if (short) c.warn else c.textDim, modifier = pad.padding(bottom = 6.dp))
             }
             for ((i, p) in look.packs.withIndex()) {
@@ -388,7 +401,7 @@ fun TexAddPopup(s: TexState, look: TexPackStore.Look, onAdd: (List<TexPack>) -> 
                 look.leftOut.map { words.get(R.string.texpack_left_out_item, it.first, it.second.short(words)) }.reduce { a, b -> join(words, a, b) }),
                 style = JoeyTheme.type.note, color = c.warn, modifier = pad.padding(vertical = 6.dp))
             val adding = look.packs.filterIndexed { i, _ -> i in fit }
-            if (adding.isNotEmpty()) JoeyRow(if (!short) stringResource(R.string.texpack_add_them)
+            if (adding.isNotEmpty()) JoeyRow(if (!short) pluralStringResource(R.plurals.texpack_add_them, adding.size)
                 else pluralStringResource(R.plurals.texpack_add_fit, adding.size, adding.size), Modifier.initialFocus(true)) { onAdd(adding) }
             JoeyRow(if (n == 0) stringResource(R.string.common_ok) else no, Modifier.initialFocus(adding.isEmpty())) { onCancel() }
         }
@@ -473,23 +486,31 @@ fun TexPacksPopup(info: PanelInfo, onDismiss: () -> Unit) {
     JoeyDialog(onDismiss = onDismiss, hints = listOf(Hint("A", stringResource(R.string.hint_pick)), Hint("B", stringResource(R.string.hint_close))), width = 720.dp) {
         Column {
             PopupTitle(info.title, stringResource(R.string.texpack_global))
-            Row(Modifier.weight(1f, fill = false), verticalAlignment = androidx.compose.ui.Alignment.Top) {
-                Column(Modifier.weight(1.3f).heightIn(max = 400.dp).verticalScroll(rememberScrollState())) {
-                    for (i in 0 until minOf(4, info.choices.size)) {
-                        if (i == 2) com.joeysretro.joey64.launcher.components.PopupDivider()
-                        row(i)
-                    }
+            val left: @Composable () -> Unit = {
+                for (i in 0 until minOf(4, info.choices.size)) {
+                    if (i == 2) com.joeysretro.joey64.launcher.components.PopupDivider()
+                    row(i)
                 }
+            }
+            val right: @Composable () -> Unit = {
+                val first = info.choices.getOrNull(4)
+                com.joeysretro.joey64.launcher.components.SectionLabel((first?.section ?: stringResource(R.string.texpack_your_packs)).uppercase())
+                for (i in 4 until info.choices.size) row(i)
+            }
+            // A narrow window (one column, as the Settings tabs): one list, the packs under the rows; side by side the
+            // rows' lines were cut ("The folder isn't kept or cha..."; 2026-12-07, a 475 x 751 dp sweep).
+            if (com.joeysretro.joey64.launcher.layout.LocalScreenLayout.current.singleColumnSettings)
+                Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) { left(); right() }
+            else Row(Modifier.weight(1f, fill = false), verticalAlignment = androidx.compose.ui.Alignment.Top) {
+                Column(Modifier.weight(1.3f).heightIn(max = 400.dp).verticalScroll(rememberScrollState())) { left() }
                 androidx.compose.foundation.layout.Spacer(Modifier.width(12.dp))
-                Column(Modifier.weight(1f).heightIn(max = 400.dp).verticalScroll(rememberScrollState())) {
-                    val first = info.choices.getOrNull(4)
-                    com.joeysretro.joey64.launcher.components.SectionLabel((first?.section ?: stringResource(R.string.texpack_your_packs)).uppercase())
-                    for (i in 4 until info.choices.size) row(i)
-                }
+                Column(Modifier.weight(1f).heightIn(max = 400.dp).verticalScroll(rememberScrollState())) { right() }
             }
             androidx.compose.foundation.layout.Spacer(Modifier.height(6.dp))
             // As drawn: the setting in use, "On · <help>" (a pack's name there pushed the help past the line's two lines).
-            com.joeysretro.joey64.launcher.components.DescriptionLine(info.choices.firstOrNull { it.on }?.label ?: info.title, info.help)
+            com.joeysretro.joey64.launcher.components.DescriptionLine(info.choices.firstOrNull { it.on }?.label ?: info.title, info.help,
+                // Narrow: its help is long and 3 lines cut it ("...finds ea..."; 2026-12-07, a 475 x 751 dp sweep).
+                lines = if (com.joeysretro.joey64.launcher.layout.LocalScreenLayout.current.singleColumnSettings) 6 else null)
         }
     }
 }

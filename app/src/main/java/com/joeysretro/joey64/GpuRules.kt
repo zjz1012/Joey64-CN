@@ -51,6 +51,10 @@ object GpuRules {
             Regex("""Adreno (\d{3})""").find(vkName)?.let { return Family(Vendor.ADRENO, it.groupValues[1].toInt(), vkName, "Vulkan name") }
             Regex("""Adreno \(TM\) (\w+)""").find(vkName)?.groupValues?.get(1)?.let { MARKETING[it] }
                 ?.let { return Family(Vendor.ADRENO, it, vkName, "marketing name") }
+            // Turnip names the A635 family (642L, 643, 7c+ Gen 3, 8c Gen 3: Mesa freedreno_devices.py) "Adreno 7c+ Gen 3" or
+            // "Adreno 8c Gen 3" with no model number (report 1361, Galaxy A52s SM7325, 2026-12-08: the system driver's 642L
+            // had picked the 600-649 rule). After kgsl, so a readable gpu_model still wins.
+            if (Regex("""Adreno [78]c\+? Gen 3""").containsMatchIn(vkName)) return Family(Vendor.ADRENO, 635, vkName, "Mesa name")
             return Family(Vendor.ADRENO, 0, vkName)
         }
         if (vendorId == 0x13B5 || "Mali" in vkName)
@@ -176,7 +180,7 @@ object GpuRules {
             // But the 610-640 keep the system driver first: on the 613 TurnipZ 0.3.0 and 0.4.0 both lost the GPU mid-game
             // in DK64, Paper Mario, Perfect Dark and Conker (short compat 17/21; the system driver 21/21), which the
             // trial, deciding at the first picture, can't catch.
-            // The 613 itself: our Turnip (ours004, bundled as ARMSX2) first since 2026-11-24: short list + Mario Party 3
+            // The 613 itself: our Turnip (ours004, now ours007 since 2026-12-08, bundled as ARMSX2) first since 2026-11-24: short list + Mario Party 3
             // 22/22 with no lost-GPU line (od-55g), 10-minute plays of those four games alive with 0 lost-GPU, hang or
             // crash lines (long613-55g), 1.25x the system driver uncapped (k819b)
             // The rest of the 610-640 the same since 2026-12-01 (Joey: "yes try our driver"): players' reports 250/251 (moto
@@ -286,10 +290,9 @@ object GpuRules {
      * (the library's md5, RetroAchievements' N64 hash). Settings › Video › Renderer and --es renderer still win.
      */
     private val GLIDEN_GAMES = mapOf(
-        // SM64 Last Impact (hack), README bug queue (k), Joey 2026-11-09 "GLideN64 for it": with any LLE RSP (parallel
-        // RSP, cxd4) and with parallel-n64's HLE geometry the file-select pad and sign are cut, on every driver;
-        // GLideN64's HLE draws them whole, as M64Plus FZ does.
-        "70059d4d7ba7ac0f0741b44aec8b44dc" to "SM64 Last Impact: GLideN64 + HLE draws its file select whole",
+        // SM64 Last Impact left this list 2026-12-08: its file-select cut on every LLE RSP was the hack's negative
+        // camera far plane (perspNorm 0xFFFF, which only the real microcode reads); the core sets it positive in
+        // memory (fix_negative_far, N64_FAR_FIX), so parallel-RDP draws it whole.
         // Onegai Monsters (Japan), 2026-11-16: parallel-RDP draws black and striped blocks over the bedroom intro and
         // after, on every GPU and driver (Odin 2 Portal Turnip, Odin 3 Qualcomm, Flip Mali), async, smart or plain sync,
         // whole-page RDRAM uploads and early page locks alike; only a GPU wait after every command list clears it (a race
@@ -401,9 +404,17 @@ object GpuRules {
     }
 
     /** After the driver is chosen, by the family of the GPU in use (the custom driver's, else the system's). */
-    fun settings(f: Family): List<Setting> = buildList {
+    fun settings(f: Family, littleCoresOnly: Boolean = false): List<Setting> = buildList {
         val mali = f.vendor == Vendor.MALI
         val adreno = f.vendor == Vendor.ADRENO
+        // Preparing graphics (approved prepgfx mockup 2026-12-07, Joey: "Approved, build it"): the first frame waits for the
+        // game's whole pre-build list, with the window and Skip while a real compile runs (the first start after a
+        // shader-changing update), so that start plays at full speed. Only on CPUs with only little cores (Joey: "Slow
+        // GPUs only"): Conker after a cache wipe, the RG353P (4x A55) ran 4-45 fps for ~50 s with 7.5 s of stalls without
+        // it (0.2.13 core) and 57-59.7 after a 45 s wait with it; the T820 and D8300, with big cores, stayed at 180+ and
+        // 337+ fps uncapped from the first 5 s without it, so there it only delayed the start (4.5-7.9 s). Not Adreno,
+        // which pre-builds nothing (below).
+        if (!adreno && littleCoresOnly) add(Setting("N64_RDP_PREPARE", "1", false, "Preparing graphics before the first frame (only little CPU cores)"))
         // Early acquire on Mali (Joey 2026-11-05): after 30 new frames in a row the next frame acquires its swapchain
         // image early. Flip compat 82/82 (flip-early30); no gain on the 120 Hz Adrenos, where GoldenEye judders with it.
         if (mali) add(Setting("N64_EARLY_ACQUIRE", "30", false, "Mali: early acquire"))
@@ -417,6 +428,13 @@ object GpuRules {
         // alone; moving Smash RP5 164.9 -> 186.9. RG 55G1 (613) mixed (OoT -2%, Conker -3%), so it keeps the ring. Short
         // compat 21/21 with both on the RP5, Odin 2 Portal, Odin 3 Portal, RG353P and Flip.
         if (adreno && f.model >= 650) add(Setting("PARALLEL_RDP_SINGLE_THREADED_COMMAND", "1", false, "Adreno 650+: single-threaded RDP commands"))
+        // The Adreno 610 and 613 on a Turnip (Auto's pick there, our Turnip) too (Joey 2026-12-08: "After 0.2.14 (Recommended)").
+        // strel6-610/613 on the 0.2.14 candidate with our Turnip, uncapped 1x, 3 rounds, the core's "Will use single threaded
+        // command processing." in every single-threaded run: 613 OoT +4.5% (frames over 33 ms 63-85 -> 0-1), GoldenEye +0.7%,
+        // Perfect Dark +1%, Conker and Mario Tennis the same; 610 OoT +3.8%, the rest within 1%; none slower. The 11-22 mixed
+        // result on the 613 (above) was before our Turnip, so the Qualcomm driver keeps the ring.
+        if (adreno && (f.model == 610 || f.model == 613) && f.name.contains("Turnip"))
+            add(Setting("PARALLEL_RDP_SINGLE_THREADED_COMMAND", "1", false, "Adreno 610/613 on Turnip: single-threaded RDP commands"))
         // The RSP JIT (core, beebono's aarch64 parallel-RSP JIT, N64_RSP_BJIT=1; 2026-11-22) on every GPU: uncapped 1x
         // RG477M Banjo +19%, Conker +18%, DK64 +11%, SM64 +11% (Smash -3%); Flip Conker +17%, Banjo +6%; RG353P Banjo
         // +25%, capped SM64 52.8 -> 54.9 fps with 72 -> 0 frames over 33 ms; RG 55G1 never slower.

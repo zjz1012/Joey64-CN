@@ -600,7 +600,7 @@
     <string name="driver_add">Add a driver…</string>
     <string name="driver_add_line">A driver .zip from this device (meta.json + .so)</string>
     <!-- %1$s the GPU ("Mali-G615"), or driver_another_gpu. -->
-    <string name="driver_add_off">Adreno GPUs only. This device has %1$s.</string>
+    <string name="driver_add_off">Adreno and Mali GPUs only. This device has %1$s.</string>
     <string name="driver_another_gpu">another GPU</string>
     <string name="driver_card_from">From</string>
     <string name="driver_card_file">Driver file</string>
@@ -744,7 +744,7 @@
     <string name="texpack_no_game">No game in your library</string>
     <string name="texpack_your_packs">Your packs</string>
     <string name="texpack_your_packs_total">Your packs · %1$s</string>
-    <string name="texpack_all_help">Experimental: some packs don\'t show right yet. HD textures made for one game, drawn in place of its own. Joey64 copies GLideN64 packs (.hts, .htc, or a folder of PNGs) into its own storage and finds each game\'s by its name. parallel-RDP only. Applies when the game next starts.</string>
+    <string name="texpack_all_help">Experimental: some packs don\'t show right yet. HD textures made for one game, drawn in place of its own. Joey64 copies GLideN64 packs (.hts, .htc, or a folder of PNGs) into its textures folder (in your data folder, when you picked one) and finds each game\'s by its name. parallel-RDP only. Applies when the game next starts.</string>
     <!-- The Texture packs row's value on Global: "On · 4 packs". -->
     <plurals name="texpack_row_on">
         <item quantity="one">On · %1$d pack</item>
@@ -781,6 +781,18 @@
     <!-- %1$s the room needed, %2$s the room free. -->
     <string name="texpack_short_smaller">Needs %1$s, %2$s free. Free up space, or add the smaller ones.</string>
     <string name="texpack_short">Needs %1$s, %2$s free. Free up space.</string>
+    <!-- %1$s the packs' size, %2$s the room free there, %3$s the data folder's storage ("SD card"); by how many packs. -->
+    <plurals name="texpack_add_note_file_place">
+        <item quantity="one">It goes to your data folder (%3$s): %1$s, %2$s free there. The file isn\'t changed, and it can be deleted once it\'s in.</item>
+        <item quantity="other">They go to your data folder (%3$s): %1$s, %2$s free there. The file isn\'t changed, and it can be deleted once they\'re in.</item>
+    </plurals>
+    <plurals name="texpack_add_note_folder_place">
+        <item quantity="one">It goes to your data folder (%3$s): %1$s, %2$s free there. The folder isn\'t changed, and it can be deleted once it\'s in.</item>
+        <item quantity="other">They go to your data folder (%3$s): %1$s, %2$s free there. The folder isn\'t changed, and it can be deleted once they\'re in.</item>
+    </plurals>
+    <!-- %1$s the packs' size, %2$s the room free in the data folder, %3$s its storage. -->
+    <string name="texpack_short_place">Needs %1$s in your data folder (%3$s), %2$s free there. Free up space.</string>
+    <string name="texpack_short_place_smaller">Needs %1$s in your data folder (%3$s), %2$s free there. Free up space, or add the smaller ones.</string>
     <!-- %1$s the packs' size, %2$s the room free; by how many packs. -->
     <plurals name="texpack_add_note_file">
         <item quantity="one">It\'s copied into Joey64\'s storage: %1$s, %2$s free. The file isn\'t changed, and it can be deleted once it\'s in.</item>
@@ -794,13 +806,16 @@
     <string name="texpack_left_out">Left out: %1$s</string>
     <!-- One thing left out and why: "notes.txt (not a pack)". -->
     <string name="texpack_left_out_item">%1$s (%2$s)</string>
-    <string name="texpack_add_them">Add them</string>
+    <plurals name="texpack_add_them">
+        <item quantity="one">Add it</item>
+        <item quantity="other">Add them</item>
+    </plurals>
     <plurals name="texpack_add_fit">
         <item quantity="one">Add the one that fits</item>
         <item quantity="other">Add the %1$d that fit</item>
     </plurals>
     <!-- %1$s the game, %2$s the size, %3$s what it was added from. -->
-    <string name="texpack_card_stored">For %1$s · %2$s in Joey64\'s storage · added from %3$s</string>
+    <string name="texpack_card_stored">For %1$s · %2$s in Joey64\'s textures folder · added from %3$s</string>
     <string name="texpack_card_read">For %1$s · %2$s · read from %3$s</string>
     <string name="texpack_remove">Remove this pack</string>
     <!-- %1$s the size freed, %2$s the file or folder it came from. -->
@@ -858,7 +873,21 @@
     <string name="video_help_aspect">The shape of the picture. Auto is 4:3, and 16:9 when Widescreen is on.</string>
     <string name="video_help_crop">Trims the black border a game leaves around its picture, and can cut off more. The picture keeps its shape and grows to fill the space.</string>
     <string name="video_help_integer">Scales by whole numbers only, so every pixel is the same size. Leaves a border.</string>
-    <string name="video_help_orientation">Which way the game is shown. Landscape on handhelds.</string>
+    <string name="video_help_orientation">Which way Joey64 is shown, and whether that holds for games, the library, or both. Landscape on handhelds.</string>
+    <string name="video_orient_which">Which way</string>
+    <string name="video_orient_which_game">Which way · this game</string>
+    <string name="video_orient_use">Use it for</string>
+    <string name="video_orient_use_both">Games and the library</string>
+    <string name="video_orient_use_both_detail">Library, menus and games all turn this way</string>
+    <string name="video_orient_use_games">Games only</string>
+    <string name="video_orient_use_games_detail">The library turns with the device (as before)</string>
+    <string name="video_orient_use_library">The library only</string>
+    <string name="video_orient_use_library_detail">Games turn with the device</string>
+    <string name="video_orient_value_both">%1$s · games and library</string>
+    <string name="video_orient_value_library">%1$s · library only</string>
+    <string name="video_orient_game_note">This game only. The library keeps All games\' setting (%1$s).</string>
+    <string name="video_orient_lib_turns">it turns with the device</string>
+    <string name="video_orient_lib_held">%1$s</string>
     <string name="video_help_cutout">Draws the picture behind the camera hole, for Stretch to the screen.</string>
     <string name="video_help_colour">Brightness, contrast, saturation, gamma and colour-blind help.</string>
     <string name="video_help_sharpening_preset">Off while a RetroArch preset is used: it would sharpen before the preset softens the picture.</string>
@@ -1321,7 +1350,7 @@
     <string name="saves_restore_help">Brings back a Joey64 backup. Files with the same name are replaced; the rest stay.</string>
     <string name="saves_import_ra_help">Copies RetroArch\'s N64 saves and save states into Joey64. RetroArch\'s own files aren\'t changed.</string>
     <string name="saves_import_fz_help">Copies M64Plus FZ\'s N64 saves and save states into Joey64, from its game data folder or an exported copy. M64Plus FZ\'s own files aren\'t changed.</string>
-    <string name="saves_data_folder_help">Where your saves, save states, screenshots, the cheats you turn on, save backups, BIOS files and a copy of your settings live. Box art and texture packs stay in Joey64\'s own storage.</string>
+    <string name="saves_data_folder_help">Where your saves, save states, screenshots, the cheats you turn on, save backups, BIOS files, box art, texture packs and a copy of your settings live.</string>
     <string name="saves_recovery_help">Saved every few minutes while you play, and offered if Joey64 closes by itself. Off: no crash question.</string>
     <string name="saves_line_last_import">Last import</string>
     <string name="saves_line_copied">Copied</string>
@@ -1362,6 +1391,7 @@
     <string name="bios_cancel">Cancel</string>
     <string name="bios_needed_title">This game needs the 64DD BIOS</string>
     <string name="bios_needed_note">64DD disks start from the 64DD\'s own BIOS. Pick the folder with your Japan v1.2 file and Joey64 will keep a copy.</string>
+    <string name="bios_needed_note_dev">Development disks start from the development 64DD BIOS. Pick the folder with that file and Joey64 will keep a copy.</string>
     <!-- %1$s the cartridge: "F-Zero X (Japan)". -->
     <string name="bios_cart_none_in_folder">No %1$s in that folder</string>
     <string name="bios_cart_needed_title">This disk needs %1$s</string>
@@ -1589,8 +1619,10 @@
     <string name="reports_already_sending">Already sending</string>
     <string name="reports_report_id">Report ID</string>
     <string name="reports_new_id_made">New ID made</string>
-    <string name="reports_reset_value">"Reset  ›"</string>
-    <string name="reports_id_detail">A random number, not tied to you or this device</string>
+    <!-- Report ID's line (approved reportid mockup 2026-12-07): the ID is how a player asks for their reports to be deleted. -->
+    <string name="reports_id_line">To have your reports deleted, give us this ID · A copies it</string>
+    <string name="reports_make_new_id">Make a new ID</string>
+    <string name="reports_make_new_id_line">Reports after this can\'t be linked to the ones before</string>
     <string name="reports_ask_title">Help make Joey64 better?</string>
     <string name="reports_ask_text">Send reports on how games run on this device, games without box art, and crashes? Nothing about you, and you can turn it off any time in Settings › About.</string>
     <string name="reports_no_thanks">No thanks</string>
@@ -2463,6 +2495,9 @@
     <string name="video_choice_stretch">Stretch to the screen</string>
     <string name="video_choice_stretch_detail">Fills the screen, the picture is pulled wider.</string>
     <string name="video_choice_landscape">Landscape</string>
+    <string name="video_choice_landscape_detail">Sideways, either way up</string>
+    <string name="video_choice_orient_auto_detail">Turns with the device</string>
+    <string name="video_choice_orient_portrait_detail">Upright, either way up</string>
     <string name="video_choice_portrait">Portrait</string>
     <string name="video_choice_portrait_detail">For phones held upright</string>
     <string name="video_choice_follow_device">Follow the device</string>
@@ -2936,6 +2971,12 @@
     <string name="saves_choice_continue_ask_detail">Asks each time.</string>
     <string name="saves_choice_continue_always">Always</string>
     <string name="saves_choice_continue_always_detail">Goes on from the auto save state.</string>
+    <string name="saves_row_continue_from">Continue from</string>
+    <string name="saves_continue_from_help">Which state Continue on Play goes on from when it is Always.</string>
+    <string name="saves_choice_from_auto">Auto save state</string>
+    <string name="saves_choice_from_auto_detail">Goes on from the auto save state made on exit.</string>
+    <string name="saves_choice_from_manual">Manual state</string>
+    <string name="saves_choice_from_manual_detail">Skips the auto save state; goes on from your last manual save state.</string>
 
     <!-- Settings › Saves › Back up saves (BackupWhen). -->
     <string name="saves_choice_backups_on_start">On start</string>
@@ -3842,7 +3883,7 @@
     <string name="datafolder_title">Where should Joey64 keep your data?</string>
     <string name="datafolder_body">Your saves, save states, screenshots, the cheats you turn on, save backups, BIOS files and a copy of your settings. Pick a folder you can reach from a file manager or a sync app, like a Joey64 folder on internal storage or your SD card.</string>
     <string name="datafolder_choose">Choose folder</string>
-    <string name="datafolder_note">Box art and texture packs stay in Joey64. You can change this later in Settings › Saves.</string>
+    <string name="datafolder_note">Box art and texture packs go here too. You can change this later in Settings › Saves.</string>
     <string name="datafolder_goes_here">Your data goes here</string>
     <string name="datafolder_continue">Continue</string>
 
@@ -4304,4 +4345,9 @@
     <string name="texpack_the_file">The file</string>
     <string name="texpack_the_folder">the folder</string>
 
+    <string name="prepgfx_title">Preparing graphics</string>
+    <string name="prepgfx_text">Joey64 was updated, so this game\'s graphics are built again. This happens once per update; the next start skips it.</string>
+    <string name="prepgfx_count">%1$d of %2$d</string>
+    <string name="prepgfx_left">About %1$d s left</string>
+    <string name="prepgfx_starting">Starting</string>
 </resources>

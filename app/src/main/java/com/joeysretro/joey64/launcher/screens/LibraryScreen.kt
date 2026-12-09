@@ -468,7 +468,19 @@ fun GamesGrid(list: List<LibraryGame>, model: LibraryModel, onSearch: () -> Unit
         // more games than one screen"): the library's own grid, whenever it doesn't fit on one screen, in every sort.
         val plan = remember(list, look?.sortBy, look?.favouritesFirst) {
             LibraryLetters.plan(list, look?.sortBy ?: com.joeysretro.joey64.launcher.library.SortBy.Name, look?.favouritesFirst == true) }
-        val overflows by remember { androidx.compose.runtime.derivedStateOf { gridState.canScrollForward || gridState.canScrollBackward } }
+        // Before the grid's first layout it can't say whether it scrolls, so the rail came in a frame late and the covers
+        // narrowed under it (Joey 2026-12-07, Fold 8). Until then: whether the rows' covers alone (names left out, the
+        // whole screen's height) are taller than the screen, so a grid that surely scrolls has the rail from the start.
+        val conf = androidx.compose.ui.platform.LocalConfiguration.current
+        val marginDp = JoeyTheme.spacing.margin.value
+        val surelyScrolls = remember(list.size, cols, conf.screenWidthDp, conf.screenHeightDp, marginDp) {
+            val tileW = (conf.screenWidthDp - 2 * marginDp - 16f * (cols - 1)) / cols
+            val rows = (list.size + cols - 1) / cols
+            tileW > 0 && rows * (tileW / 1.45f + 16f) > conf.screenHeightDp
+        }
+        val overflows by remember(surelyScrolls) { androidx.compose.runtime.derivedStateOf {
+            if (gridState.layoutInfo.viewportSize.height == 0) surelyScrolls
+            else gridState.canScrollForward || gridState.canScrollBackward } }
         val showSide = keepPlace && list.isNotEmpty() && overflows && plan.entries.any { it.present }
         // The lit entry: the focused game's while it's on screen (a jump to H lands on the first H game, whose row can
         // start with an F game), else the top row's.
@@ -734,7 +746,7 @@ internal fun PickStartPopup(gameTitle: String, states: List<com.joeysretro.joey6
     val landOn = focus?.takeIf { f -> states.any { it.slot == f } } ?: states.first().slot
     var focused by remember { mutableStateOf(landOn) }
     val pictures = remember(states) {
-        states.associate { s -> s.slot to s.picture?.let { p -> android.graphics.BitmapFactory.decodeByteArray(p, 0, p.size)?.asImageBitmap() } }
+        states.associate { s -> s.slot to s.picture?.let { p -> com.joeysretro.joey64.states.GameStates.decodePicture(p)?.asImageBitmap() } }
     }
     val canAlways = focused == com.joeysretro.joey64.states.StateSlots.AUTO || focused == FRESH
     val narrow = com.joeysretro.joey64.launcher.layout.LocalScreenLayout.current.singleColumnSettings

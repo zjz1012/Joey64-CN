@@ -500,7 +500,7 @@
     <string name="about_whats_new">%1$s 更新內容</string>
     <string name="driver_add">新增驅動程式…</string>
     <string name="driver_add_line">適用於本裝置的驅動程式 .zip 封裝檔（meta.json + .so）</string>
-    <string name="driver_add_off">僅限 Adreno GPU。目前裝置為 %1$s。</string>
+    <string name="driver_add_off">僅限 Adreno 和 Mali GPU。目前裝置為 %1$s。</string>
     <string name="driver_another_gpu">其他 GPU</string>
     <string name="driver_card_from">來源</string>
     <string name="driver_card_file">驅動程式檔案</string>
@@ -615,7 +615,7 @@
     <string name="texpack_no_game">遊戲庫中沒有對應遊戲</string>
     <string name="texpack_your_packs">你的材質包</string>
     <string name="texpack_your_packs_total">你的材質包 · %1$s</string>
-    <string name="texpack_all_help">實驗性功能。部分材質包可能顯示異常。Joey64 會將 GLideN64 高畫質材質包（.hts、.htc 或 PNG 資料夾）複製到應用程式儲存空間，並依遊戲名稱配對。僅支援 parallel-RDP，將於下次啟動遊戲時生效。</string>
+    <string name="texpack_all_help">實驗性功能。部分材質包可能顯示異常。Joey64 會將 GLideN64 高畫質材質包（.hts、.htc 或 PNG 資料夾）複製到材質資料夾（已選擇資料資料夾時位於其中），並依遊戲名稱配對。僅支援 parallel-RDP，將於下次啟動遊戲時生效。</string>
     <plurals name="texpack_row_on">
         <item quantity="other">開啟 · %1$d 個材質包</item>
     </plurals>
@@ -646,6 +646,14 @@
     </plurals>
     <string name="texpack_short_smaller">需要 %1$s，目前剩餘 %2$s。請釋出空間，或僅新增較小的材質包。</string>
     <string name="texpack_short">需要 %1$s，目前剩餘 %2$s。請釋出儲存空間。</string>
+    <plurals name="texpack_add_note_file_place">
+        <item quantity="other">將放入你的資料資料夾（%3$s）：%1$s，該處剩餘 %2$s。原檔案不會被修改，加入完成後可以刪除。</item>
+    </plurals>
+    <plurals name="texpack_add_note_folder_place">
+        <item quantity="other">將放入你的資料資料夾（%3$s）：%1$s，該處剩餘 %2$s。原資料夾不會被修改，加入完成後可以刪除。</item>
+    </plurals>
+    <string name="texpack_short_place">資料資料夾（%3$s）需要 %1$s，該處剩餘 %2$s。請釋出儲存空間。</string>
+    <string name="texpack_short_place_smaller">資料資料夾（%3$s）需要 %1$s，該處剩餘 %2$s。請釋出儲存空間，或只加入較小的材質包。</string>
     <plurals name="texpack_add_note_file">
         <item quantity="other">將複製到 Joey64 儲存空間（%1$s，可用 %2$s）。原檔案不會被修改，匯入完成後即可刪除。</item>
     </plurals>
@@ -655,11 +663,13 @@
     <string name="texpack_doesnt_fit">%1$s · 空間不足</string>
     <string name="texpack_left_out">已略過：%1$s</string>
     <string name="texpack_left_out_item">%1$s（%2$s）</string>
-    <string name="texpack_add_them">新增</string>
+    <plurals name="texpack_add_them">
+        <item quantity="other">新增</item>
+    </plurals>
     <plurals name="texpack_add_fit">
         <item quantity="other">新增可容納的 %1$d 個</item>
     </plurals>
-    <string name="texpack_card_stored">適用於 %1$s · 佔用 %2$s 應用程式儲存空間 · 來自 %3$s</string>
+    <string name="texpack_card_stored">適用於 %1$s · 佔用 %2$s 材質資料夾 · 來自 %3$s</string>
     <string name="texpack_card_read">適用於 %1$s · %2$s · 讀取自 %3$s</string>
     <string name="texpack_remove">移除此材質包</string>
     <string name="texpack_remove_copy_detail">刪除 Joey64 的副本並釋出 %1$s。保留原檔案 %2$s。</string>
@@ -1089,7 +1099,7 @@
     <string name="saves_restore_help">還原 Joey64 備份。同名檔案將被取代，其餘檔案保留。</string>
     <string name="saves_import_ra_help">將 RetroArch 的 N64 存檔和即時存檔複製到 Joey64，不會修改 RetroArch 的原有檔案。</string>
     <string name="saves_import_fz_help">從 M64Plus FZ 的遊戲資料資料夾或匯出副本中複製 N64 存檔和即時存檔到 Joey64，不會修改 M64Plus FZ 的原有檔案。</string>
-    <string name="saves_data_folder_help">用於存放存檔、即時存檔、截圖、已啟用的金手指、存檔備份、BIOS 檔案以及設定副本。封面圖和材質包仍保留在 Joey64 專屬儲存空間中。</string>
+    <string name="saves_data_folder_help">用於存放存檔、即時存檔、截圖、已啟用的金手指、存檔備份、BIOS 檔案、封面圖、材質包以及設定副本。</string>
     <string name="saves_recovery_help">遊玩時每隔幾分鐘自動儲存一次；若 Joey64 意外結束，下次啟動時將提示還原。關閉則不再提示閃退還原。</string>
     <string name="saves_line_last_import">上次匯入</string>
     <string name="saves_line_copied">已複製</string>
@@ -1123,6 +1133,7 @@
     <string name="bios_cancel">取消</string>
     <string name="bios_needed_title">此遊戲需要 64DD BIOS</string>
     <string name="bios_needed_note">64DD 磁碟遊戲需要透過 64DD BIOS 啟動。請選擇包含日版 v1.2 檔案的資料夾，Joey64 會儲存一份副本。</string>
+    <string name="bios_needed_note_dev">開發版磁碟需要透過開發版 64DD BIOS 啟動。請選擇包含該檔案的資料夾，Joey64 會儲存一份副本。</string>
     <string name="bios_cart_none_in_folder">該資料夾中未找到 %1$s</string>
     <string name="bios_cart_needed_title">此磁碟需要 %1$s</string>
     <string name="bios_cart_needed_note">%1$s 需要搭配 %2$s 卡匣執行。請選擇包含該卡匣的資料夾，Joey64 會將其新增到遊戲庫。</string>
@@ -1305,8 +1316,6 @@
     <string name="reports_already_sending">正在傳送中</string>
     <string name="reports_report_id">報告 ID</string>
     <string name="reports_new_id_made">已產生新 ID</string>
-    <string name="reports_reset_value">"重設  ›"</string>
-    <string name="reports_id_detail">一串隨機編號，不關聯您的個人身分或裝置</string>
     <string name="reports_ask_title">協助改進 Joey64？</string>
     <string name="reports_ask_text">是否允許傳送遊戲執行情況、缺失封面與當機報告？不包含個人隱私資訊，您隨時可在「設定 › 關於」中關閉。</string>
     <string name="reports_no_thanks">不用了，謝謝</string>
@@ -2386,6 +2395,12 @@
     <string name="saves_choice_continue_ask_detail">每次啟動都會詢問。</string>
     <string name="saves_choice_continue_always">總是</string>
     <string name="saves_choice_continue_always_detail">從自動即時存檔繼續。</string>
+    <string name="saves_row_continue_from">繼續自</string>
+    <string name="saves_continue_from_help">「啟動時繼續遊戲」設為「總是」時，從哪個即時存檔繼續。</string>
+    <string name="saves_choice_from_auto">自動即時存檔</string>
+    <string name="saves_choice_from_auto_detail">從退出時產生的自動即時存檔繼續。</string>
+    <string name="saves_choice_from_manual">手動即時存檔</string>
+    <string name="saves_choice_from_manual_detail">跳過自動即時存檔，從你最後一次手動即時存檔繼續。</string>
     <string name="saves_choice_backups_on_start">啟動時</string>
     <string name="saves_choice_backups_on_start_detail">啟動遊戲時，若存檔有變更即備份</string>
     <string name="saves_choice_backups_daily">每天</string>
@@ -3070,7 +3085,7 @@
     <string name="datafolder_title">要將 Joey64 的資料存放在哪裡？</string>
     <string name="datafolder_body">此處存放遊戲存檔、即時存檔、截圖、已啟用的金手指、存檔備份、BIOS 和設定複本。請選擇檔案管理員或同步應用程式可存取的目錄，例如內部儲存空間或 SD 卡中的 Joey64 資料夾。</string>
     <string name="datafolder_choose">選擇資料夾</string>
-    <string name="datafolder_note">封面和材質包仍儲存在 Joey64 內。之後可以在「設定 › 存檔」中更改資料位置。</string>
+    <string name="datafolder_note">封面和材質包也儲存在這裡。之後可以在「設定 › 存檔」中更改資料位置。</string>
     <string name="datafolder_goes_here">資料將儲存在這裡</string>
     <string name="datafolder_continue">繼續</string>
     <plurals name="import_count_saves">
@@ -3405,4 +3420,9 @@
     <string name="field_hide_password">隱藏密碼</string>
     <string name="texpack_the_file">該檔案</string>
     <string name="texpack_the_folder">該資料夾</string>
+    <string name="prepgfx_title">正在準備圖形</string>
+    <string name="prepgfx_text">Joey64 已更新，因此需要重新建立此遊戲的圖形。每次更新只需一次；下次啟動會略過。</string>
+    <string name="prepgfx_count">%1$d / %2$d</string>
+    <string name="prepgfx_left">大約還剩 %1$d 秒</string>
+    <string name="prepgfx_starting">正在啟動</string>
 </resources>

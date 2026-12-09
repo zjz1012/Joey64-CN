@@ -1,6 +1,5 @@
 package com.joeysretro.joey64.launcher.screens
 
-import android.graphics.BitmapFactory
 import androidx.activity.compose.BackHandler
 import com.joeysretro.joey64.JLog
 import androidx.compose.foundation.Image
@@ -130,7 +129,7 @@ fun SavesScreen(g: SavesGame, onHints: (List<Hint>) -> Unit, onPlay: (load: Stri
         value = withContext(Dispatchers.IO) {
             val states = manager.states()
             SavesData(manager.gameSaves(), states,
-                states.mapNotNull { st -> st.picture?.let { p -> BitmapFactory.decodeByteArray(p, 0, p.size)?.asImageBitmap()?.let { st.slot to it } } }.toMap(),
+                states.mapNotNull { st -> st.picture?.let { p -> com.joeysretro.joey64.states.GameStates.decodePicture(p)?.asImageBitmap()?.let { st.slot to it } } }.toMap(),
                 manager.backups())
         }
     }
@@ -179,9 +178,14 @@ fun SavesScreen(g: SavesGame, onHints: (List<Hint>) -> Unit, onPlay: (load: Stri
         val density = LocalDensity.current
         var rightH by remember { mutableIntStateOf(0) }
         var pictureH by remember { mutableIntStateOf(0) }
+        var leftH by remember { mutableIntStateOf(0) }
         val besidePicture = if (rightH > 0) with(density) { (rightH - pictureH).toDp() } else 120.dp
-        val pictureMaxW = ((maxHeight - besidePicture - 2.dp) * 4f / 3f).coerceAtLeast(80.dp)
-        TwoColumns(Modifier.fillMaxSize(), left = {
+        // One column (a narrow window: TwoColumns stacks them) puts the list above the picture: its height counts too, or
+        // the picture took the whole height and its caption went under the help line (2026-12-07, a 475 x 751 dp sweep).
+        val stacked = com.joeysretro.joey64.launcher.layout.LocalScreenLayout.current.singleColumnSettings
+        val above = if (stacked) with(density) { leftH.toDp() } else 0.dp
+        val pictureMaxW = ((maxHeight - above - besidePicture - 2.dp) * 4f / 3f).coerceAtLeast(80.dp)
+        TwoColumns(Modifier.fillMaxSize(), left = { Column(Modifier.onSizeChanged { leftH = it.height }) {
             SectionLabel(w(R.string.saves_page_in_game_save))
             JoeyRow(w(R.string.saves_page_back_up_now), Modifier.initialFocus(at == "bu"), enabled = hasSave,
                 onFocused = { if (it) focused = "bu" }) {
@@ -211,7 +215,7 @@ fun SavesScreen(g: SavesGame, onHints: (List<Hint>) -> Unit, onPlay: (load: Stri
             SaveManager.emptySlots(words, d.states.map { it.slot }.toSet())?.let {
                 Text(it, style = JoeyTheme.type.row, color = c.textFaint, modifier = Modifier.padding(horizontal = s.rowPadH, vertical = 10.dp))
             }
-        }) {
+        } }) {
             Column(Modifier.onSizeChanged { rightH = it.height }) {
             SectionLabel(" ")
             val state = d.states.firstOrNull { "s:${it.slot}" == at }

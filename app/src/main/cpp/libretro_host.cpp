@@ -236,6 +236,7 @@ struct Core {
 
 std::string g_systemDir, g_saveDir;
 std::string g_ddCart; // a 64DD disk's cartridge (NativeBridge.setDdCart), "" = the disk alone
+std::string g_diskHash; // a 64DD disk's RetroAchievements hash (NativeBridge.setDiskHash), "" for a cartridge
 // The game's own border (display_opts.h viTrim), from the core after each new picture; null: a core without it.
 static void (*g_viTrim)(int*) = nullptr;
 // The core's smart-sync CPU waits on the GPU so far (joey64_rdp_waits; null on an older core).
@@ -250,12 +251,37 @@ static uint64_t (*g_rdpGpuNs)() = nullptr;
 // The core's pipeline compiles: running now (low 16 bits) and finished so far (joey64_rdp_compiling; null on an older
 // core), for the GPU trial: no picture while the driver still compiles isn't a failed driver (2026-12-01).
 static uint64_t (*g_rdpCompiling)() = nullptr;
+// The core's Preparing graphics wait (joey64_rdp_prepare: done, total, state; joey64_rdp_prepare_skip; null on an older
+// core), for the window over the game's first start after a shader-changing update (approved prepgfx mockup 2026-12-07).
+static uint64_t (*g_rdpPrepare)() = nullptr;
+static void (*g_rdpPrepareSkip)() = nullptr;
 // Dev: the core's joey64_rdp_settle (waits until RDRAM holds everything the RDP drew), for N64_HASH_RAM.
 static void (*g_rdpSettle)() = nullptr;
+// One border for the whole play (Joey 2026-12-08: the border "that is consistent throughout the game, not doing it
+// scene by scene"): a game we measured gets its border from assets/gametrim.tsv (NativeBridge.setTrimFixed); any
+// other keeps the first border the core reports and never changes it. The core's area follows the game's VI: Pokemon
+// Stadium 2 blanks the screen (VI area H 0..0) at every screen change and the core waits 20 pictures before it reports
+// the area again, so the picture showed uncut and then zoomed in each time (player video, 2026-12-08).
+static std::atomic<bool> g_trimFixed{false};
+static std::atomic<int> g_trimFix[4] = {};
+static bool g_trimLocked = false; // emulation thread only; loadGame starts it over
+static int g_trimLock[4] = {};
 static void readViTrim() {
     static const bool off = getenv("N64_VI_TRIM") && *getenv("N64_VI_TRIM") == '0';
     int t[4] = {0, 0, 0, 0};
-    if (g_viTrim && !off) g_viTrim(t);
+    if (off) {
+    } else if (g_trimFixed.load(std::memory_order_acquire)) {
+        for (int i = 0; i < 4; ++i) t[i] = g_trimFix[i].load(std::memory_order_relaxed);
+    } else if (g_trimLocked) {
+        for (int i = 0; i < 4; ++i) t[i] = g_trimLock[i];
+    } else if (g_viTrim) {
+        g_viTrim(t);
+        if (t[0] || t[1] || t[2] || t[3]) {
+            g_trimLocked = true;
+            for (int i = 0; i < 4; ++i) g_trimLock[i] = t[i];
+            LOGI("border: not measured for this game, keeping the first one it showed (%d %d %d %d) for the play", t[0], t[1], t[2], t[3]);
+        }
+    }
     std::atomic<int>* v = Display::viTrim();
     for (int i = 0; i < 4; ++i) if (v[i].load() != t[i]) v[i].store(t[i]);
 }
@@ -688,6 +714,8 @@ std::atomic<bool> g_coreShutDown{false};
 // The core said it could not load the 64DD IPL (its region's file, else IPL.n64, is missing): why a disk didn't start,
 // as against a disk or disk save it could not read.
 std::atomic<bool> g_ddIplMissing{false};
+// The disk the IPL was missing for is a development one (the core's error line says so since core paintbios-1208): coreShutDown 9.
+std::atomic<bool> g_ddIplDev{false};
 // Netplay as the core reports it (a joining player has no room server here): the connection was lost (the core then
 // stops), and the room's status byte as last heard (bit 0 de-synced, bits 1-4 player 1-4 left).
 std::atomic<bool> g_netplayLost{false};
@@ -768,7 +796,7 @@ void log_cb(enum retro_log_level level, const char* fmt, ...) {
         va_list cp; va_copy(cp, ap);
         vsnprintf(line, sizeof line, fmt, cp);
         va_end(cp);
-        if (strstr(line, "Failed to load DD IPL ROM")) g_ddIplMissing = true;
+        if (strstr(line, "Failed to load DD IPL ROM")) { g_ddIplMissing = true; if (strstr(line, "(development disk)")) g_ddIplDev = true; }
         // The game jumped where no code can be (Featherlight v1.1, the 64DD modem cart; README Full-run fixes (b)/(e)):
         // the core (bogus-stop) carries on with an exception instead of closing the app, and the game stops here
         // (coreShutDown 1: the library's "won't start" Problem screen).
@@ -1146,6 +1174,11 @@ void applySurfaceIfChanged() {
         // was stretched to the screen (Retroid Pocket Duo: 1920x969 on 1920x1080). EGL follows the
         // window size by itself.
         g_vk.resizeSwapchain();
+    } else if (g_vulkan && g_vk.sizeOff()) {
+        // Built at a size that isn't the window's (a stale currentExtent after a turn): build again, at most every 100 ms.
+        static std::chrono::steady_clock::time_point next{};
+        const auto now = std::chrono::steady_clock::now();
+        if (now >= next) { next = now + std::chrono::milliseconds(100); g_vk.resizeSwapchain(); }
     }
 }
 
@@ -2038,9 +2071,13 @@ void runLoop() {
         g_slowNow = slow ? slowPct / 100.0 : 0.0;
         // Black frame insertion's black refresh stays up until the next frame, so below full speed it would cover most
         // refreshes (5j, Odin 3 Portal 2026-11-28, SM64 at 50%: each frame shown 1 refresh, then 1-3 black): off then.
+        // Rewind too (BFI and run-ahead audit 2026-12-08, B-rewind): between its moments the loop runs no frame, so the
+        // black refresh stayed up (a picture 1 refresh in 4 at the default Steps 2), and at Can't go further for good.
+        // N64_BFI_REWIND=0 (dev, changes mid-game): as before.
         static DevEnv eDevSlow("N64_SLOW_PCT");
+        static DevEnv eBfiRewind("N64_BFI_REWIND");
         const bool devSlow = eDevSlow.get() && atoi(eDevSlow.get()) < 100;
-        if (g_vulkan) g_vk.setSlowed(slow || devSlow);
+        if (g_vulkan) g_vk.setSlowed(slow || devSlow || (rewinding && !eBfiRewind.is('0')));
         const bool catchUp = g_netplay && g_catchUpAsked && !ff && !slow && !rewinding && !g_bench && !g_paused;
         g_catchUpNow = catchUp ? kCatchUpSpeed : 0.0;
         if (catchUp != catchUpApplied) {
@@ -2518,10 +2555,25 @@ void runLoop() {
             noteFrameTime(ms);
         } else {
             using clk = std::chrono::steady_clock;
+            // Timed pacing waits here, before the real frame's input poll, not in the shown frame (paceAhead; audit
+            // 2026-12-08, R1). The wait isn't the frame's work. N64_RA_PACE_AHEAD=0 (dev, changes mid-game): as before.
+            static DevEnv eRaPace("N64_RA_PACE_AHEAD");
+            const bool raPaceAhead = !eRaPace.is('0');
+            static int raPaceLogged = -1;
+            if (raPaceLogged != (int)raPaceAhead) {
+                raPaceLogged = (int)raPaceAhead;
+                LOGI("run-ahead: timed pacing waits %s", raPaceAhead ? "before the real frame" : "in the shown frame (N64_RA_PACE_AHEAD=0)");
+            }
+            if (g_vulkan && raPaceAhead) {
+                auto p0 = clk::now();
+                g_vk.paceAhead();
+                g_vk.takePacedMs();
+                g_statWaitMs += std::chrono::duration<double, std::milli>(clk::now() - p0).count();
+            }
             g_raHide = true;
             double ms = runOne(false); // the real frame: its sound plays, its picture is replaced below
             g_raHide = false;
-            if (ms < 0) continue;
+            if (ms < 0) { if (g_vulkan) g_vk.dropPaceAhead(); continue; }
             auto s0 = clk::now();
             size_t n = core.serialize_size();
             sizeState(raState, n);
@@ -2557,6 +2609,7 @@ void runLoop() {
                 }
                 g_raReplay = g_raMute = g_raHide = g_raFresh = false;
             }
+            if (g_vulkan) g_vk.dropPaceAhead(); // no state and nothing new: no shown frame used the pacing
             auto l0 = clk::now();
             if (saved) {
                 g_raState = true;
@@ -2963,6 +3016,8 @@ JNIEXPORT jboolean JNICALL JNI(loadCore)(JNIEnv* env, jobject, jstring path, jst
     g_rdpGpuNs = reinterpret_cast<uint64_t (*)()>(dlsym(core.handle, "joey64_rdp_gpu_ns"));
     g_rdpSettle = reinterpret_cast<void (*)()>(dlsym(core.handle, "joey64_rdp_settle"));
     g_rdpCompiling = reinterpret_cast<uint64_t (*)()>(dlsym(core.handle, "joey64_rdp_compiling"));
+    g_rdpPrepare = reinterpret_cast<uint64_t (*)()>(dlsym(core.handle, "joey64_rdp_prepare"));
+    g_rdpPrepareSkip = reinterpret_cast<void (*)()>(dlsym(core.handle, "joey64_rdp_prepare_skip"));
     vruAttach(core.handle, g_systemDir.c_str());   // Voice Recognition Unit (Hey You, Pikachu!): the core's VRU calls come to vru.cpp
     { std::atomic<int>* v = Display::viTrim(); for (int i = 0; i < 4; ++i) v[i] = 0; }
 
@@ -2983,6 +3038,7 @@ JNIEXPORT jboolean JNICALL JNI(loadCore)(JNIEnv* env, jobject, jstring path, jst
 
 JNIEXPORT void JNICALL JNI(setSurface)(JNIEnv* env, jobject, jobject surface) {
     uint64_t asked;
+    g_vk.wantSize(0, 0); // a new window: its surfaceChanged gives the size
     {
         std::lock_guard<std::mutex> lk(g_surfaceMutex);
         if (g_pendingWindow) ANativeWindow_release(g_pendingWindow);
@@ -3003,7 +3059,7 @@ JNIEXPORT void JNICALL JNI(setSurface)(JNIEnv* env, jobject, jobject surface) {
         LOGI("surface: the game hadn't let go of the window after 500 ms");
 }
 
-JNIEXPORT void JNICALL JNI(surfaceResized)(JNIEnv*, jobject) { g_surfaceResized = true; }
+JNIEXPORT void JNICALL JNI(surfaceResized)(JNIEnv*, jobject, jint w, jint h) { g_vk.wantSize(w, h); g_surfaceResized = true; }
 
 // Note: loadGame runs on the UI thread and makes the context current there;
 // start() hands the context to the emulation thread.
@@ -3043,6 +3099,15 @@ JNIEXPORT void JNICALL JNI(setTrim)(JNIEnv*, jobject, jboolean on) {
     Display::opts().trim = on == JNI_TRUE;
 }
 
+// The game's measured border for the whole play (assets/gametrim.tsv, ten thousandths of the picture: left, top,
+// right, bottom), or [on] false: none measured, so the first border the core reports is kept (readViTrim).
+JNIEXPORT void JNICALL JNI(setTrimFixed)(JNIEnv*, jobject, jint l, jint t, jint r, jint b, jboolean on) {
+    const jint v[4] = {l, t, r, b};
+    for (int i = 0; i < 4; ++i) g_trimFix[i].store(std::max(0, std::min(4000, (int)v[i])), std::memory_order_relaxed);
+    g_trimFixed.store(on == JNI_TRUE, std::memory_order_release);
+    if (on == JNI_TRUE) LOGI("border: this game's measured one for the play (%d %d %d %d)", l, t, r, b);
+}
+
 // The game's own border as the core last reported it (left, top, right, bottom in ten thousandths; all 0 for none),
 // for the Crop edges preview over the paused game.
 JNIEXPORT jintArray JNICALL JNI(viTrim)(JNIEnv* env, jobject) {
@@ -3057,6 +3122,13 @@ JNIEXPORT jintArray JNICALL JNI(viTrim)(JNIEnv* env, jobject) {
 // A panel down the right over the paused game: per mille of the window's width it covers, 0 none (display_opts.h fit).
 JNIEXPORT void JNICALL JNI(setPanelRight)(JNIEnv*, jobject, jint perMille) {
     Display::opts().panelRight = std::max(0, std::min(800, (int)perMille));
+}
+
+// Fill the camera cutout Off: the cutout's safe insets in px of a refW x refH window (display_opts.h fit); all 0 none.
+JNIEXPORT void JNICALL JNI(setSafeArea)(JNIEnv*, jobject, jint l, jint t, jint r, jint b, jint refW, jint refH) {
+    auto& o = Display::opts();
+    o.safe[0] = std::max(0, (int)l); o.safe[1] = std::max(0, (int)t); o.safe[2] = std::max(0, (int)r); o.safe[3] = std::max(0, (int)b);
+    o.safeRefW = refW; o.safeRefH = refH;
 }
 
 // Touch controls in portrait: the picture's top in per mille of the window's height, -1 centred.
@@ -3221,6 +3293,13 @@ JNIEXPORT void JNICALL JNI(setDdCart)(JNIEnv* env, jobject, jstring path) {
     env->ReleaseStringUTFChars(path, s);
 }
 
+// A 64DD disk's RetroAchievements hash (the whole disk file's MD5), "" for a cartridge: see Cheevos::gameLoaded.
+JNIEXPORT void JNICALL JNI(setDiskHash)(JNIEnv* env, jobject, jstring md5) {
+    const char* s = env->GetStringUTFChars(md5, nullptr);
+    g_diskHash = s;
+    env->ReleaseStringUTFChars(md5, s);
+}
+
 // Each port's Game Boy game and save (four of each, "" = none). The core's subsystem takes one pair for the play (the
 // first port's that has one); the core (tpak-ports) reads each port's own from N64_TPAK_ROM_<n> / N64_TPAK_RAM_<n>, set
 // (empty for a port without one) whenever any port has one, so players 2-4 don't get player 1's game (README (44)).
@@ -3248,10 +3327,12 @@ JNIEXPORT void JNICALL JNI(setTransferPak)(JNIEnv* env, jobject, jobjectArray ro
 JNIEXPORT jboolean JNICALL JNI(loadGame)(JNIEnv* env, jobject, jstring rom, jstring saveName) {
     resetSessionStats();
     g_loadStart = std::chrono::steady_clock::now();
+    g_trimLocked = false;
     vruGameLoading();   // Hey You, Pikachu!'s speech model, off this thread
     g_coreShutDown = false;
     g_gpuLost = false;
     g_ddIplMissing = false;
+    g_ddIplDev = false;
     g_netplayLost = false;
     g_netplayStatus = 0;
     g_netplayHostLeftMs = 0;
@@ -3287,9 +3368,12 @@ JNIEXPORT jboolean JNICALL JNI(loadGame)(JNIEnv* env, jobject, jstring rom, jstr
     // Monsters (async on the Flip's Mali: black at 0.2 fps, the game spinning on "Unaligned dword write"; the cached
     // interpreter too; sync plays the title and intro, 2026-11-16 og2-flip), Knife Edge (async on Mali: the VI goes off ~5 s in
     // with Unaligned dword write 800cbc84, black from then on; every region, RG 476H and RG477M; sync plays it, as the
-    // Odin 3 Portal's default sync did, 2026-11-29 blk1 gp3 / keA-keE). An
-    // explicit option override (--es opts) wins.
-    static const char* const kSyncRdpGames[] = {"NPF", "NRI", "NRE", "NCU", "NYS", "NSL", "NBC", "NTQ", "NOM", "NKE"};
+    // Odin 3 Portal's default sync did, 2026-11-29 blk1 gp3 / keA-keE), Hey You, Pikachu! (async on Mali: leaving the
+    // bedroom, the game frees the Z buffer at 8038f800 and loads a compressed scene file there; the RDP's late Z writes
+    // land on it, its LZH decoder builds a table from the bad data, writes past it over the OS event table and the game
+    // crashes, picture and sound stopped; one player's RG 406H twice, our RG477M 3 of 3 async, sync 0 of 2 at 59.5-60
+    // fps, 2026-12-07 rw1/rw2i/sync1-2; Pikachuu Genki de Chuu shares the code). An explicit option override (--es opts) wins.
+    static const char* const kSyncRdpGames[] = {"NPF", "NRI", "NRE", "NCU", "NYS", "NSL", "NBC", "NTQ", "NOM", "NKE", "NPG"};
     std::string id = romGameId(buf);
     std::vector<std::pair<size_t, uint8_t>> cartUndo;
     if (!disk) { const std::string fix = applyCartFix(buf, cartUndo); if (!fix.empty()) LOGI("%s", fix.c_str()); }
@@ -3453,8 +3537,12 @@ JNIEXPORT jboolean JNICALL JNI(loadGame)(JNIEnv* env, jobject, jstring rom, jstr
     }
     loadSave();
     crashArm();
+    // A disk on its own is hashed as the disk (the library's MD5 of the whole file, as rc_hash_n64 hashes an .ndd; report
+    // 1423: SimCity 64 had no hash, so its set never loaded). A disk with a cartridge keeps the cartridge's hash (buf):
+    // RetroAchievements keys F-Zero X [Subset - Expansion Kit] to F-Zero X (Japan)'s 58d200d4.
+    const bool diskAlone = disk && g_ddCart.empty();
     Cheevos::gameLoaded(buf.data(), buf.size(), static_cast<uint8_t*>(core.get_memory_data(RETRO_MEMORY_SYSTEM_RAM)),
-                        core.get_memory_size(RETRO_MEMORY_SYSTEM_RAM));
+                        core.get_memory_size(RETRO_MEMORY_SYSTEM_RAM), diskAlone ? g_diskHash.c_str() : nullptr);
     core.get_system_av_info(&g_av);
     LOGI("game loaded: %ux%u max, %.2f fps, %.0f Hz", g_av.geometry.max_width, g_av.geometry.max_height,
          g_av.timing.fps, g_av.timing.sample_rate);
@@ -3518,6 +3606,15 @@ JNIEXPORT jint JNICALL JNI(vruMicAsks)(JNIEnv*, jobject) {
 
 JNIEXPORT jlong JNICALL JNI(coreCompiling)(JNIEnv*, jobject) {
     return g_rdpCompiling ? (jlong)g_rdpCompiling() : -1;
+}
+
+// The core's Preparing graphics wait: done (bits 0-15), total (16-31), state (32-39: 0 none, 1 waiting, 2 compiling); -1 on an older core.
+JNIEXPORT jlong JNICALL JNI(corePrepare)(JNIEnv*, jobject) {
+    return g_rdpPrepare ? (jlong)g_rdpPrepare() : -1;
+}
+
+JNIEXPORT void JNICALL JNI(corePrepareSkip)(JNIEnv*, jobject) {
+    if (g_rdpPrepareSkip) g_rdpPrepareSkip();
 }
 
 // Vulkan: failed swapchain creates in a row (0 once one is made, and on GLES).
@@ -3718,7 +3815,7 @@ JNIEXPORT jint JNICALL JNI(waitRumble)(JNIEnv*, jobject, jint wasMask, jint time
 JNIEXPORT jint JNICALL JNI(coreShutDown)(JNIEnv*, jobject) {
     if (!g_coreShutDown) return 0;
     if (g_gpuLost) return 7;
-    if (g_ddIplMissing) return 2;
+    if (g_ddIplMissing) return g_ddIplDev ? 9 : 2;
     if (g_netplayJoinFailed) return g_netplayJoinFailed.load();
     if (g_netplayLost) {
         const int64_t left = g_netplayHostLeftMs.load();
