@@ -51,6 +51,17 @@ class ReportsTest {
         assertFalse(none.has("screenW")); assertFalse(none.has("screenH")); assertFalse(none.has("dpi"))
     }
 
+    @Test fun boardHardwareAndGlNameTheChip() {
+        val dev = ReportJson.report("id", "1", null, ReportJson.Device("Anbernic", "RG CubeXX", null, null, null, 29,
+            board = "rgsp", hardware = "sun50iw9p1", gl = "Mali-G31", glVersion = "OpenGL ES 3.2 v1.r20p0"), emptyList())
+            .getJSONObject("device")
+        assertEquals("rgsp", dev.getString("board")); assertEquals("sun50iw9p1", dev.getString("hardware"))
+        assertEquals("Mali-G31", dev.getString("gl")); assertEquals("OpenGL ES 3.2 v1.r20p0", dev.getString("glVersion"))
+        val none = ReportJson.report("id", "1", null, ReportJson.Device("AYN", "Thor", null, null, null, 34,
+            board = "unknown", hardware = "", gl = null), emptyList()).getJSONObject("device")
+        assertFalse(none.has("board")); assertFalse(none.has("hardware")); assertFalse(none.has("gl")); assertFalse(none.has("glVersion"))
+    }
+
     @Test fun deviceLeavesOutWhatTheServerWouldRefuse() {
         val d = ReportJson.Device(null, "x".repeat(100), "", null, "a\u0001b", 5)
         val dev = ReportJson.report("id", "1", null, d, emptyList()).getJSONObject("device")
@@ -304,7 +315,7 @@ class ReportsTest {
         assertEquals(8, ImportRecords.reasons((1..12).map { "state: r$it" }).size)
     }
 
-    /** The library scan (Joey 2026-11-30): counts, and what it left out as one JSON text the server checks again. */
+    /** The library scan (2026-11-30): counts, and what it left out as one JSON text the server checks again. */
     @Test fun libraryRecordAsSent() {
         val result = com.joeysretro.joey64.launcher.library.LibraryScanner.Result(folders = 1, foldersSkipped = 0, files = 3, read = 0,
             notRoms = 0, unchanged = 3, gone = 0, threads = 6, failed = 0, games = 2, listMillis = 1, readMillis = 1)
@@ -313,11 +324,17 @@ class ReportsTest {
         val sent = ReportJson.libraryEvent(r)!!
         assertEquals(setOf("type", "names") + ReportJson.LIBRARY_COUNTS.toSet(), sent.keys().asSequence().toSet())
         assertEquals(1, sent.getInt("notRoms")); assertEquals(41, sent.getInt("otherFiles")); assertEquals(2, sent.getInt("games"))
-        // No names (Joey 2026-12-01): kinds only, counted; subfolders not at all
+        // No names (2026-12-01): kinds only, counted; subfolders not at all
         val names = JSONObject(sent.getString("names"))
         assertEquals(listOf(".rar", ".txt x40"), (0 until 2).map { names.getJSONArray("other").getString(it) })
         assertEquals(".z64", names.getJSONArray("notRom").getString(0))
         assertEquals(0, names.getJSONArray("dirs").length())
+        assertEquals(0, sent.getInt("bios"))
+        // 64DD IPL dumps (2026-12-09): listed by kind with the not-ROMs, counted as BIOS files
+        val withBios = ReportJson.libraryEvent(LibraryRecords.record(result, emptyList(), emptyList(),
+            listOf("[64DD BIOS, 4.0 MB] N64DD IPL (J).n64", "[bytes 00 00 00 00, 1 KB] a.n64"), emptyList(), bios = 1))!!
+        assertEquals(1, withBios.getInt("notRoms")); assertEquals(1, withBios.getInt("bios"))
+        assertEquals("[64DD BIOS, 4.0 MB] .n64", JSONObject(withBios.getString("names")).getJSONArray("notRom").getString(0))
         assertFalse(sent.getString("names").contains("Zelda") || sent.getString("names").contains("GBA") || sent.getString("names").contains("f01"))
         assertNull(ReportJson.libraryEvent(JSONObject().put("type", "import")))
         // a tagged file keeps its tag; a record kept by an older build loses its names when sent, counts kept
@@ -331,7 +348,7 @@ class ReportsTest {
         // sending a nameless record again changes nothing
         assertEquals(sent.getString("names"), ReportJson.libraryEvent(JSONObject(r.toString()))!!.getString("names"))
     }
-    /** How the scan went (Joey 2026-12-07, a Retroid Pocket 2S's scan that ran out of memory and never finished). */
+    /** How the scan went (2026-12-07, a Retroid Pocket 2S's scan that ran out of memory and never finished). */
     @Test fun libraryScanTimeAsSent() {
         val oom = java.util.concurrent.ExecutionException(OutOfMemoryError("Failed to allocate a 33554448 byte allocation with 725440 free bytes"))
         val why = LibraryRecords.errorText(oom)

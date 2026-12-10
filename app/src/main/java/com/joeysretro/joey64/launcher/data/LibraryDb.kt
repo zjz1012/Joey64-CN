@@ -391,7 +391,7 @@ class LibraryDb private constructor(context: Context) :
                 put("title", c.getString(3)); put("added_at", c.getLong(4)); if (!c.isNull(5)) put("last_played_at", c.getLong(5))
                 put("favorite", c.getInt(6) != 0); if (!c.isNull(7)) put("hidden_at", c.getLong(7))
                 if (!c.isNull(8)) put("picked_at", c.getLong(8))
-                // Box-art choices (Joey 2026-12-07, "Yes, keep them"): No box art travels here; a chosen picture
+                // Box-art choices (2026-12-07): No box art travels here; a chosen picture
                 // travels as the data folder's boxart/custom/ copy (CoverMirror), so only the mark is needed.
                 if (c.getString(9) == ArtKind.Hidden.db) put("art", ArtKind.Hidden.db)
             })
@@ -857,11 +857,17 @@ class LibraryDb private constructor(context: Context) :
         }
 
     /** Files in the ROM folders read and found not to be N64 ROMs (kept so they aren't read again), by name. */
-    data class FileRow(val name: String, val uri: String, val size: Long)
+    data class FileRow(val name: String, val uri: String, val size: Long, val modified: Long = 0)
 
     fun notRomFiles(limit: Int): List<FileRow> =
         readableDatabase.rawQuery("SELECT name, uri, size FROM files WHERE game_id IS NULL ORDER BY name LIMIT ?", arrayOf(limit.toString())).use { c ->
             buildList { while (c.moveToNext()) add(FileRow(c.getString(0), c.getString(1), c.getLong(2))) }
+        }
+
+    /** The not-ROM files of exactly [size] bytes (a 64DD IPL dump is 4 MiB), every one, by name. */
+    fun notRomFilesOfSize(size: Long): List<FileRow> =
+        readableDatabase.rawQuery("SELECT name, uri, size, modified FROM files WHERE game_id IS NULL AND size = ? ORDER BY name", arrayOf(size.toString())).use { c ->
+            buildList { while (c.moveToNext()) add(FileRow(c.getString(0), c.getString(1), c.getLong(2), c.getLong(3))) }
         }
 
     /** Games with at least one file in a ROM folder: the library. */

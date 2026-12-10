@@ -28,7 +28,7 @@ object ReportSender {
     const val SERVER = "https://joey64-reports.joeysretrohandhelds.workers.dev"
     /**
      * Reports a day the server takes from one install (server/reports/src/store.js, PER_INSTALL_DAY): one send may post
-     * this many, more than one for a GPU and driver when its sessions don't fit in one (Joey 2026-11-18, "Yes, build
+     * this many, more than one for a GPU and driver when its sessions don't fit in one (2026-11-18, "Yes, build
      * both": one report a day held about 3 sessions with their logs).
      */
     internal const val MAX_REPORTS = 6
@@ -85,8 +85,8 @@ object ReportSender {
         sweepOpen(ctx, exits)
         val pending = ReportFiles.pending(ctx).listFiles { f -> f.name.endsWith(".json") }.orEmpty().sortedBy { it.name }
         val sessions = pending.mapNotNull { f -> try { f to JSONObject(f.readText()) } catch (e: Exception) { f.delete(); null } }
-        // A session that ended badly, played in a netplay room or had dips takes its process's log excerpt with it (Joey
-        // 2026-11-14, dips 2026-11-15), and in a testing build every session does (Joey 2026-11-12 night: "can it be any
+        // A session that ended badly, played in a netplay room or had dips takes its process's log excerpt with it
+        // (2026-11-14, dips 2026-11-15), and in a testing build every session does (2026-11-12 night: "can it be any
         // session, at least for the beginning?"); read now while LogFiles still has it ("<time>-<pid>.json" names the process).
         val testing = com.joeysretro.joey64.launcher.update.Releases.isTesting(com.joeysretro.joey64.BuildConfig.VERSION_NAME)
         val raNames = ReportPrefs.maskNames(ctx)
@@ -95,7 +95,7 @@ object ReportSender {
             val names = o.optJSONArray("maskNames")?.let { a -> (0 until a.length()).map { a.optString(it) } }.orEmpty() + raNames
             logExcerpt(ctx, pid, names)?.let { o.put("log", it); try { ReportFiles.write(f, o.toString()) } catch (e: Exception) { } }
         }
-        // And the whole log (Joey 2026-11-24): the same sessions get an id and their process's logs, cleaned and gzipped,
+        // And the whole log (2026-11-24): the same sessions get an id and their process's logs, cleaned and gzipped,
         // posted after the report is taken. One id a process: its sessions share the log.
         val logIds = HashMap<Int, String?>()
         for ((f, o) in sessions) if (!o.has("logId") && ReportJson.wantsLog(o, testing)) {
@@ -167,9 +167,13 @@ object ReportSender {
             if (events.isEmpty()) continue
             anyEvents = true
             val screen = mainScreen(ctx)
+            // No Vulkan GPU: the GL renderer the game screen last read names the chip instead.
+            val noVulkan = gpuDriver.first.isEmpty()
             val device = ReportJson.Device(Build.MANUFACTURER, Build.MODEL, if (Build.VERSION.SDK_INT >= 31) Build.SOC_MODEL else null,
                 gpuDriver.first.ifEmpty { null }, gpuDriver.second.ifEmpty { null }, Build.VERSION.SDK_INT,
-                screen?.first, screen?.second, screen?.third)
+                screen?.first, screen?.second, screen?.third, Build.BOARD, Build.HARDWARE,
+                if (noVulkan) devicePrefs.getString("report_gl", null) else null,
+                if (noVulkan) devicePrefs.getString("report_glver", null) else null)
             val keep = fitting(ReportJson.report(install, app, core, device, emptyList()).toString(), events)
             val sentCrashes = crashesHere.take(keep)
             val sentImports = importsHere.take((keep - crashesHere.size).coerceAtLeast(0))
@@ -362,6 +366,7 @@ object ReportSender {
         return com.joeysretro.joey64.LogMask.addresses(scrub(text))
     }
 
+    @androidx.annotation.RequiresApi(30)
     private fun summary(ctx: Context, x: ApplicationExitInfo): String {
         val head = when (x.reason) {
             ApplicationExitInfo.REASON_CRASH_NATIVE -> "native crash, signal ${x.status}"

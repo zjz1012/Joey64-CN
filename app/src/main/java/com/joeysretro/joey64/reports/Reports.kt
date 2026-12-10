@@ -7,7 +7,7 @@ import java.io.File
 import java.util.UUID
 
 /*
- * Reports (Joey 2026-11-08: approved reports mockup, version A, asked once over the library): when the
+ * Reports (2026-11-08: approved reports mockup, version A, asked once over the library): when the
  * user turns Send reports on, Joey64 sends at most once a day how games ran on this device, games with
  * no cover or a cover the user replaced, and crashes, to the report server (server/reports, a Cloudflare
  * Worker). Off sends nothing and keeps nothing: sessions aren't even recorded. Testing builds start On
@@ -26,8 +26,8 @@ object ReportPrefs {
     private fun p(ctx: Context) = ctx.getSharedPreferences("reports", Context.MODE_PRIVATE)
 
     /**
-     * Testing builds (a fourth version number, Releases.isTesting) start with Send reports on and don't ask (Joey
-     * 2026-11-11: "send reports needs to be on by default for test apks"); Settings › About still turns it off.
+     * Testing builds (a fourth version number, Releases.isTesting) start with Send reports on and don't ask
+     * (2026-11-11); Settings › About still turns it off.
      * Public builds start Off. Only a choice the user made is stored, so a public build installed over a testing
      * one is Off and asks again, unless they set it themselves.
      */
@@ -100,7 +100,7 @@ object ReportPrefs {
 
     /**
      * Send now's line when only the day of the last report is known (a report sent by a build before sent_at was
-     * kept; Joey 2026-11-12, F4): "today", "yesterday", "Nov 11", "Nov 11, 2025", by UTC day as the day is kept.
+     * kept; 2026-11-12, F4): "today", "yesterday", "Nov 11", "Nov 11, 2025", by UTC day as the day is kept.
      * Null for no day or one that doesn't read.
      */
     fun sentDayLabel(day: String?, today: java.time.LocalDate = java.time.LocalDate.now(java.time.ZoneOffset.UTC)): String? {
@@ -251,9 +251,12 @@ class SessionTracker(private val openFile: File, private val pendingDir: File, p
 
 /** The report the server takes (server/reports/src/validate.js, format 1). Pure: unit tested. */
 object ReportJson {
-    /** [screenW] x [screenH]: the main screen in pixels, long side first; [dpi] its density (dp = px * 160 / dpi). */
+    /** [screenW] x [screenH]: the main screen in pixels, long side first; [dpi] its density (dp = px * 160 / dpi).
+     *  [board], [hardware]: Build.BOARD and Build.HARDWARE; [gl], [glVersion]: GL_RENDERER and GL_VERSION, only when
+     *  there's no Vulkan GPU (the chip on Android 10-11, which has no SoC name). */
     data class Device(val maker: String?, val model: String?, val soc: String?, val gpu: String?, val driver: String?, val android: Int,
-                      val screenW: Int? = null, val screenH: Int? = null, val dpi: Int? = null)
+                      val screenW: Int? = null, val screenH: Int? = null, val dpi: Int? = null,
+                      val board: String? = null, val hardware: String? = null, val gl: String? = null, val glVersion: String? = null)
 
     const val MAX_EVENTS = 200
     private val MD5 = Regex("^[0-9a-f]{32}$")
@@ -283,6 +286,11 @@ object ReportJson {
             d.screenW?.takeIf { it in 100..10000 }?.let { put("screenW", it) }
             d.screenH?.takeIf { it in 100..10000 }?.let { put("screenH", it) }
             d.dpi?.takeIf { it in 60..1000 }?.let { put("dpi", it) }
+            // Added 2026-12-09 (server migrations/0016-device-chip.sql).
+            clean(d.board, 64)?.takeIf { it != "unknown" }?.let { put("board", it) }
+            clean(d.hardware, 64)?.takeIf { it != "unknown" }?.let { put("hardware", it) }
+            clean(d.gl, 96)?.let { put("gl", it) }
+            clean(d.glVersion, 96)?.let { put("glVersion", it) }
         })
         put("events", JSONArray(events))
     }
@@ -325,7 +333,7 @@ object ReportJson {
     }
 
     /**
-     * How a session ended (Joey 2026-11-14): quit; next (Joey64 restarted the process for another game or settings);
+     * How a session ended (2026-11-14): quit; next (Joey64 restarted the process for another game or settings);
      * stuck (the core hung in a frame); and from Android's record of a process that ended without the game screen
      * closing: crash, anr (not responding), killed (Android ended it for memory or resources), closed (swiped away or
      * force stopped), signal (killed by a signal), gone (no record of why).
@@ -357,7 +365,7 @@ object ReportJson {
     /** The log field's most characters as the server takes it (validate.js: 16,000). */
     const val MAX_LOG = 16_000
 
-    /** The excerpt's most characters before [packLog] (Joey 2026-11-18, "Yes, build both"): packed, about a quarter of [MAX_LOG]. */
+    /** The excerpt's most characters before [packLog] (2026-11-18): packed, about a quarter of [MAX_LOG]. */
     const val MAX_RAW_LOG = 32_000
 
     /** Line breaks and tabs stay; other control characters go; at most [MAX_RAW_LOG], the end kept. */
@@ -457,8 +465,11 @@ object ReportJson {
         }
     }
 
-    /** The library scan's counts ([LibraryRecords]), as the server takes them (validate.js LIBRARY_COUNTS). */
-    val LIBRARY_COUNTS = listOf("folders", "foldersSkipped", "files", "games", "notRoms", "failed", "otherFiles")
+    /**
+     * The library scan's counts ([LibraryRecords]), as the server takes them (validate.js LIBRARY_COUNTS). "bios" (64DD IPL
+     * dumps in the ROM folders, 2026-12-09) is sent ahead of the server: a Worker without its column leaves it out.
+     */
+    val LIBRARY_COUNTS = listOf("folders", "foldersSkipped", "files", "games", "notRoms", "bios", "failed", "otherFiles")
 
     /** A kept library record as the server takes it: known fields only, counts 0 to a million, the names as one JSON text. */
     fun libraryEvent(stored: JSONObject): JSONObject? {
@@ -466,7 +477,7 @@ object ReportJson {
         return JSONObject().apply {
             put("type", "library")
             for (k in LIBRARY_COUNTS) stored.optLong(k, -1).takeIf { it >= 0 }?.let { put(k, it.coerceAtMost(1_000_000)) }
-            // Never names (Joey 2026-12-01): a record kept before then is made nameless here.
+            // Never names (2026-12-01): a record kept before then is made nameless here.
             stored.optJSONObject("names")?.let { LibraryRecords.nameless(it).toString() }?.takeIf { it.length <= 8000 }?.let { put("names", it) }
             // How the scan went (2026-12-07, migrations/0015); older Workers ignore these
             stored.optString("outcome").takeIf { it in LIBRARY_OUTCOMES }?.let { put("outcome", it) }

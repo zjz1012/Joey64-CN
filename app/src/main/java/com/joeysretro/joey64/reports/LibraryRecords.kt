@@ -2,13 +2,14 @@ package com.joeysretro.joey64.reports
 
 import android.content.Context
 import com.joeysretro.joey64.JLog
+import com.joeysretro.joey64.launcher.library.FileKind
 import com.joeysretro.joey64.launcher.library.LibraryScanner
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
 
 /**
- * The library scan for reports (Joey 2026-11-30, "yes add it", after a player's Ocarina of Time never showed in the
+ * The library scan for reports (2026-11-30, after a player's Ocarina of Time never showed in the
  * library and no report could say why: a report only had played games). The scan's counts and the kinds of what it left
  * out: files that aren't ROM names (a .rar, a .gz), files read that aren't N64 ROMs (with what their bytes are), files that
  * couldn't be read. No file or folder names since 2026-12-01 ([nameless]). One record, replaced by each scan and kept only
@@ -24,18 +25,23 @@ object LibraryRecords {
     fun file(ctx: Context) = File(ReportFiles.dir(ctx), "library.json")
     private fun sentFile(ctx: Context) = File(ReportFiles.dir(ctx), "library-sent.txt")
 
+    /**
+     * [bios]: 64DD IPL dumps in the ROM folders (2026-12-09). They are in [notRoms] tagged as [FileKind.BIOS], so the
+     * names still show them, but counted as BIOS files, not as not-ROMs.
+     */
     fun record(r: LibraryScanner.Result, otherFiles: List<String>, otherDirs: List<String>, notRoms: List<String>, failed: List<String>,
-               time: ScanTime? = null): JSONObject =
+               bios: Int = 0, time: ScanTime? = null): JSONObject =
         JSONObject().apply {
             put("type", "library")
             put("folders", r.folders); put("foldersSkipped", r.foldersSkipped); put("files", r.files); put("games", r.games)
-            put("notRoms", notRoms.size); put("failed", failed.size); put("otherFiles", otherFiles.size)
+            put("notRoms", notRoms.count { !FileKind.isBios(it) }); put("bios", bios)
+            put("failed", failed.size); put("otherFiles", otherFiles.size)
             put("names", nameless(otherFiles, notRoms, failed))
             time?.let { putTime(it) }
         }
 
     /**
-     * How the scan went (Joey 2026-12-07: "Our reports should also catch something like this", after a Retroid Pocket 2S's
+     * How the scan went (2026-12-07, after a Retroid Pocket 2S's
      * scan ran out of memory on 7z files and began again at every resume, and no report said so: a record was kept only
      * when a scan finished). [outcome] "done", "failed" (with [error]) or "running" (still reading after 2 minutes);
      * [done] of [total] files to read, [read] of them read as games, [readMs] spent reading, [sevenZ] 7z files found.
@@ -74,7 +80,7 @@ object LibraryRecords {
     private val QUOTED = Regex("\"[^\"]*\"|'[^']*'")
 
     /**
-     * What's left out, without names (Joey 2026-12-01, "Stop sending names", release audit: the names weren't on What's
+     * What's left out, without names (2026-12-01, release audit: the names weren't on What's
      * sent): each file as its kind only, ".rar" or "[zip, 25.3 MB] .z64", counted ("x3"); subfolders not at all.
      */
     internal fun nameless(otherFiles: List<String>, notRoms: List<String>, failed: List<String>) = JSONObject().apply {

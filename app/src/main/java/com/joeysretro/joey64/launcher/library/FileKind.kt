@@ -3,9 +3,9 @@ package com.joeysretro.joey64.launcher.library
 import java.util.Locale
 
 /**
- * What a file the scan refused as "not an N64 ROM" really is, by its first bytes (Joey 2026-11-30, "Yes, add the tag":
+ * What a file the scan refused as "not an N64 ROM" really is, by its first bytes (2026-11-30:
  * a player's Ocarina of Time .z64 was 25 MB, played in another emulator and never showed; a renamed archive was the
- * likely cause, and Joey: "I'd rather not guess"). The tag goes in front of the name in the reports' library record and
+ * likely cause, and ). The tag goes in front of the name in the reports' library record and
  * in the scan log, so a cut-off long name never loses it: "[zip, 25.1 MB] Ocarina.z64".
  */
 object FileKind {
@@ -28,6 +28,16 @@ object FileKind {
             else -> "bytes " + (0 until minOf(n, 4)).joinToString(" ") { "%02x".format(b[it].toInt() and 0xff) }
         }
     }
+
+    /** The kind of a 64DD IPL dump (2026-12-09): 4 MiB starting 80 27 07 40 in any byte order ([of] with a size). */
+    const val BIOS = "64DD BIOS"
+
+    /** [of], and [BIOS] for a file of [size] that is a 64DD IPL dump (reports 316 and 356 listed them as "bytes 80 27 07 40"). */
+    fun of(b: ByteArray, n: Int, size: Long): String =
+        if (n >= 4 && com.joeysretro.joey64.launcher.storage.BiosImport.isIplDump(b, size)) BIOS else of(b, n)
+
+    /** True for a [tagged] name whose kind is [BIOS]. */
+    fun isBios(tagged: String) = tagged.startsWith("[$BIOS,")
 
     /** "[zip, 25.1 MB] name"; [kind] null = the file couldn't be opened now. */
     fun tagged(name: String, kind: String?, size: Long): String =
