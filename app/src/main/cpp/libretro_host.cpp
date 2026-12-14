@@ -237,8 +237,6 @@ struct Core {
 std::string g_systemDir, g_saveDir;
 std::string g_ddCart; // a 64DD disk's cartridge (NativeBridge.setDdCart), "" = the disk alone
 std::string g_diskHash; // a 64DD disk's RetroAchievements hash (NativeBridge.setDiskHash), "" for a cartridge
-// The game's own border (display_opts.h viTrim), from the core after each new picture; null: a core without it.
-static void (*g_viTrim)(int*) = nullptr;
 // The core's smart-sync CPU waits on the GPU so far (joey64_rdp_waits; null on an older core).
 static unsigned (*g_rdpWaits)() = nullptr;
 // Nanoseconds the core has waited for the GPU so far (joey64_rdp_wait_ns; null on an older core), for the stats line.
@@ -257,31 +255,19 @@ static uint64_t (*g_rdpPrepare)() = nullptr;
 static void (*g_rdpPrepareSkip)() = nullptr;
 // Dev: the core's joey64_rdp_settle (waits until RDRAM holds everything the RDP drew), for N64_HASH_RAM.
 static void (*g_rdpSettle)() = nullptr;
-// One border for the whole play (2026-12-08: the border "that is consistent throughout the game, not doing it
-// scene by scene"): a game we measured gets its border from assets/gametrim.tsv (NativeBridge.setTrimFixed); any
-// other keeps the first border the core reports and never changes it. The core's area follows the game's VI: Pokemon
-// Stadium 2 blanks the screen (VI area H 0..0) at every screen change and the core waits 20 pictures before it reports
-// the area again, so the picture showed uncut and then zoomed in each time (player video, 2026-12-08).
+// One border for the whole play, the same in every scene (2026-12-08): a game we measured gets its border from
+// assets/gametrim.tsv (NativeBridge.setTrimFixed); any
+// other gets no crop: every crop is a measured and checked row, never worked out at run time. The core's area follows
+// the game's VI: Pokemon Stadium 2 blanks the screen (VI area H 0..0) at every screen change and the core waits 20
+// pictures before it reports the area again, so the picture showed uncut and then zoomed in each time (player video,
+// 2026-12-08).
 static std::atomic<bool> g_trimFixed{false};
 static std::atomic<int> g_trimFix[4] = {};
-static bool g_trimLocked = false; // emulation thread only; loadGame starts it over
-static int g_trimLock[4] = {};
 static void readViTrim() {
     static const bool off = getenv("N64_VI_TRIM") && *getenv("N64_VI_TRIM") == '0';
     int t[4] = {0, 0, 0, 0};
-    if (off) {
-    } else if (g_trimFixed.load(std::memory_order_acquire)) {
+    if (!off && g_trimFixed.load(std::memory_order_acquire))
         for (int i = 0; i < 4; ++i) t[i] = g_trimFix[i].load(std::memory_order_relaxed);
-    } else if (g_trimLocked) {
-        for (int i = 0; i < 4; ++i) t[i] = g_trimLock[i];
-    } else if (g_viTrim) {
-        g_viTrim(t);
-        if (t[0] || t[1] || t[2] || t[3]) {
-            g_trimLocked = true;
-            for (int i = 0; i < 4; ++i) g_trimLock[i] = t[i];
-            LOGI("border: not measured for this game, keeping the first one it showed (%d %d %d %d) for the play", t[0], t[1], t[2], t[3]);
-        }
-    }
     std::atomic<int>* v = Display::viTrim();
     for (int i = 0; i < 4; ++i) if (v[i].load() != t[i]) v[i].store(t[i]);
 }
@@ -1791,14 +1777,15 @@ void runLoop() {
     // governor keeps the GPU low (Portal: 401 MHz, 12.8 ms a frame; pinned 8.05 ms).
     const bool pinOnWaits = turboEnv && *turboEnv == '3';
     bool pinOn = false; int64_t pinCheckAt = 0; unsigned pinWaitsBefore = 0; int pinQuiet = 0;
-    // DEV N64_PIN_SHORT=1 (with mode 3; azahar-rf deep dive idea 9, power): the pin only while frames run short of
+    // N64_PIN_SHORT (with mode 3; azahar-rf deep dive idea 9, power; on by default since 2026-12-11, =0 for the pin on waits
+    // alone): the pin only while frames run short of
     // time, not on waits alone (10+ waits a second is most of play in OoT and Smash, so the clock was held nearly
     // always). On: 10+ waits AND 3+ frames a second whose run took over 85% of the frame. Held, it's let go every
     // pinHoldS seconds for a test: the first second is left out (the governor takes some hundreds of ms to bring the
     // clock down, so it would read short frames that the low clock hasn't caused yet), and 3+ long frames in the second
     // take it back and double the hold (10 s to 120 s). In fast-forward frames are always long, so there it pins on waits
     // alone, as mode 3 does, and is never let go for a test. A pin that ends after 5 quiet seconds starts over at 10 s.
-    const bool pinShort = pinOnWaits && getenv("N64_PIN_SHORT") && *getenv("N64_PIN_SHORT") == '1';
+    const bool pinShort = pinOnWaits && !(getenv("N64_PIN_SHORT") && *getenv("N64_PIN_SHORT") == '0');
     int pinLong = 0, pinHoldS = 10, pinTesting = 0; int64_t pinSince = 0;
     // DEV (N64_GPU_COUNTERS=1): Adreno GPU clock and busy % every 5 s, read through a KGSL context of our own
     GpuCounters gpuCounters;
@@ -3010,7 +2997,6 @@ JNIEXPORT jboolean JNICALL JNI(loadCore)(JNIEnv* env, jobject, jstring path, jst
         && sym(core.reset, "retro_reset");
     if (!ok) return JNI_FALSE;
     core.load_game_special = reinterpret_cast<decltype(core.load_game_special)>(dlsym(core.handle, "retro_load_game_special"));
-    g_viTrim = reinterpret_cast<void (*)(int*)>(dlsym(core.handle, "joey64_vi_trim"));
     g_rdpWaits = reinterpret_cast<unsigned (*)()>(dlsym(core.handle, "joey64_rdp_waits"));
     g_rdpWaitNs = reinterpret_cast<uint64_t (*)()>(dlsym(core.handle, "joey64_rdp_wait_ns"));
     g_rdpGpuNs = reinterpret_cast<uint64_t (*)()>(dlsym(core.handle, "joey64_rdp_gpu_ns"));
@@ -3104,7 +3090,7 @@ JNIEXPORT void JNICALL JNI(setTrim)(JNIEnv*, jobject, jboolean on) {
 }
 
 // The game's measured border for the whole play (assets/gametrim.tsv, ten thousandths of the picture: left, top,
-// right, bottom), or [on] false: none measured, so the first border the core reports is kept (readViTrim).
+// right, bottom), or [on] false: none measured, so no crop (readViTrim).
 JNIEXPORT void JNICALL JNI(setTrimFixed)(JNIEnv*, jobject, jint l, jint t, jint r, jint b, jboolean on) {
     const jint v[4] = {l, t, r, b};
     for (int i = 0; i < 4; ++i) g_trimFix[i].store(std::max(0, std::min(4000, (int)v[i])), std::memory_order_relaxed);
@@ -3112,7 +3098,7 @@ JNIEXPORT void JNICALL JNI(setTrimFixed)(JNIEnv*, jobject, jint l, jint t, jint 
     if (on == JNI_TRUE) LOGI("border: this game's measured one for the play (%d %d %d %d)", l, t, r, b);
 }
 
-// The game's own border as the core last reported it (left, top, right, bottom in ten thousandths; all 0 for none),
+// The border in use this play (left, top, right, bottom in ten thousandths; all 0 for none: an unmeasured game),
 // for the Crop edges preview over the paused game.
 JNIEXPORT jintArray JNICALL JNI(viTrim)(JNIEnv* env, jobject) {
     jint t[4];
@@ -3331,7 +3317,6 @@ JNIEXPORT void JNICALL JNI(setTransferPak)(JNIEnv* env, jobject, jobjectArray ro
 JNIEXPORT jboolean JNICALL JNI(loadGame)(JNIEnv* env, jobject, jstring rom, jstring saveName) {
     resetSessionStats();
     g_loadStart = std::chrono::steady_clock::now();
-    g_trimLocked = false;
     vruGameLoading();   // Hey You, Pikachu!'s speech model, off this thread
     g_coreShutDown = false;
     g_gpuLost = false;
@@ -3944,10 +3929,16 @@ JNIEXPORT jboolean JNICALL JNI(stop)(JNIEnv*, jobject) {
     if (g_netplay && NetplayServer::running()) NetplayServer::stop();
     if (g_thread.joinable()) {
         // The loop checks g_running between frames; a frame takes ms, so seconds means the core never came back.
-        constexpr int STOP_WAIT_MS = 3000;
-        bool ended;
-        { std::unique_lock<std::mutex> lk(g_threadEndMutex);
-          ended = g_threadEndCv.wait_for(lk, std::chrono::milliseconds(STOP_WAIT_MS), [] { return g_threadEnded; }); }
+        // A core in its Preparing graphics wait (the first frame after a shader-changing update, up to minutes on a
+        // little-core-only CPU) is told to skip it, so a quit during the wait ends that frame instead of reading as
+        // stuck. Told again every slice: a wait that begins after the first call clears the skip when it starts.
+        constexpr int STOP_WAIT_MS = 3000, STOP_SLICE_MS = 100;
+        bool ended = false;
+        for (int waited = 0; !ended && waited < STOP_WAIT_MS; waited += STOP_SLICE_MS) {
+            if (g_rdpPrepareSkip) g_rdpPrepareSkip();
+            std::unique_lock<std::mutex> lk(g_threadEndMutex);
+            ended = g_threadEndCv.wait_for(lk, std::chrono::milliseconds(STOP_SLICE_MS), [] { return g_threadEnded; });
+        }
         if (ended) g_thread.join();
         else {
             const int64_t since = g_runSince;
